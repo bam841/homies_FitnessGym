@@ -1,0 +1,81 @@
+import forms from '@tailwindcss/forms';
+
+/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: 'class',
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        primary: '#B8F82E',
+        'on-primary': '#131F00',
+        'primary-container': '#364E00',
+        'on-primary-container': '#D6FF89',
+        surface: '#141414',
+        'surface-container': '#1C1B1B',
+        'surface-container-high': '#262525',
+        'surface-container-highest': '#313030',
+        'on-surface': '#F3F0EF',
+        'on-surface-variant': '#ADABAA',
+        outline: '#5F5E5E',
+        'outline-variant': '#313030',
+        error: '#FF5449',
+        'on-error': '#141414',
+      },
+      borderRadius: {
+        sm: '2px',
+        DEFAULT: '4px',
+        md: '8px',
+        lg: '12px',
+        full: '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-md': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        display: ['"Red Hat Display"', 'sans-serif'],
+        headline: ['"Red Hat Display"', 'sans-serif'],
+        body: ['"Radio Canada Big"', 'sans-serif'],
+        label: ['"Radio Canada Big"', 'sans-serif'],
+        mono: ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['88px', { lineHeight: '92px', letterSpacing: '-2px', fontWeight: '900' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '900' }],
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['38px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+  plugins: [forms],
+};

@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+  }
+
+  .material-symbol-filled {
+    font-variation-settings: 'FILL' 1;
+  }
+}
+
+@layer utilities {
+  .text-outline-hero {
+    -webkit-text-stroke: 1.5px rgba(243, 240, 239, 0.35);
+    color: transparent;
+  }
+
+  .text-outline-echo {
+    -webkit-text-stroke: 1px rgba(243, 240, 239, 0.14);
+    color: transparent;
+  }
+
+  .text-outline-stat {
+    -webkit-text-stroke: 1.5px rgba(243, 240, 239, 0.65);
+    color: transparent;
+  }
+}

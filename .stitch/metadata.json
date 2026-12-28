@@ -1,0 +1,92 @@
+{
+  "projectId": "8469608222035678128",
+  "title": "Fitness Gym Landing Page",
+  "deviceType": "DESKTOP",
+  "Last Sync Time": "2026-12-28T15:36:00Z",
+  "designSystem": {
+    "name": "assets/canvas_node_node_7784187415855148712",
+    "displayName": "My Fitness \u2014 Design System"
+  },
+  "screens": {
+    "landing-page": {
+      "id": "node_10326915899167224259",
+      "label": "My Fitness \u2014 Landing Page",
+      "sourceScreen": "projects/8469608222035678128/screens/node_10326915899167224259",
+      "htmlFile": ".stitch/designs/landing-page.html",
+      "width": 1280,
+      "height": 3380,
+      "x": 822,
+      "y": 668
+    },
+    "admin-dashboard": {
+      "id": "node_4608195737523909936",
+      "label": "My Fitness \u2014 Admin & Inventory Dashboard",
+      "sourceScreen": "projects/8469608222035678128/screens/node_4608195737523909936",
+      "htmlFile": ".stitch/designs/admin-dashboard.html",
+      "width": 1280,
+      "height": 1319,
+      "x": 2202,
+      "y": 668
+    },
+    "inventory-panel": {
+      "id": "node_2984834098584699143",
+      "label": "My Fitness \u2014 Inventory Panel",
+      "sourceScreen": "projects/8469608222035678128/screens/node_2984834098584699143",
+      "htmlFile": ".stitch/designs/inventory-panel.html",
+      "width": 1280,
+      "height": 1024,
+      "x": 3582,
+      "y": 668
+    },
+    "profit-revenue": {
+      "id": "node_16536595842742635716",
+      "label": "My Fitness \u2014 Profit & Revenue Panel",
+      "sourceScreen": "projects/8469608222035678128/screens/node_16536595842742635716",
+      "htmlFile": ".stitch/designs/profit-revenue.html",
+      "width": 1280,
+      "height": 1024,
+      "x": 210,
+      "y": 4248
+    },
+    "equipment-panel": {
+      "id": "node_12612464216958852234",
+      "label": "My Fitness \u2014 Equipment Panel",
+      "sourceScreen": "projects/8469608222035678128/screens/node_12612464216958852234",
+      "htmlFile": ".stitch/designs/equipment-panel.html",
+      "width": 1280,
+      "height": 1024,
+      "x": 1590,
+      "y": 4248
+    },
+    "members-directory": {
+      "id": "node_2381760132930303428",
+      "label": "My Fitness \u2014 Members Directory",
+      "sourceScreen": "projects/8469608222035678128/screens/node_2381760132930303428",
+      "htmlFile": ".stitch/designs/members-directory.html",
+      "width": 1280,
+      "height": 1024,
+      "x": 2970,
+      "y": 4248
+    },
+    "club-settings": {
+      "id": "node_5356306995565591980",
+      "label": "My Fitness \u2014 Club Settings",
+      "sourceScreen": "projects/8469608222035678128/screens/node_5356306995565591980",
+      "htmlFile": ".stitch/designs/club-settings.html",
+      "width": 1280,
+      "height": 1024,
+      "x": 210,
+      "y": 5472
+    },
+    "membership-booking": {
+      "id": "node_17358540864620029451",
+      "label": "My Fitness \u2014 Membership Booking Panel",
+      "sourceScreen": "projects/8469608222035678128/screens/node_17358540864620029451",
+      "htmlFile": ".stitch/designs/membership-booking.html",
+      "width": 1280,
+      "height": 1110,
+      "x": 1590,
+      "y": 5472
+    }
+  }
+}
