@@ -4,7 +4,8 @@ import { useMembersFilter, type MemberFilterMode } from '../hooks/useMembersFilt
 import { DashboardLayout } from '../components/DashboardLayout';
 import { PanelHeader } from '../components/PanelHeader';
 import { MaterialIcon } from '../components/MaterialIcon';
-import { StatusPill } from '../components/StatusPill';
+import { MemberTableRow } from '../components/MemberTableRow';
+import { RenewMemberModal } from '../components/RenewMemberModal';
 
 export interface MembersPageProps {
   readonly className?: string;
@@ -14,6 +15,7 @@ const FILTER_TABS: readonly { readonly key: MemberFilterMode; readonly label: st
   { key: 'all', label: 'All Members' },
   { key: 'active', label: 'Active' },
   { key: 'expiring', label: 'Expiring Soon' },
+  { key: 'expired', label: 'Expired' },
 ];
 
 export const MembersPage: React.FC<MembersPageProps> = ({ className = '' }) => {
@@ -24,6 +26,19 @@ export const MembersPage: React.FC<MembersPageProps> = ({ className = '' }) => {
     setStatusFilter,
     filteredMembers,
     countLabel,
+    statusCounts,
+    actionFeedback,
+    clearActionFeedback,
+    renewingMember,
+    selectedPlanId,
+    setSelectedPlanId,
+    subscriptionOptions,
+    previewNextExpiry,
+    openRenewModal,
+    closeRenewModal,
+    confirmRenewal,
+    expireMember,
+    setMemberStatus,
   } = useMembersFilter();
 
   return (
@@ -36,8 +51,61 @@ export const MembersPage: React.FC<MembersPageProps> = ({ className = '' }) => {
       <div className={`flex flex-col gap-gutter-lg ${className}`.trim()}>
         <PanelHeader
           title="Gym Members Directory"
-          subtitle="Search and manage all active, expiring, and frozen gymnasium memberships."
+          subtitle="Search, renew, or expire gymnasium member sessions in real time."
         />
+
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <article className="bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+            <span className="font-label text-label-md text-on-surface-variant dark:text-on-surface-variant">
+              Active Sessions
+            </span>
+            <span className="font-display text-headline-md text-primary dark:text-primary tabular-nums">
+              {statusCounts.active}
+            </span>
+            <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
+              Cleared for gym floor entry
+            </span>
+          </article>
+
+          <article className="bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+            <span className="font-label text-label-md text-on-surface-variant dark:text-on-surface-variant">
+              Expiring Soon
+            </span>
+            <span className="font-display text-headline-md text-on-surface dark:text-on-surface tabular-nums">
+              {statusCounts.expiring}
+            </span>
+            <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
+              Renewal recommended
+            </span>
+          </article>
+
+          <article className="bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+            <span className="font-label text-label-md text-on-surface-variant dark:text-on-surface-variant">
+              Expired Sessions
+            </span>
+            <span className="font-display text-headline-md text-error dark:text-error tabular-nums">
+              {statusCounts.expired}
+            </span>
+            <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
+              Requires renewal to restore access
+            </span>
+          </article>
+        </section>
+
+        {actionFeedback ? (
+          <div className="bg-surface-container-high dark:bg-surface-container-high border border-primary dark:border-primary rounded-md px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+            <span className="font-body text-body-sm text-primary dark:text-primary">
+              {actionFeedback}
+            </span>
+            <button
+              type="button"
+              onClick={clearActionFeedback}
+              className="font-label text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface"
+            >
+              Dismiss
+            </button>
+          </div>
+        ) : null}
 
         <section className="bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
           <div className="flex flex-wrap items-center justify-between gap-gutter-md">
@@ -112,38 +180,25 @@ export const MembersPage: React.FC<MembersPageProps> = ({ className = '' }) => {
                     Monthly Fee
                   </th>
                   <th className="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
-                    Last Check-in
+                    Session Ends
+                  </th>
+                  <th className="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
+                    Status
                   </th>
                   <th className="py-gutter-sm pl-gutter-md font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant text-right">
-                    Status
+                    Actions
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant dark:divide-outline-variant">
                 {filteredMembers.map((member) => (
-                  <tr key={member.id}>
-                    <td className="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface-variant dark:text-on-surface-variant tabular-nums">
-                      {member.id}
-                    </td>
-                    <td className="py-gutter-md px-gutter-md font-body text-body-md text-on-surface dark:text-on-surface">
-                      {member.name}
-                    </td>
-                    <td className="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
-                      {member.plan}
-                    </td>
-                    <td className="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface dark:text-on-surface tabular-nums">
-                      {member.monthlyFeeFormatted}
-                    </td>
-                    <td className="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
-                      {member.lastCheckIn}
-                    </td>
-                    <td className="py-gutter-md pl-gutter-md text-right">
-                      <StatusPill
-                        label={member.status === 'expiring' ? 'Expiring Soon' : 'Active'}
-                        tone={member.status === 'expiring' ? 'error' : 'primary'}
-                      />
-                    </td>
-                  </tr>
+                  <MemberTableRow
+                    key={member.id}
+                    member={member}
+                    onRenew={openRenewModal}
+                    onExpire={expireMember}
+                    onStatusChange={setMemberStatus}
+                  />
                 ))}
               </tbody>
             </table>
@@ -156,6 +211,16 @@ export const MembersPage: React.FC<MembersPageProps> = ({ className = '' }) => {
           ) : null}
         </section>
       </div>
+
+      <RenewMemberModal
+        member={renewingMember}
+        options={subscriptionOptions}
+        selectedPlanId={selectedPlanId}
+        previewNextExpiry={previewNextExpiry}
+        onSelectPlan={setSelectedPlanId}
+        onCancel={closeRenewModal}
+        onConfirm={confirmRenewal}
+      />
     </DashboardLayout>
   );
 };

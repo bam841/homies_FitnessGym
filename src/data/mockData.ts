@@ -106,13 +106,26 @@ export interface EquipmentZone {
   readonly notes: string;
 }
 
+export type MemberStatus = 'active' | 'expiring' | 'expired';
+
+export interface SubscriptionOption {
+  readonly id: string;
+  readonly name: string;
+  readonly durationDays: number;
+  readonly durationLabel: string;
+  readonly feeFormatted: string;
+  readonly description: string;
+  readonly popular?: boolean;
+}
+
 export interface ClubMember {
   readonly id: string;
   readonly name: string;
   readonly plan: string;
   readonly monthlyFeeFormatted: string;
   readonly lastCheckIn: string;
-  readonly status: 'active' | 'expiring';
+  readonly sessionEnds: string;
+  readonly status: MemberStatus;
 }
 
 export type BookingPlanKey = 'daily' | 'weekly' | 'monthly';
@@ -588,6 +601,58 @@ export const EQUIPMENT_ZONES: readonly EquipmentZone[] = [
   },
 ];
 
+export const SUBSCRIPTION_OPTIONS: readonly SubscriptionOption[] = [
+  {
+    id: 'daily-pass',
+    name: 'Daily Pass',
+    durationDays: 1,
+    durationLabel: '1 Day',
+    feeFormatted: '₱350',
+    description: 'Single-day walk-in access to strength floor, cardio zone, and lockers.',
+  },
+  {
+    id: 'weekly-pass',
+    name: 'Weekly Pass',
+    durationDays: 7,
+    durationLabel: '7 Days',
+    feeFormatted: '₱1,500',
+    description: '7 consecutive days of unlimited gym access, turf track, and towel service.',
+  },
+  {
+    id: 'weekend-pass',
+    name: 'Weekend Pass',
+    durationDays: 30,
+    durationLabel: '30 Days',
+    feeFormatted: '₱1,800',
+    description: 'Saturday & Sunday full-floor access across strength and cardio zones.',
+  },
+  {
+    id: 'yoga-mobility',
+    name: 'Yoga & Mobility',
+    durationDays: 30,
+    durationLabel: '30 Days',
+    feeFormatted: '₱2,200',
+    description: 'Guided mobility flows, breathwork, recovery studio, and floor access.',
+  },
+  {
+    id: 'strength-conditioning',
+    name: 'Strength & Conditioning',
+    durationDays: 30,
+    durationLabel: '30 Days',
+    feeFormatted: '₱2,500',
+    description: 'Full access to Olympic lifting platforms, turf lanes, and conditioning gear.',
+  },
+  {
+    id: 'all-access-pro',
+    name: 'All-Access Pro',
+    durationDays: 30,
+    durationLabel: '30 Days',
+    feeFormatted: '₱3,200',
+    description: 'Unlimited all-zone gym access, group classes, and 1 coach session.',
+    popular: true,
+  },
+];
+
 export const CLUB_MEMBERS: readonly ClubMember[] = [
   {
     id: 'MF-1042',
@@ -595,6 +660,7 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
     plan: 'All-Access Pro',
     monthlyFeeFormatted: '₱3,200',
     lastCheckIn: 'Today, 6:45 AM',
+    sessionEnds: '2027-01-28',
     status: 'active',
   },
   {
@@ -603,6 +669,7 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
     plan: 'Strength & Conditioning',
     monthlyFeeFormatted: '₱2,500',
     lastCheckIn: 'Today, 7:10 AM',
+    sessionEnds: '2027-01-22',
     status: 'active',
   },
   {
@@ -611,6 +678,7 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
     plan: 'All-Access Pro',
     monthlyFeeFormatted: '₱3,200',
     lastCheckIn: 'Dec 26, 5:30 PM',
+    sessionEnds: '2026-12-31',
     status: 'expiring',
   },
   {
@@ -619,6 +687,7 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
     plan: 'Yoga & Mobility',
     monthlyFeeFormatted: '₱2,200',
     lastCheckIn: 'Yesterday, 6:15 PM',
+    sessionEnds: '2027-01-19',
     status: 'active',
   },
   {
@@ -627,6 +696,7 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
     plan: 'All-Access Pro',
     monthlyFeeFormatted: '₱3,200',
     lastCheckIn: 'Today, 5:50 AM',
+    sessionEnds: '2027-01-25',
     status: 'active',
   },
   {
@@ -635,6 +705,7 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
     plan: 'Weekend Pass',
     monthlyFeeFormatted: '₱1,800',
     lastCheckIn: 'Dec 21, 9:00 AM',
+    sessionEnds: '2026-12-30',
     status: 'expiring',
   },
   {
@@ -643,6 +714,7 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
     plan: 'Strength & Conditioning',
     monthlyFeeFormatted: '₱2,500',
     lastCheckIn: 'Yesterday, 7:40 PM',
+    sessionEnds: '2027-01-15',
     status: 'active',
   },
   {
@@ -651,6 +723,7 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
     plan: 'All-Access Pro',
     monthlyFeeFormatted: '₱3,200',
     lastCheckIn: 'Today, 6:05 AM',
+    sessionEnds: '2027-01-28',
     status: 'active',
   },
 ];
