@@ -17,6 +17,7 @@ import { MaterialIcon } from '../components/MaterialIcon';
 import { ServiceCard } from '../components/ServiceCard';
 import { FeatureCard } from '../components/FeatureCard';
 import { VideoProfileModal } from '../components/VideoProfileModal';
+import { ClubHighlightsTicker } from '../components/ClubHighlightsTicker';
 
 export interface LandingPageProps {
   readonly className?: string;
@@ -128,25 +129,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
           </div>
         </section>
 
-        <section
-          aria-label="Club highlights"
-          className="bg-primary dark:bg-primary text-on-primary dark:text-on-primary py-gutter-md border-y border-primary dark:border-primary"
-        >
-          <div className="max-w-7xl mx-auto px-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
-            {TICKER_ITEMS.map((item) => (
-              <div key={item.id} className="inline-flex items-center gap-gutter-sm">
-                <MaterialIcon name="diamond" filled className="text-body-md" />
-                <span
-                  className={`font-headline text-label-lg uppercase tracking-wider ${
-                    item.tabular ? 'tabular-nums' : ''
-                  }`.trim()}
-                >
-                  {item.label}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
+        <ClubHighlightsTicker items={TICKER_ITEMS} />
 
         <section id="about" className="bg-surface dark:bg-surface py-section-lg">
           <div className="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">

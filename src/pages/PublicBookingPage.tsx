@@ -70,7 +70,7 @@ export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className 
             Book Your Gym Membership
           </h1>
           <p className="font-body text-body-md text-on-surface-variant dark:text-on-surface-variant max-w-2xl">
-            Select a Daily, Weekly, or Monthly pass below to reserve your training access and receive an instant check-in reference.
+            Select a Daily, Weekly, or Monthly pass below to submit your booking. All bookings start as Pending and activate on the day the gym owner approves your membership.
           </p>
         </div>
 
@@ -96,25 +96,25 @@ export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className 
 
         {latestReceipt ? (
           <section
-            aria-label="Booking confirmation pass"
+            aria-label="Booking pending confirmation"
             className="bg-surface-container dark:bg-surface-container border-2 border-primary dark:border-primary rounded-md p-gutter-lg flex flex-col gap-gutter-md"
           >
             <div className="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant dark:border-outline-variant pb-gutter-sm">
               <div className="flex items-center gap-gutter-sm">
                 <MaterialIcon
-                  name="qr_code_2"
+                  name="hourglass_top"
                   className="text-primary dark:text-primary text-headline-md"
                 />
                 <div>
                   <h2 className="font-headline text-headline-sm text-on-surface dark:text-on-surface">
-                    Your Gym Pass Is Confirmed
+                    Booking Submitted — Pending Activation
                   </h2>
                   <p className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
-                    Present your booking reference at the front desk for instant floor check-in.
+                    Present this reference at the front desk. Your pass begins counting on the day the gym owner activates your membership.
                   </p>
                 </div>
               </div>
-              <StatusPill label={latestReceipt.record.status} tone="primary" />
+              <StatusPill label={latestReceipt.record.status} tone="warning" />
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-5 gap-gutter-md">
@@ -144,9 +144,9 @@ export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className 
               </div>
               <div className="flex flex-col gap-gutter-xs">
                 <span className="font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
-                  Start Date
+                  Activation Date
                 </span>
-                <span className="font-mono text-mono-md text-on-surface dark:text-on-surface tabular-nums">
+                <span className="font-mono text-mono-md text-on-surface-variant dark:text-on-surface-variant tabular-nums">
                   {latestReceipt.record.startDate}
                 </span>
               </div>

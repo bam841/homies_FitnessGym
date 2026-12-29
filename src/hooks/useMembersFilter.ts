@@ -1,15 +1,20 @@
 import { useState, useMemo, useCallback } from 'react';
 import {
-  CLUB_MEMBERS,
   SUBSCRIPTION_OPTIONS,
   type ClubMember,
   type MemberStatus,
   type SubscriptionOption,
 } from '../data/mockData';
+import {
+  useBookingsContext,
+  getTodayIsoDate,
+  addDaysToIsoDate,
+} from '../context/BookingsContext';
 
 export type MemberFilterMode = 'all' | MemberStatus;
 
 export interface MemberStatusCounts {
+  readonly pending: number;
   readonly active: number;
   readonly expiring: number;
   readonly expired: number;
@@ -30,6 +35,7 @@ export interface UseMembersFilterResult {
   readonly setSelectedPlanId: (planId: string) => void;
   readonly subscriptionOptions: readonly SubscriptionOption[];
   readonly previewNextExpiry: string;
+  readonly activateMember: (memberId: string) => void;
   readonly openRenewModal: (memberId: string) => void;
   readonly closeRenewModal: () => void;
   readonly confirmRenewal: () => void;
@@ -37,66 +43,27 @@ export interface UseMembersFilterResult {
   readonly setMemberStatus: (memberId: string, nextStatus: MemberStatus) => void;
 }
 
-const STORAGE_KEY = 'homies_fitness_members_v1';
-
-function loadInitialMembers(): readonly ClubMember[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return CLUB_MEMBERS;
-    }
-    const parsed = JSON.parse(raw) as ClubMember[];
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
-    }
-  } catch {
-    // Fallback to seed data if storage is unavailable
-  }
-  return CLUB_MEMBERS;
-}
-
-function saveMembers(members: readonly ClubMember[]): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
-  } catch {
-    // Ignore storage quota or private-mode errors
-  }
-}
-
-function computeNextExpiry(baseDateStr: string, durationDays: number): string {
-  const parsed = new Date(baseDateStr);
-  const nowRef = new Date('2026-12-29');
-  const reference = Number.isNaN(parsed.getTime()) ? nowRef : parsed;
-  const start = reference > nowRef ? reference : nowRef;
-  const next = new Date(start.getTime() + durationDays * 24 * 60 * 60 * 1000);
-  return next.toISOString().slice(0, 10);
-}
-
 function matchPlanIdForMember(planName: string): string {
   const found = SUBSCRIPTION_OPTIONS.find(
     (option) => option.name.toLowerCase() === planName.toLowerCase()
   );
-  return found ? found.id : 'all-access-pro';
+  return found ? found.id : 'monthly-pass';
 }
 
 export function useMembersFilter(): UseMembersFilterResult {
-  const [members, setMembers] = useState<readonly ClubMember[]>(loadInitialMembers);
+  const {
+    members,
+    activateMember: activateMemberInContext,
+    renewMemberWithPlan,
+    expireMember: expireMemberInContext,
+    setMemberPendingOrExpiring,
+  } = useBookingsContext();
+
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<MemberFilterMode>('all');
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [renewingMemberId, setRenewingMemberId] = useState<string | null>(null);
-  const [selectedPlanId, setSelectedPlanId] = useState<string>('all-access-pro');
-
-  const updateMemberList = useCallback(
-    (updater: (prev: readonly ClubMember[]) => readonly ClubMember[]) => {
-      setMembers((prev) => {
-        const next = updater(prev);
-        saveMembers(next);
-        return next;
-      });
-    },
-    []
-  );
+  const [selectedPlanId, setSelectedPlanId] = useState<string>('monthly-pass');
 
   const renewingMember = useMemo(() => {
     if (!renewingMemberId) {
@@ -116,8 +83,27 @@ export function useMembersFilter(): UseMembersFilterResult {
     if (!renewingMember) {
       return '';
     }
-    return computeNextExpiry(renewingMember.sessionEnds, selectedPlan.durationDays);
+    const todayIso = getTodayIsoDate();
+    const baseDate =
+      renewingMember.status === 'active' &&
+      renewingMember.sessionEnds > todayIso &&
+      /^\d{4}-\d{2}-\d{2}$/.test(renewingMember.sessionEnds)
+        ? renewingMember.sessionEnds
+        : todayIso;
+    return addDaysToIsoDate(baseDate, selectedPlan.durationDays);
   }, [renewingMember, selectedPlan]);
+
+  const activateMember = useCallback(
+    (memberId: string) => {
+      const result = activateMemberInContext(memberId);
+      if (result) {
+        setActionFeedback(
+          `Activated ${result.member.name} (${result.member.id}) on ${result.activatedOn} — ${result.member.plan} active through ${result.sessionEnds}.`
+        );
+      }
+    },
+    [activateMemberInContext]
+  );
 
   const openRenewModal = useCallback(
     (memberId: string) => {
@@ -139,79 +125,53 @@ export function useMembersFilter(): UseMembersFilterResult {
     if (!renewingMember) {
       return;
     }
-    const nextExpiry = computeNextExpiry(renewingMember.sessionEnds, selectedPlan.durationDays);
-    updateMemberList((prev) =>
-      prev.map((member) => {
-        if (member.id !== renewingMember.id) {
-          return member;
-        }
-        return {
-          ...member,
-          plan: selectedPlan.name,
-          monthlyFeeFormatted: selectedPlan.feeFormatted,
-          status: 'active',
-          sessionEnds: nextExpiry,
-        };
-      })
-    );
-    setActionFeedback(
-      `Renewed ${renewingMember.name} (${renewingMember.id}) on ${selectedPlan.name} (${selectedPlan.feeFormatted}) — active through ${nextExpiry}.`
-    );
+    const result = renewMemberWithPlan(renewingMember.id, selectedPlan);
+    if (result) {
+      setActionFeedback(
+        `Renewed ${result.member.name} (${result.member.id}) on ${selectedPlan.name} (${selectedPlan.feeFormatted}) starting ${result.activatedOn} — active through ${result.sessionEnds}.`
+      );
+    }
     setRenewingMemberId(null);
-  }, [renewingMember, selectedPlan, updateMemberList]);
+  }, [renewingMember, selectedPlan, renewMemberWithPlan]);
 
   const expireMember = useCallback(
     (memberId: string) => {
-      let feedback = '';
-      updateMemberList((prev) =>
-        prev.map((member) => {
-          if (member.id !== memberId) {
-            return member;
-          }
-          feedback = `Marked ${member.name} (${member.id}) session as Expired.`;
-          return {
-            ...member,
-            status: 'expired',
-            sessionEnds: 'Expired',
-          };
-        })
-      );
-      if (feedback) {
-        setActionFeedback(feedback);
+      const updated = expireMemberInContext(memberId);
+      if (updated) {
+        setActionFeedback(`Marked ${updated.name} (${updated.id}) session as Expired.`);
       }
     },
-    [updateMemberList]
+    [expireMemberInContext]
   );
 
   const setMemberStatus = useCallback(
     (memberId: string, nextStatus: MemberStatus) => {
+      const target = members.find((member) => member.id === memberId);
+      if (!target) {
+        return;
+      }
       if (nextStatus === 'active') {
-        openRenewModal(memberId);
+        if (target.status === 'pending') {
+          activateMember(memberId);
+        } else {
+          openRenewModal(memberId);
+        }
         return;
       }
       if (nextStatus === 'expired') {
         expireMember(memberId);
         return;
       }
-      let feedback = '';
-      updateMemberList((prev) =>
-        prev.map((member) => {
-          if (member.id !== memberId) {
-            return member;
-          }
-          feedback = `Updated ${member.name} (${member.id}) status to Expiring Soon.`;
-          return {
-            ...member,
-            status: 'expiring',
-            sessionEnds: '2026-12-31',
-          };
-        })
-      );
-      if (feedback) {
-        setActionFeedback(feedback);
+      const updated = setMemberPendingOrExpiring(memberId, nextStatus);
+      if (updated) {
+        setActionFeedback(
+          nextStatus === 'pending'
+            ? `Set ${updated.name} (${updated.id}) back to Pending Activation.`
+            : `Updated ${updated.name} (${updated.id}) status to Expiring Soon.`
+        );
       }
     },
-    [openRenewModal, expireMember, updateMemberList]
+    [members, activateMember, openRenewModal, expireMember, setMemberPendingOrExpiring]
   );
 
   const clearActionFeedback = useCallback(() => {
@@ -221,11 +181,12 @@ export function useMembersFilter(): UseMembersFilterResult {
   const statusCounts = useMemo<MemberStatusCounts>(() => {
     return members.reduce(
       (acc, member) => ({
+        pending: acc.pending + (member.status === 'pending' ? 1 : 0),
         active: acc.active + (member.status === 'active' ? 1 : 0),
         expiring: acc.expiring + (member.status === 'expiring' ? 1 : 0),
         expired: acc.expired + (member.status === 'expired' ? 1 : 0),
       }),
-      { active: 0, expiring: 0, expired: 0 }
+      { pending: 0, active: 0, expiring: 0, expired: 0 }
     );
   }, [members]);
 
@@ -240,7 +201,7 @@ export function useMembersFilter(): UseMembersFilterResult {
         return true;
       }
       const haystack =
-        `${member.id} ${member.name} ${member.plan} ${member.lastCheckIn} ${member.sessionEnds} ${member.status}`.toLowerCase();
+        `${member.id} ${member.name} ${member.plan} ${member.activatedOn ?? 'pending'} ${member.sessionEnds} ${member.status}`.toLowerCase();
       return haystack.includes(normalized);
     });
   }, [members, searchQuery, statusFilter]);
@@ -264,6 +225,7 @@ export function useMembersFilter(): UseMembersFilterResult {
     setSelectedPlanId,
     subscriptionOptions: SUBSCRIPTION_OPTIONS,
     previewNextExpiry,
+    activateMember,
     openRenewModal,
     closeRenewModal,
     confirmRenewal,

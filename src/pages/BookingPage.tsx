@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useMembershipBooking } from '../hooks/useMembershipBooking';
 import { DashboardLayout } from '../components/DashboardLayout';
 import { PanelHeader } from '../components/PanelHeader';
@@ -71,9 +72,12 @@ export const BookingPage: React.FC<BookingPageProps> = ({ className = '' }) => {
             <h2 className="font-headline text-headline-sm text-on-surface dark:text-on-surface">
               Recent Membership Bookings
             </h2>
-            <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
-              Daily, Weekly &amp; Monthly passes
-            </span>
+            <Link
+              to="/dashboard/members"
+              className="font-label text-label-md text-primary dark:text-primary hover:underline"
+            >
+              Activate pending passes in Members →
+            </Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
@@ -89,7 +93,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ className = '' }) => {
                     Pass Type
                   </th>
                   <th className="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
-                    Start Date
+                    Activated Date
                   </th>
                   <th className="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
                     Amount
@@ -118,7 +122,10 @@ export const BookingPage: React.FC<BookingPageProps> = ({ className = '' }) => {
                       {booking.amountFormatted}
                     </td>
                     <td className="py-gutter-md pl-gutter-md text-right">
-                      <StatusPill label={booking.status} tone="primary" />
+                      <StatusPill
+                        label={booking.status}
+                        tone={booking.status === 'Pending' ? 'warning' : 'primary'}
+                      />
                     </td>
                   </tr>
                 ))}

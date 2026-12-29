@@ -13,6 +13,7 @@ export interface MembersPageProps {
 
 const FILTER_TABS: readonly { readonly key: MemberFilterMode; readonly label: string }[] = [
   { key: 'all', label: 'All Members' },
+  { key: 'pending', label: 'Pending' },
   { key: 'active', label: 'Active' },
   { key: 'expiring', label: 'Expiring Soon' },
   { key: 'expired', label: 'Expired' },
@@ -34,6 +35,7 @@ export const MembersPage: React.FC<MembersPageProps> = ({ className = '' }) => {
     setSelectedPlanId,
     subscriptionOptions,
     previewNextExpiry,
+    activateMember,
     openRenewModal,
     closeRenewModal,
     confirmRenewal,
@@ -51,10 +53,22 @@ export const MembersPage: React.FC<MembersPageProps> = ({ className = '' }) => {
       <div className={`flex flex-col gap-gutter-lg ${className}`.trim()}>
         <PanelHeader
           title="Gym Members Directory"
-          subtitle="Search, renew, or expire gymnasium member sessions in real time."
+          subtitle="Activate pending bookings, renew subscriptions, or expire member sessions. Memberships begin on the activation date."
         />
 
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <article className="bg-surface-container dark:bg-surface-container border border-primary dark:border-primary rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+            <span className="font-label text-label-md text-primary dark:text-primary">
+              Pending Activation
+            </span>
+            <span className="font-display text-headline-md text-on-surface dark:text-on-surface tabular-nums">
+              {statusCounts.pending}
+            </span>
+            <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
+              Awaiting gym owner approval
+            </span>
+          </article>
+
           <article className="bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
             <span className="font-label text-label-md text-on-surface-variant dark:text-on-surface-variant">
               Active Sessions
@@ -177,7 +191,10 @@ export const MembersPage: React.FC<MembersPageProps> = ({ className = '' }) => {
                     Plan
                   </th>
                   <th className="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
-                    Monthly Fee
+                    Fee
+                  </th>
+                  <th className="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
+                    Activated On
                   </th>
                   <th className="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
                     Session Ends
@@ -195,6 +212,7 @@ export const MembersPage: React.FC<MembersPageProps> = ({ className = '' }) => {
                   <MemberTableRow
                     key={member.id}
                     member={member}
+                    onActivate={activateMember}
                     onRenew={openRenewModal}
                     onExpire={expireMember}
                     onStatusChange={setMemberStatus}

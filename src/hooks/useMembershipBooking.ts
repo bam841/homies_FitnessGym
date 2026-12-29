@@ -7,7 +7,7 @@ import {
   type MembershipPlan,
   type MembershipBookingRecord,
 } from '../data/mockData';
-import { useBookingsContext } from '../context/BookingsContext';
+import { useBookingsContext, getTodayIsoDate } from '../context/BookingsContext';
 
 export interface ConfirmedPassReceipt {
   readonly record: MembershipBookingRecord;
@@ -39,6 +39,12 @@ export interface UseMembershipBookingResult {
   readonly handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }
 
+const PLAN_DURATION_DAYS: Record<BookingPlanKey, number> = {
+  daily: 1,
+  weekly: 7,
+  monthly: 30,
+};
+
 function formatPeso(amount: number): string {
   return `₱${amount.toLocaleString('en-PH')}`;
 }
@@ -48,7 +54,7 @@ export function useMembershipBooking(): UseMembershipBookingResult {
   const [selectedPlanKey, setSelectedPlanKey] = useState<BookingPlanKey>('monthly');
   const [memberName, setMemberName] = useState<string>('');
   const [contact, setContact] = useState<string>('');
-  const [startDate, setStartDate] = useState<string>('2026-12-28');
+  const [startDate, setStartDate] = useState<string>(getTodayIsoDate);
   const [checkInWindow, setCheckInWindow] = useState<string>(CHECK_IN_WINDOWS[0]);
   const [paymentMethod, setPaymentMethod] = useState<string>(PAYMENT_METHODS[0]);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
@@ -67,13 +73,13 @@ export function useMembershipBooking(): UseMembershipBookingResult {
     (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       const trimmedName = memberName.trim() || 'New Member';
-      const resolvedDate = startDate || '2026-12-28';
       const amountFormatted = formatPeso(selectedPlan.price);
+      const durationDays = PLAN_DURATION_DAYS[selectedPlan.key] ?? 30;
 
       const created = addBooking({
         memberName: trimmedName,
         passType: selectedPlan.label,
-        startDate: resolvedDate,
+        durationDays,
         amountFormatted,
       });
 
@@ -83,12 +89,12 @@ export function useMembershipBooking(): UseMembershipBookingResult {
         paymentMethod,
       });
       setFeedbackMessage(
-        `Booked ${selectedPlan.label} for ${trimmedName} (${amountFormatted}).`
+        `Booking ${created.id} submitted as Pending for ${trimmedName} (${selectedPlan.label}). Membership activates once the gym owner activates it.`
       );
       setMemberName('');
       setContact('');
     },
-    [memberName, startDate, selectedPlan, checkInWindow, paymentMethod, addBooking]
+    [memberName, selectedPlan, checkInWindow, paymentMethod, addBooking]
   );
 
   const filteredBookings = useMemo(() => {

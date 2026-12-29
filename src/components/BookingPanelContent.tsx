@@ -73,7 +73,7 @@ export const BookingPanelContent: React.FC<BookingPanelContentProps> = ({
               Member Booking Details
             </h2>
             <span className="font-label text-label-sm text-on-surface-variant dark:text-on-surface-variant">
-              Instant QR Pass
+              Pending Gym Activation
             </span>
           </div>
 
@@ -140,7 +140,7 @@ export const BookingPanelContent: React.FC<BookingPanelContentProps> = ({
                 htmlFor="booking-date"
                 className="font-label text-label-md text-on-surface-variant dark:text-on-surface-variant"
               >
-                Start Date
+                Preferred Visit Date
               </label>
               <input
                 id="booking-date"
@@ -234,7 +234,7 @@ export const BookingPanelContent: React.FC<BookingPanelContentProps> = ({
             </div>
             <div className="flex items-center justify-between">
               <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
-                Start Date
+                Preferred Visit
               </span>
               <span className="font-mono text-mono-md text-on-surface dark:text-on-surface tabular-nums">
                 {startDate}
@@ -242,10 +242,10 @@ export const BookingPanelContent: React.FC<BookingPanelContentProps> = ({
             </div>
             <div className="flex items-center justify-between">
               <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
-                Facility Access
+                Activation Policy
               </span>
-              <span className="font-body text-body-sm text-primary dark:text-primary">
-                All Zones Included
+              <span className="font-body text-body-sm text-primary dark:text-primary text-right">
+                Starts on admin activation
               </span>
             </div>
           </div>

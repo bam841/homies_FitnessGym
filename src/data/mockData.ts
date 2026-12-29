@@ -106,7 +106,7 @@ export interface EquipmentZone {
   readonly notes: string;
 }
 
-export type MemberStatus = 'active' | 'expiring' | 'expired';
+export type MemberStatus = 'pending' | 'active' | 'expiring' | 'expired';
 
 export interface SubscriptionOption {
   readonly id: string;
@@ -122,10 +122,13 @@ export interface ClubMember {
   readonly id: string;
   readonly name: string;
   readonly plan: string;
+  readonly durationDays: number;
   readonly monthlyFeeFormatted: string;
   readonly lastCheckIn: string;
+  readonly activatedOn: string | null;
   readonly sessionEnds: string;
   readonly status: MemberStatus;
+  readonly bookingId?: string;
 }
 
 export type BookingPlanKey = 'daily' | 'weekly' | 'monthly';
@@ -143,13 +146,16 @@ export interface MembershipPlan {
   readonly bestValue: boolean;
 }
 
+export type BookingRecordStatus = 'Pending' | 'Active' | 'Checked In';
+
 export interface MembershipBookingRecord {
   readonly id: string;
   readonly memberName: string;
   readonly passType: string;
+  readonly durationDays: number;
   readonly startDate: string;
   readonly amountFormatted: string;
-  readonly status: 'Confirmed' | 'Checked In';
+  readonly status: BookingRecordStatus;
 }
 
 export interface ClubSettingsData {
@@ -643,32 +649,56 @@ export const SUBSCRIPTION_OPTIONS: readonly SubscriptionOption[] = [
     description: 'Full access to Olympic lifting platforms, turf lanes, and conditioning gear.',
   },
   {
+    id: 'monthly-pass',
+    name: 'Monthly Pass',
+    durationDays: 30,
+    durationLabel: '30 Days',
+    feeFormatted: '₱3,200',
+    description: '30 days All-Access Pro, group classes, and 1 complimentary coach session.',
+    popular: true,
+  },
+  {
     id: 'all-access-pro',
     name: 'All-Access Pro',
     durationDays: 30,
     durationLabel: '30 Days',
     feeFormatted: '₱3,200',
     description: 'Unlimited all-zone gym access, group classes, and 1 coach session.',
-    popular: true,
   },
 ];
 
 export const CLUB_MEMBERS: readonly ClubMember[] = [
   {
+    id: 'MF-1098',
+    name: 'Danica Villanueva',
+    plan: 'Monthly Pass',
+    durationDays: 30,
+    monthlyFeeFormatted: '₱3,200',
+    lastCheckIn: 'Awaiting activation',
+    activatedOn: null,
+    sessionEnds: 'Pending activation',
+    status: 'pending',
+    bookingId: 'BK-2091',
+  },
+  {
     id: 'MF-1042',
     name: 'Marco Santos',
     plan: 'All-Access Pro',
+    durationDays: 30,
     monthlyFeeFormatted: '₱3,200',
     lastCheckIn: 'Today, 6:45 AM',
-    sessionEnds: '2027-01-28',
+    activatedOn: '2026-12-28',
+    sessionEnds: '2027-01-27',
     status: 'active',
   },
   {
     id: 'MF-1048',
     name: 'Bianca Reyes',
     plan: 'Strength & Conditioning',
+    durationDays: 30,
     monthlyFeeFormatted: '₱2,500',
     lastCheckIn: 'Today, 7:10 AM',
+    activatedOn: '2026-12-23',
     sessionEnds: '2027-01-22',
     status: 'active',
   },
@@ -676,8 +706,10 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
     id: 'MF-1053',
     name: 'Paolo Mendoza',
     plan: 'All-Access Pro',
+    durationDays: 30,
     monthlyFeeFormatted: '₱3,200',
     lastCheckIn: 'Dec 26, 5:30 PM',
+    activatedOn: '2026-12-01',
     sessionEnds: '2026-12-31',
     status: 'expiring',
   },
@@ -685,8 +717,10 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
     id: 'MF-1061',
     name: 'Clarisse Tan',
     plan: 'Yoga & Mobility',
+    durationDays: 30,
     monthlyFeeFormatted: '₱2,200',
     lastCheckIn: 'Yesterday, 6:15 PM',
+    activatedOn: '2026-12-20',
     sessionEnds: '2027-01-19',
     status: 'active',
   },
@@ -694,8 +728,10 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
     id: 'MF-1074',
     name: 'Rafael Villanueva',
     plan: 'All-Access Pro',
+    durationDays: 30,
     monthlyFeeFormatted: '₱3,200',
     lastCheckIn: 'Today, 5:50 AM',
+    activatedOn: '2026-12-26',
     sessionEnds: '2027-01-25',
     status: 'active',
   },
@@ -703,8 +739,10 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
     id: 'MF-1080',
     name: 'Andrea Lim',
     plan: 'Weekend Pass',
+    durationDays: 30,
     monthlyFeeFormatted: '₱1,800',
     lastCheckIn: 'Dec 21, 9:00 AM',
+    activatedOn: '2026-11-30',
     sessionEnds: '2026-12-30',
     status: 'expiring',
   },
@@ -712,8 +750,10 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
     id: 'MF-1089',
     name: 'Gabriel Cruz',
     plan: 'Strength & Conditioning',
+    durationDays: 30,
     monthlyFeeFormatted: '₱2,500',
     lastCheckIn: 'Yesterday, 7:40 PM',
+    activatedOn: '2026-12-16',
     sessionEnds: '2027-01-15',
     status: 'active',
   },
@@ -721,9 +761,11 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
     id: 'MF-1095',
     name: 'Sofia Bautista',
     plan: 'All-Access Pro',
+    durationDays: 30,
     monthlyFeeFormatted: '₱3,200',
     lastCheckIn: 'Today, 6:05 AM',
-    sessionEnds: '2027-01-28',
+    activatedOn: '2026-12-28',
+    sessionEnds: '2027-01-27',
     status: 'active',
   },
 ];
@@ -783,16 +825,18 @@ export const PAYMENT_METHODS: readonly string[] = [
 export const INITIAL_BOOKINGS: readonly MembershipBookingRecord[] = [
   {
     id: 'BK-2091',
-    memberName: 'Marco Santos',
+    memberName: 'Danica Villanueva',
     passType: 'Monthly Pass',
-    startDate: '2026-12-28',
+    durationDays: 30,
+    startDate: 'Pending activation',
     amountFormatted: '₱3,200',
-    status: 'Confirmed',
+    status: 'Pending',
   },
   {
     id: 'BK-2090',
     memberName: 'Camille Navarro',
     passType: 'Weekly Pass',
+    durationDays: 7,
     startDate: '2026-12-28',
     amountFormatted: '₱1,500',
     status: 'Checked In',
@@ -801,6 +845,7 @@ export const INITIAL_BOOKINGS: readonly MembershipBookingRecord[] = [
     id: 'BK-2089',
     memberName: 'Miguel Aquino',
     passType: 'Daily Pass',
+    durationDays: 1,
     startDate: '2026-12-28',
     amountFormatted: '₱350',
     status: 'Checked In',
