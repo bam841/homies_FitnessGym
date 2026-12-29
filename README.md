@@ -5,6 +5,7 @@ Homies Fitness Gym — commercial gym landing page and club operations dashboard
 ## Features
 
 - **Landing Page (`/`)**: Hero slider, video profile preview modal, service programs, facilities bento showcase, and achievements & skills metrics.
+- **Public Membership Booking (`/booking`)**: Standalone member booking panel (no admin access) with Daily (`₱350`), Weekly (`₱1,500`), and Monthly (`₱3,200`) passes, live summary, and instant booking confirmation pass.
 - **Admin & Inventory Dashboard (`/dashboard`)**: Operations banner, live KPI cards, category spotlights, interactive inventory restocking, profit margin breakdown, and restock queue.
 - **Inventory Panel (`/dashboard/inventory`)**: Full supply ledger with low-stock filtering and `+10 Restock` actions.
 - **Profit & Revenue (`/dashboard/profit`)**: Monthly Philippine Peso (`₱`) revenue, expenses, net margin, and searchable transaction entries.

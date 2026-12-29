@@ -175,9 +175,9 @@ export const LANDING_COPY = {
     { label: 'Services', to: '/#services', hasChevron: true },
   ],
   navRight: [
-    { label: 'Admin Portal', to: '/dashboard', hasChevron: false },
-    { label: 'Booking & Pricing', to: '/dashboard/booking', hasChevron: false },
     { label: 'Why Us', to: '/#why-us', hasChevron: false },
+    { label: 'Booking & Pricing', to: '/booking', hasChevron: false },
+    { label: 'Contact', to: '/#footer', hasChevron: false },
   ],
   primaryCta: 'Make Appointment',
   secondaryCta: 'Watch Video Profile',
@@ -241,7 +241,7 @@ export const SERVICE_PROGRAMS: readonly ServiceProgram[] = [
       'Progressive barbell, kettlebell, and functional resistance programming led by certified strength coaches.',
     featured: false,
     ctaLabel: 'See Details',
-    to: '/dashboard/booking',
+    to: '/booking',
   },
   {
     id: 'body-building',
@@ -251,7 +251,7 @@ export const SERVICE_PROGRAMS: readonly ServiceProgram[] = [
       'Structured hypertrophy splits, biomechanics coaching, and competition-grade plate-loaded equipment.',
     featured: true,
     ctaLabel: 'See Details',
-    to: '/dashboard/booking',
+    to: '/booking',
   },
   {
     id: 'basic-yoga',
@@ -261,7 +261,7 @@ export const SERVICE_PROGRAMS: readonly ServiceProgram[] = [
       'Guided mobility flows, breathwork, and active recovery sessions that restore joint range and posture.',
     featured: false,
     ctaLabel: 'See Details',
-    to: '/dashboard/booking',
+    to: '/booking',
   },
 ];
 
@@ -271,14 +271,14 @@ export const WHY_CHOOSE_TOP_FEATURES: readonly WhyChooseFeature[] = [
     icon: 'sports_kabaddi',
     title: 'Supportive Trainers',
     description: 'Dedicated floor coaches guide form, pacing, and recovery at every session.',
-    to: '/dashboard/members',
+    to: '/booking',
   },
   {
     id: 'experience',
     icon: 'verified',
     title: '25+ Years Experience',
     description: 'Over two decades of proven athletic coaching and commercial club excellence.',
-    to: '/dashboard',
+    to: '/booking',
   },
 ];
 
@@ -289,7 +289,7 @@ export const WHY_CHOOSE_BOTTOM_FEATURES: readonly WhyChooseFeature[] = [
     title: 'Complete Facilities',
     description:
       'Climate-controlled turf zones, Olympic racks, locker suites, and cold-plunge recovery.',
-    to: '/dashboard/equipment',
+    to: '/booking',
   },
   {
     id: 'personal-training',
@@ -297,7 +297,7 @@ export const WHY_CHOOSE_BOTTOM_FEATURES: readonly WhyChooseFeature[] = [
     title: 'Personal Training Services',
     description:
       'Custom 1-on-1 training blocks built around your schedule, metrics, and strength goals.',
-    to: '/dashboard/booking',
+    to: '/booking',
   },
 ];
 

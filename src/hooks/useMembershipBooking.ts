@@ -3,11 +3,17 @@ import {
   MEMBERSHIP_PLANS,
   CHECK_IN_WINDOWS,
   PAYMENT_METHODS,
-  INITIAL_BOOKINGS,
   type BookingPlanKey,
   type MembershipPlan,
   type MembershipBookingRecord,
 } from '../data/mockData';
+import { useBookingsContext } from '../context/BookingsContext';
+
+export interface ConfirmedPassReceipt {
+  readonly record: MembershipBookingRecord;
+  readonly checkInWindow: string;
+  readonly paymentMethod: string;
+}
 
 export interface UseMembershipBookingResult {
   readonly plans: readonly MembershipPlan[];
@@ -26,6 +32,7 @@ export interface UseMembershipBookingResult {
   readonly setPaymentMethod: (value: string) => void;
   readonly formattedTotalDue: string;
   readonly feedbackMessage: string | null;
+  readonly latestReceipt: ConfirmedPassReceipt | null;
   readonly bookings: readonly MembershipBookingRecord[];
   readonly searchQuery: string;
   readonly setSearchQuery: (query: string) => void;
@@ -37,15 +44,15 @@ function formatPeso(amount: number): string {
 }
 
 export function useMembershipBooking(): UseMembershipBookingResult {
+  const { bookings, addBooking } = useBookingsContext();
   const [selectedPlanKey, setSelectedPlanKey] = useState<BookingPlanKey>('monthly');
   const [memberName, setMemberName] = useState<string>('');
   const [contact, setContact] = useState<string>('');
   const [startDate, setStartDate] = useState<string>('2026-12-28');
   const [checkInWindow, setCheckInWindow] = useState<string>(CHECK_IN_WINDOWS[0]);
   const [paymentMethod, setPaymentMethod] = useState<string>(PAYMENT_METHODS[0]);
-  const [bookings, setBookings] = useState<readonly MembershipBookingRecord[]>(INITIAL_BOOKINGS);
-  const [nextBookingNum, setNextBookingNum] = useState<number>(2092);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [latestReceipt, setLatestReceipt] = useState<ConfirmedPassReceipt | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   const selectedPlan = useMemo(() => {
@@ -63,24 +70,25 @@ export function useMembershipBooking(): UseMembershipBookingResult {
       const resolvedDate = startDate || '2026-12-28';
       const amountFormatted = formatPeso(selectedPlan.price);
 
-      const newRecord: MembershipBookingRecord = {
-        id: `BK-${nextBookingNum}`,
+      const created = addBooking({
         memberName: trimmedName,
         passType: selectedPlan.label,
         startDate: resolvedDate,
         amountFormatted,
-        status: 'Confirmed',
-      };
+      });
 
-      setBookings((prev) => [newRecord, ...prev]);
-      setNextBookingNum((prev) => prev + 1);
+      setLatestReceipt({
+        record: created,
+        checkInWindow,
+        paymentMethod,
+      });
       setFeedbackMessage(
         `Booked ${selectedPlan.label} for ${trimmedName} (${amountFormatted}).`
       );
       setMemberName('');
       setContact('');
     },
-    [memberName, startDate, selectedPlan, nextBookingNum]
+    [memberName, startDate, selectedPlan, checkInWindow, paymentMethod, addBooking]
   );
 
   const filteredBookings = useMemo(() => {
@@ -112,6 +120,7 @@ export function useMembershipBooking(): UseMembershipBookingResult {
     setPaymentMethod,
     formattedTotalDue: `${formatPeso(selectedPlan.price)}.00`,
     feedbackMessage,
+    latestReceipt,
     bookings: filteredBookings,
     searchQuery,
     setSearchQuery,

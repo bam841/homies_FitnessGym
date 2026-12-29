@@ -64,7 +64,7 @@ export const VideoProfileModal: React.FC<VideoProfileModalProps> = ({ isOpen, on
             Close
           </button>
           <Link
-            to="/dashboard/booking"
+            to="/booking"
             onClick={onClose}
             className="inline-flex items-center justify-center bg-primary dark:bg-primary text-on-primary dark:text-on-primary font-label text-label-md px-gutter-lg py-gutter-sm rounded hover:bg-on-primary-container dark:hover:bg-on-primary-container transition-colors duration-state-change"
           >

@@ -78,7 +78,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
 
               <div className="flex flex-wrap items-center gap-gutter-lg pt-gutter-sm">
                 <Link
-                  to="/dashboard/booking"
+                  to="/booking"
                   className="inline-flex items-center justify-center bg-primary dark:bg-primary text-on-primary dark:text-on-primary font-label text-label-lg px-gutter-lg py-gutter-md rounded transition-colors duration-state-change ease-state-change hover:bg-on-primary-container dark:hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <span>{LANDING_COPY.primaryCta}</span>
@@ -201,7 +201,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
 
             <div className="flex justify-center pt-gutter-sm">
               <Link
-                to="/dashboard/booking"
+                to="/booking"
                 className="inline-flex items-center justify-center bg-primary dark:bg-primary text-on-primary dark:text-on-primary font-label text-label-lg px-gutter-lg py-gutter-md rounded transition-colors duration-state-change ease-state-change hover:bg-on-primary-container dark:hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <span>{LANDING_COPY.seeAllServicesCta}</span>
@@ -297,7 +297,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
 
               <div className="pt-gutter-sm">
                 <Link
-                  to="/dashboard/booking"
+                  to="/booking"
                   className="inline-flex items-center justify-center bg-primary dark:bg-primary text-on-primary dark:text-on-primary font-label text-label-lg px-gutter-lg py-gutter-md rounded transition-colors duration-state-change ease-state-change hover:bg-on-primary-container dark:hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <span>{LANDING_COPY.primaryCta}</span>
