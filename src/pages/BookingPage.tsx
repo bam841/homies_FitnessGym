@@ -13,9 +13,20 @@ export interface BookingPageProps {
 export const BookingPage: React.FC<BookingPageProps> = ({ className = '' }) => {
   const {
     plans,
+    rateCategory,
+    setRateCategory,
     selectedPlanKey,
     selectedPlan,
+    selectedPlanDisplayLabel,
     selectPlan,
+    trainerPackages,
+    trainerPackageKey,
+    selectedTrainerPackage,
+    selectTrainerPackage,
+    trainers,
+    selectedTrainerId,
+    selectedTrainer,
+    selectTrainer,
     memberName,
     setMemberName,
     contact,
@@ -26,6 +37,8 @@ export const BookingPage: React.FC<BookingPageProps> = ({ className = '' }) => {
     setCheckInWindow,
     paymentMethod,
     setPaymentMethod,
+    passSubtotalFormatted,
+    trainerFeeFormatted,
     formattedTotalDue,
     feedbackMessage,
     bookings,
@@ -36,22 +49,33 @@ export const BookingPage: React.FC<BookingPageProps> = ({ className = '' }) => {
 
   return (
     <DashboardLayout
-      searchPlaceholder="Search member bookings, passes, or dates..."
+      searchPlaceholder="Search member bookings, passes, or trainers..."
       searchAriaLabel="Search bookings"
       searchValue={searchQuery}
       onSearchChange={setSearchQuery}
     >
       <div className={`flex flex-col gap-gutter-lg ${className}`.trim()}>
         <PanelHeader
-          title="Membership Booking"
-          subtitle="Book a Daily, Weekly, or Monthly gymnasium pass with instant floor check-in."
+          title="Membership & Trainer Booking"
+          subtitle="Book Daily, Monthly, or Yearly Homies passes with optional Personal Trainer packages."
         />
 
         <BookingPanelContent
           plans={plans}
+          rateCategory={rateCategory}
+          onRateCategoryChange={setRateCategory}
           selectedPlanKey={selectedPlanKey}
           selectedPlan={selectedPlan}
+          selectedPlanDisplayLabel={selectedPlanDisplayLabel}
           onSelectPlan={selectPlan}
+          trainerPackages={trainerPackages}
+          trainerPackageKey={trainerPackageKey}
+          selectedTrainerPackage={selectedTrainerPackage}
+          onSelectTrainerPackage={selectTrainerPackage}
+          trainers={trainers}
+          selectedTrainerId={selectedTrainerId}
+          selectedTrainer={selectedTrainer}
+          onSelectTrainer={selectTrainer}
           memberName={memberName}
           onMemberNameChange={setMemberName}
           contact={contact}
@@ -62,6 +86,8 @@ export const BookingPage: React.FC<BookingPageProps> = ({ className = '' }) => {
           onCheckInWindowChange={setCheckInWindow}
           paymentMethod={paymentMethod}
           onPaymentMethodChange={setPaymentMethod}
+          passSubtotalFormatted={passSubtotalFormatted}
+          trainerFeeFormatted={trainerFeeFormatted}
           formattedTotalDue={formattedTotalDue}
           feedbackMessage={feedbackMessage}
           onSubmit={handleSubmit}
@@ -93,6 +119,9 @@ export const BookingPage: React.FC<BookingPageProps> = ({ className = '' }) => {
                     Pass Type
                   </th>
                   <th className="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
+                    Trainer
+                  </th>
+                  <th className="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
                     Activated Date
                   </th>
                   <th className="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
@@ -114,6 +143,24 @@ export const BookingPage: React.FC<BookingPageProps> = ({ className = '' }) => {
                     </td>
                     <td className="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
                       {booking.passType}
+                    </td>
+                    <td className="py-gutter-md px-gutter-md">
+                      {booking.trainerName ? (
+                        <div className="flex flex-col">
+                          <span className="font-body text-body-sm text-primary dark:text-primary">
+                            {booking.trainerName}
+                          </span>
+                          {booking.trainerPackageLabel ? (
+                            <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
+                              {booking.trainerPackageLabel}
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
+                          Floor only
+                        </span>
+                      )}
                     </td>
                     <td className="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant dark:text-on-surface-variant tabular-nums">
                       {booking.startDate}

@@ -1,19 +1,24 @@
 import React from 'react';
-import type { MembershipPlan } from '../data/mockData';
+import type { MembershipPlan, RateCategory } from '../data/mockData';
+import { formatPeso, getPlanPrice } from '../hooks/useMembershipBooking';
 import { MaterialIcon } from './MaterialIcon';
 import { StatusPill } from './StatusPill';
 
 export interface PlanSelectionCardProps {
   readonly plan: MembershipPlan;
+  readonly rateCategory: RateCategory;
   readonly isSelected: boolean;
   readonly onSelect: (key: MembershipPlan['key']) => void;
 }
 
 export const PlanSelectionCard: React.FC<PlanSelectionCardProps> = ({
   plan,
+  rateCategory,
   isSelected,
   onSelect,
 }) => {
+  const activePriceFormatted = formatPeso(getPlanPrice(plan, rateCategory));
+
   return (
     <button
       type="button"
@@ -29,6 +34,8 @@ export const PlanSelectionCard: React.FC<PlanSelectionCardProps> = ({
         <div className="flex items-center justify-between gap-gutter-sm">
           {plan.bestValue ? (
             <StatusPill label={plan.eyebrow} tone="primary" uppercase />
+          ) : plan.badgeNote ? (
+            <StatusPill label={plan.badgeNote} tone="warning" uppercase />
           ) : (
             <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant dark:text-on-surface-variant">
               {plan.eyebrow}
@@ -43,14 +50,17 @@ export const PlanSelectionCard: React.FC<PlanSelectionCardProps> = ({
             }
           />
         </div>
-        <div className="flex items-center gap-gutter-xs">
+        <div className="flex items-baseline gap-gutter-xs">
           <span className="font-display text-headline-md text-on-surface dark:text-on-surface tabular-nums">
-            {plan.priceFormatted}
+            {activePriceFormatted}
           </span>
           <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
             {plan.unitLabel}
           </span>
         </div>
+        <span className="font-headline text-body-lg font-bold text-on-surface dark:text-on-surface">
+          {plan.label}
+        </span>
         <p className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
           {plan.description}
         </p>

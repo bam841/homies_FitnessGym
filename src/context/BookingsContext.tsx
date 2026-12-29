@@ -2,10 +2,12 @@ import React, { createContext, useContext, useState, useCallback } from 'react';
 import {
   INITIAL_BOOKINGS,
   CLUB_MEMBERS,
+  PERSONAL_TRAINERS,
   type MembershipBookingRecord,
   type ClubMember,
   type MemberStatus,
   type SubscriptionOption,
+  type PersonalTrainer,
 } from '../data/mockData';
 
 export interface NewBookingInput {
@@ -13,6 +15,9 @@ export interface NewBookingInput {
   readonly passType: string;
   readonly durationDays: number;
   readonly amountFormatted: string;
+  readonly trainerId?: string;
+  readonly trainerName?: string;
+  readonly trainerPackageLabel?: string;
 }
 
 export interface ActivationResult {
@@ -24,6 +29,7 @@ export interface ActivationResult {
 export interface BookingsContextValue {
   readonly bookings: readonly MembershipBookingRecord[];
   readonly members: readonly ClubMember[];
+  readonly trainers: readonly PersonalTrainer[];
   readonly addBooking: (input: NewBookingInput) => MembershipBookingRecord;
   readonly activateMember: (memberId: string) => ActivationResult | null;
   readonly renewMemberWithPlan: (
@@ -35,10 +41,12 @@ export interface BookingsContextValue {
     memberId: string,
     status: Extract<MemberStatus, 'pending' | 'expiring'>
   ) => ClubMember | null;
+  readonly toggleTrainerAvailability: (trainerId: string) => PersonalTrainer | null;
 }
 
-const BOOKINGS_STORAGE_KEY = 'homies_fitness_bookings_v2';
-const MEMBERS_STORAGE_KEY = 'homies_fitness_members_v2';
+const BOOKINGS_STORAGE_KEY = 'homies_fitness_bookings_v3';
+const MEMBERS_STORAGE_KEY = 'homies_fitness_members_v3';
+const TRAINERS_STORAGE_KEY = 'homies_fitness_trainers_v2';
 
 export function getTodayIsoDate(): string {
   const now = new Date();
@@ -115,6 +123,9 @@ export const BookingsProvider: React.FC<BookingsProviderProps> = ({ children }) 
   const [members, setMembers] = useState<readonly ClubMember[]>(() =>
     loadFromStorage(MEMBERS_STORAGE_KEY, CLUB_MEMBERS)
   );
+  const [trainers, setTrainers] = useState<readonly PersonalTrainer[]>(() =>
+    loadFromStorage(TRAINERS_STORAGE_KEY, PERSONAL_TRAINERS)
+  );
 
   const persistBookings = useCallback(
     (updater: (prev: readonly MembershipBookingRecord[]) => readonly MembershipBookingRecord[]) => {
@@ -132,6 +143,17 @@ export const BookingsProvider: React.FC<BookingsProviderProps> = ({ children }) 
       setMembers((prev) => {
         const next = updater(prev);
         saveToStorage(MEMBERS_STORAGE_KEY, next);
+        return next;
+      });
+    },
+    []
+  );
+
+  const persistTrainers = useCallback(
+    (updater: (prev: readonly PersonalTrainer[]) => readonly PersonalTrainer[]) => {
+      setTrainers((prev) => {
+        const next = updater(prev);
+        saveToStorage(TRAINERS_STORAGE_KEY, next);
         return next;
       });
     },
@@ -162,6 +184,9 @@ export const BookingsProvider: React.FC<BookingsProviderProps> = ({ children }) 
         startDate: 'Pending activation',
         amountFormatted: input.amountFormatted,
         status: 'Pending',
+        trainerId: input.trainerId,
+        trainerName: input.trainerName,
+        trainerPackageLabel: input.trainerPackageLabel,
       };
 
       const pendingMember: ClubMember = {
@@ -175,6 +200,9 @@ export const BookingsProvider: React.FC<BookingsProviderProps> = ({ children }) 
         sessionEnds: 'Pending activation',
         status: 'pending',
         bookingId,
+        trainerId: input.trainerId,
+        trainerName: input.trainerName,
+        trainerPackageLabel: input.trainerPackageLabel,
       };
 
       persistBookings((prev) => [bookingRecord, ...prev]);
@@ -351,16 +379,40 @@ export const BookingsProvider: React.FC<BookingsProviderProps> = ({ children }) 
     [members, persistMembers, persistBookings]
   );
 
+  const toggleTrainerAvailability = useCallback(
+    (trainerId: string): PersonalTrainer | null => {
+      const target = trainers.find((trainer) => trainer.id === trainerId);
+      if (!target) {
+        return null;
+      }
+      const nextAvailable = !target.available;
+      const updatedTrainer: PersonalTrainer = {
+        ...target,
+        available: nextAvailable,
+        availabilityNote: nextAvailable
+          ? 'Available for 1-on-1 & PT Promo bookings'
+          : 'Fully booked — temporarily unavailable',
+      };
+      persistTrainers((prev) =>
+        prev.map((trainer) => (trainer.id === trainerId ? updatedTrainer : trainer))
+      );
+      return updatedTrainer;
+    },
+    [trainers, persistTrainers]
+  );
+
   return (
     <BookingsContext.Provider
       value={{
         bookings,
         members,
+        trainers,
         addBooking,
         activateMember,
         renewMemberWithPlan,
         expireMember,
         setMemberPendingOrExpiring,
+        toggleTrainerAvailability,
       }}
     >
       {children}

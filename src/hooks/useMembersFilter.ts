@@ -4,6 +4,7 @@ import {
   type ClubMember,
   type MemberStatus,
   type SubscriptionOption,
+  type PersonalTrainer,
 } from '../data/mockData';
 import {
   useBookingsContext,
@@ -41,29 +42,33 @@ export interface UseMembersFilterResult {
   readonly confirmRenewal: () => void;
   readonly expireMember: (memberId: string) => void;
   readonly setMemberStatus: (memberId: string, nextStatus: MemberStatus) => void;
+  readonly trainers: readonly PersonalTrainer[];
+  readonly toggleTrainerAvailability: (trainerId: string) => void;
 }
 
 function matchPlanIdForMember(planName: string): string {
   const found = SUBSCRIPTION_OPTIONS.find(
     (option) => option.name.toLowerCase() === planName.toLowerCase()
   );
-  return found ? found.id : 'monthly-pass';
+  return found ? found.id : 'monthly-regular';
 }
 
 export function useMembersFilter(): UseMembersFilterResult {
   const {
     members,
+    trainers,
     activateMember: activateMemberInContext,
     renewMemberWithPlan,
     expireMember: expireMemberInContext,
     setMemberPendingOrExpiring,
+    toggleTrainerAvailability: toggleTrainerInContext,
   } = useBookingsContext();
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<MemberFilterMode>('all');
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [renewingMemberId, setRenewingMemberId] = useState<string | null>(null);
-  const [selectedPlanId, setSelectedPlanId] = useState<string>('monthly-pass');
+  const [selectedPlanId, setSelectedPlanId] = useState<string>('monthly-regular');
 
   const renewingMember = useMemo(() => {
     if (!renewingMemberId) {
@@ -178,6 +183,18 @@ export function useMembersFilter(): UseMembersFilterResult {
     setActionFeedback(null);
   }, []);
 
+  const toggleTrainerAvailability = useCallback(
+    (trainerId: string) => {
+      const updated = toggleTrainerInContext(trainerId);
+      if (updated) {
+        setActionFeedback(
+          `${updated.name} is now marked ${updated.available ? 'Available for bookings' : 'Fully Booked (Unavailable)'}.`
+        );
+      }
+    },
+    [toggleTrainerInContext]
+  );
+
   const statusCounts = useMemo<MemberStatusCounts>(() => {
     return members.reduce(
       (acc, member) => ({
@@ -231,5 +248,7 @@ export function useMembersFilter(): UseMembersFilterResult {
     confirmRenewal,
     expireMember,
     setMemberStatus,
+    trainers,
+    toggleTrainerAvailability,
   };
 }

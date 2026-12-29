@@ -18,6 +18,8 @@ import { ServiceCard } from '../components/ServiceCard';
 import { FeatureCard } from '../components/FeatureCard';
 import { VideoProfileModal } from '../components/VideoProfileModal';
 import { ClubHighlightsTicker } from '../components/ClubHighlightsTicker';
+import { EquipmentShowcaseSection } from '../components/EquipmentShowcaseSection';
+import { TrainersSection } from '../components/TrainersSection';
 
 export interface LandingPageProps {
   readonly className?: string;
@@ -151,7 +153,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
               </p>
               <div>
                 <a
-                  href="#why-us"
+                  href="#equipment"
                   className="inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface dark:text-on-surface uppercase tracking-wider hover:text-primary dark:hover:text-primary transition-colors duration-state-change"
                 >
                   <span>{LANDING_COPY.aboutCta}</span>
@@ -192,6 +194,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
             </div>
           </div>
         </section>
+
+        <EquipmentShowcaseSection />
+
+        <TrainersSection />
 
         <section
           id="why-us"

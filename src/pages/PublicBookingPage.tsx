@@ -13,9 +13,20 @@ export interface PublicBookingPageProps {
 export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className = '' }) => {
   const {
     plans,
+    rateCategory,
+    setRateCategory,
     selectedPlanKey,
     selectedPlan,
+    selectedPlanDisplayLabel,
     selectPlan,
+    trainerPackages,
+    trainerPackageKey,
+    selectedTrainerPackage,
+    selectTrainerPackage,
+    trainers,
+    selectedTrainerId,
+    selectedTrainer,
+    selectTrainer,
     memberName,
     setMemberName,
     contact,
@@ -26,6 +37,8 @@ export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className 
     setCheckInWindow,
     paymentMethod,
     setPaymentMethod,
+    passSubtotalFormatted,
+    trainerFeeFormatted,
     formattedTotalDue,
     feedbackMessage,
     latestReceipt,
@@ -48,13 +61,21 @@ export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className 
             </span>
           </Link>
 
-          <Link
-            to="/"
-            className="inline-flex items-center gap-gutter-xs bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant text-on-surface dark:text-on-surface hover:border-primary dark:hover:border-primary hover:text-primary dark:hover:text-primary font-label text-label-md px-gutter-md py-gutter-sm rounded transition-colors duration-state-change"
-          >
-            <MaterialIcon name="arrow_back" className="text-body-md" />
-            <span>Back to Home</span>
-          </Link>
+          <div className="flex items-center gap-gutter-sm">
+            <Link
+              to="/#trainers"
+              className="hidden sm:inline-flex items-center gap-gutter-xs text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary font-label text-label-md px-gutter-md py-gutter-sm transition-colors duration-state-change"
+            >
+              Meet Trainers
+            </Link>
+            <Link
+              to="/"
+              className="inline-flex items-center gap-gutter-xs bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant text-on-surface dark:text-on-surface hover:border-primary dark:hover:border-primary hover:text-primary dark:hover:text-primary font-label text-label-md px-gutter-md py-gutter-sm rounded transition-colors duration-state-change"
+            >
+              <MaterialIcon name="arrow_back" className="text-body-md" />
+              <span>Back to Home</span>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -63,22 +84,33 @@ export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className 
           <div className="inline-flex items-center gap-gutter-xs text-primary dark:text-primary">
             <MaterialIcon name="diamond" filled className="text-body-sm" />
             <span className="font-label text-label-sm uppercase tracking-widest text-on-surface-variant dark:text-on-surface-variant">
-              Online Membership Pass
+              Homies Gym Rate · Open Daily 6AM – 10PM
             </span>
           </div>
           <h1 className="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface dark:text-on-surface">
-            Book Your Gym Membership
+            Book Your Gym Pass &amp; Trainer
           </h1>
           <p className="font-body text-body-md text-on-surface-variant dark:text-on-surface-variant max-w-2xl">
-            Select a Daily, Weekly, or Monthly pass below to submit your booking. All bookings start as Pending and activate on the day the gym owner approves your membership.
+            Choose Student or Regular Daily/Monthly passes (or our 1 Year Membership taking effect in 2027), optionally add an available personal trainer, and submit. All bookings start as Pending and activate on the day the gym owner approves your session.
           </p>
         </div>
 
         <BookingPanelContent
           plans={plans}
+          rateCategory={rateCategory}
+          onRateCategoryChange={setRateCategory}
           selectedPlanKey={selectedPlanKey}
           selectedPlan={selectedPlan}
+          selectedPlanDisplayLabel={selectedPlanDisplayLabel}
           onSelectPlan={selectPlan}
+          trainerPackages={trainerPackages}
+          trainerPackageKey={trainerPackageKey}
+          selectedTrainerPackage={selectedTrainerPackage}
+          onSelectTrainerPackage={selectTrainerPackage}
+          trainers={trainers}
+          selectedTrainerId={selectedTrainerId}
+          selectedTrainer={selectedTrainer}
+          onSelectTrainer={selectTrainer}
           memberName={memberName}
           onMemberNameChange={setMemberName}
           contact={contact}
@@ -89,6 +121,8 @@ export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className 
           onCheckInWindowChange={setCheckInWindow}
           paymentMethod={paymentMethod}
           onPaymentMethodChange={setPaymentMethod}
+          passSubtotalFormatted={passSubtotalFormatted}
+          trainerFeeFormatted={trainerFeeFormatted}
           formattedTotalDue={formattedTotalDue}
           feedbackMessage={feedbackMessage}
           onSubmit={handleSubmit}
@@ -117,7 +151,7 @@ export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className 
               <StatusPill label={latestReceipt.record.status} tone="warning" />
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-gutter-md">
+            <div className="grid grid-cols-2 md:grid-cols-6 gap-gutter-md">
               <div className="flex flex-col gap-gutter-xs">
                 <span className="font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
                   Booking ID
@@ -140,6 +174,14 @@ export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className 
                 </span>
                 <span className="font-body text-body-md text-on-surface dark:text-on-surface">
                   {latestReceipt.record.passType}
+                </span>
+              </div>
+              <div className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
+                  Personal Trainer
+                </span>
+                <span className="font-body text-body-md text-on-surface dark:text-on-surface">
+                  {latestReceipt.record.trainerName ?? 'Floor Only'}
                 </span>
               </div>
               <div className="flex flex-col gap-gutter-xs">

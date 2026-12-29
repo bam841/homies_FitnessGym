@@ -6,6 +6,7 @@ import { PanelHeader } from '../components/PanelHeader';
 import { MaterialIcon } from '../components/MaterialIcon';
 import { MemberTableRow } from '../components/MemberTableRow';
 import { RenewMemberModal } from '../components/RenewMemberModal';
+import { AdminTrainerAvailabilityPanel } from '../components/AdminTrainerAvailabilityPanel';
 
 export interface MembersPageProps {
   readonly className?: string;
@@ -41,6 +42,8 @@ export const MembersPage: React.FC<MembersPageProps> = ({ className = '' }) => {
     confirmRenewal,
     expireMember,
     setMemberStatus,
+    trainers,
+    toggleTrainerAvailability,
   } = useMembersFilter();
 
   return (
@@ -228,6 +231,11 @@ export const MembersPage: React.FC<MembersPageProps> = ({ className = '' }) => {
             </p>
           ) : null}
         </section>
+
+        <AdminTrainerAvailabilityPanel
+          trainers={trainers}
+          onToggleAvailability={toggleTrainerAvailability}
+        />
       </div>
 
       <RenewMemberModal

@@ -4,8 +4,9 @@ Homies Fitness Gym — commercial gym landing page and club operations dashboard
 
 ## Features
 
-- **Landing Page (`/`)**: Hero slider, video profile preview modal, service programs, facilities bento showcase, and achievements & skills metrics.
-- **Public Membership Booking (`/booking`)**: Standalone member booking panel (no admin access) with Daily (`₱350`), Weekly (`₱1,500`), and Monthly (`₱3,200`) passes, live summary, and instant booking confirmation pass.
+- **Landing Page (`/`)**: Hero slider, live spinning marquee ticker, commercial **Gym Equipment Showcase (`#equipment`)** with zone filters, **Personal Trainers (`#trainers`)** section, facilities bento showcase, and achievements metrics.
+- **Trainer Background Pages (`/trainers/:trainerId`)**: Standalone public coach profiles showing bio, coaching philosophy, certifications, specialties, focus metrics, weekly floor schedule (`6:00 AM – 10:00 PM`), and direct PT booking buttons.
+- **Public Membership & Trainer Booking (`/booking`)**: Standalone member booking panel (no admin access) featuring official Homies rates — **Daily (`₱200` Student / `₱250` Regular)**, **Monthly (`₱1,399` Student / `₱1,699` Regular)**, **1 Year Membership (`₱1,000`, takes effect 2027)**, and optional **Personal Trainer (`₱300/session` or `₱2,000` for 12-session PT Promo)** with live coach availability checks. All bookings start as **Pending** until activated by the gym owner.
 - **Admin & Inventory Dashboard (`/dashboard`)**: Operations banner, live KPI cards, category spotlights, interactive inventory restocking, profit margin breakdown, and restock queue.
 - **Inventory Panel (`/dashboard/inventory`)**: Full supply ledger with low-stock filtering and `+10 Restock` actions.
 - **Profit & Revenue (`/dashboard/profit`)**: Monthly Philippine Peso (`₱`) revenue, expenses, net margin, and searchable transaction entries.

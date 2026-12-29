@@ -106,6 +106,55 @@ export interface EquipmentZone {
   readonly notes: string;
 }
 
+export type EquipmentShowcaseCategory = 'all' | 'strength' | 'cardio' | 'turf' | 'recovery';
+
+export interface EquipmentShowcaseItem {
+  readonly id: string;
+  readonly name: string;
+  readonly category: Exclude<EquipmentShowcaseCategory, 'all'>;
+  readonly zoneLabel: string;
+  readonly unitCount: string;
+  readonly brandSpec: string;
+  readonly description: string;
+  readonly highlights: readonly string[];
+  readonly imageSrc: string;
+  readonly imageAlt: string;
+  readonly readyLabel: string;
+}
+
+export interface TrainerScheduleSlot {
+  readonly days: string;
+  readonly hours: string;
+  readonly focus: string;
+}
+
+export interface TrainerFocusMetric {
+  readonly id: string;
+  readonly label: string;
+  readonly percentage: number;
+  readonly widthClass: string;
+}
+
+export interface PersonalTrainer {
+  readonly id: string;
+  readonly name: string;
+  readonly initials: string;
+  readonly icon: string;
+  readonly role: string;
+  readonly tagline: string;
+  readonly bio: string;
+  readonly philosophy: string;
+  readonly yearsExperience: string;
+  readonly sessionsCoached: string;
+  readonly rating: string;
+  readonly available: boolean;
+  readonly availabilityNote: string;
+  readonly certifications: readonly string[];
+  readonly specialties: readonly string[];
+  readonly focusMetrics: readonly TrainerFocusMetric[];
+  readonly weeklySchedule: readonly TrainerScheduleSlot[];
+}
+
 export type MemberStatus = 'pending' | 'active' | 'expiring' | 'expired';
 
 export interface SubscriptionOption {
@@ -129,21 +178,39 @@ export interface ClubMember {
   readonly sessionEnds: string;
   readonly status: MemberStatus;
   readonly bookingId?: string;
+  readonly trainerId?: string;
+  readonly trainerName?: string;
+  readonly trainerPackageLabel?: string;
 }
 
-export type BookingPlanKey = 'daily' | 'weekly' | 'monthly';
+export type RateCategory = 'regular' | 'student';
+export type BookingPlanKey = 'daily' | 'monthly' | 'yearly';
+export type TrainerPackageKey = 'none' | 'single' | 'promo12';
 
 export interface MembershipPlan {
   readonly key: BookingPlanKey;
   readonly eyebrow: string;
   readonly label: string;
   readonly duration: string;
-  readonly price: number;
-  readonly priceFormatted: string;
+  readonly durationDays: number;
+  readonly regularPrice: number;
+  readonly studentPrice: number;
+  readonly hasStudentDiscount: boolean;
   readonly unitLabel: string;
   readonly description: string;
   readonly footnote: string;
   readonly bestValue: boolean;
+  readonly badgeNote?: string;
+}
+
+export interface TrainerPackageOption {
+  readonly key: TrainerPackageKey;
+  readonly label: string;
+  readonly price: number;
+  readonly priceFormatted: string;
+  readonly sessionsLabel: string;
+  readonly description: string;
+  readonly badge?: string;
 }
 
 export type BookingRecordStatus = 'Pending' | 'Active' | 'Checked In';
@@ -156,6 +223,9 @@ export interface MembershipBookingRecord {
   readonly startDate: string;
   readonly amountFormatted: string;
   readonly status: BookingRecordStatus;
+  readonly trainerId?: string;
+  readonly trainerName?: string;
+  readonly trainerPackageLabel?: string;
 }
 
 export interface ClubSettingsData {
@@ -167,8 +237,8 @@ export interface ClubSettingsData {
 
 export const BRAND = {
   name: 'HOMIES FITNESS GYM',
-  tagline: 'Commercial Gym & Athletic Club',
-  footerSchedule: 'Open Daily · 5:00 AM – 11:00 PM · Downtown Athletic District',
+  tagline: 'STAY DISCIPLINED',
+  footerSchedule: 'Open Daily · 6:00 AM – 10:00 PM · Homies Fitness Gym',
   copyright: '© 2026 Homies Fitness Gym',
   managerName: 'Alex Fox',
   managerRole: 'Club Manager',
@@ -185,70 +255,81 @@ export const IMAGES = {
   inventoryWeights: '/images/stitch-03-c32b842683.jpg',
   inventorySupplements: '/images/stitch-04-44a471286b.jpg',
   managerAvatar: '/images/stitch-01-9ec4d46960.jpg',
+  equipPowerRacks: '/images/equip-power-racks.jpg',
+  equipCables: '/images/equip-cables.jpg',
 } as const;
 
 export const LANDING_COPY = {
   navLeft: [
     { label: 'Home', to: '/#hero', hasChevron: false },
-    { label: 'About Us', to: '/#about', hasChevron: false },
+    { label: 'Equipment', to: '/#equipment', hasChevron: false },
     { label: 'Services', to: '/#services', hasChevron: true },
   ],
   navRight: [
+    { label: 'Trainers', to: '/#trainers', hasChevron: false },
+    { label: 'Booking & Rates', to: '/booking', hasChevron: false },
     { label: 'Why Us', to: '/#why-us', hasChevron: false },
-    { label: 'Booking & Pricing', to: '/booking', hasChevron: false },
-    { label: 'Contact', to: '/#footer', hasChevron: false },
   ],
-  primaryCta: 'Make Appointment',
+  primaryCta: 'Book a Session',
   secondaryCta: 'Watch Video Profile',
-  seeAllServicesCta: 'See All Services',
+  seeAllServicesCta: 'View Rates & Book Now',
   aboutHeadingPrefix: 'We Provide The ',
   aboutHeadingHighlight1: 'Best',
   aboutHeadingMiddle: ' Facilities & Training ',
   aboutHeadingHighlight2: 'Solution',
   aboutBody:
-    'Every square foot is engineered for purposeful movement—Olympic lifting platforms, calibrated turf lanes, and recovery suites built for lasting results.',
-  aboutCta: 'See More About Us',
+    'Stay disciplined every day from 6:00 AM to 10:00 PM. Every square foot is engineered for purposeful movement—Olympic lifting platforms, calibrated free weights, turf conditioning lanes, and personal coaching.',
+  aboutCta: 'Explore Our Equipment',
   servicesEyebrow: 'Our Services',
   servicesHeading: "Programs You'll Get",
+  equipmentEyebrow: 'Floor & Gear',
+  equipmentHeading: 'Commercial-Grade Gym Equipment',
+  equipmentSubcopy:
+    'Inspect every strength zone, free-weight wall, cardio machine, and conditioning lane available on the Homies Fitness Gym floor.',
+  trainersEyebrow: 'Personal Trainers',
+  trainersHeading: 'Meet Your Coaches',
+  trainersSubcopy:
+    'Book 1-on-1 personal training for ₱300 per session or save ₱1,600 with our PT Promo (₱2,000 for 12 sessions). Inspect any coach background before booking.',
   whyUsHeadingPrefix: 'Why ',
   whyUsHeadingHighlight: 'Choose Us?',
   whyUsBody:
-    'We combine commercial-grade training floors, attentive coaches, and a welcoming member community designed for long-term consistency.',
+    'We combine commercial-grade training floors, attentive coaches, student-friendly rates, and a welcoming member community built for long-term consistency.',
   achievementsEyebrow: 'Our Achievement & Skills',
   achievementsHeading: 'We Are Giving You The Best Training Ever',
   achievementsBody:
     'Our coaching team tracks real member progress across hypertrophy, mobility, and metabolic conditioning so every workout moves you forward.',
-  videoModalTitle: 'Homies Fitness Gym — Club Profile',
+  videoModalTitle: 'Homies Fitness Gym — Stay Disciplined',
   videoModalDescription:
-    'Tour our 24,000 sq. ft. commercial strength floor, calibrated Olympic platforms, conditioning turf lanes, and recovery suites.',
+    'Open daily 6:00 AM – 10:00 PM. Tour our commercial strength floor, calibrated Olympic platforms, conditioning turf lanes, and personal coaching stations.',
 } as const;
 
 export const HERO_SLIDES: readonly HeroSlide[] = [
   {
     id: 0,
-    headline: 'We Are The Best Fitness Studio In Town',
+    headline: 'Stay Disciplined. Train At Homies Fitness Gym',
     subcopy:
-      'With over 25 years of coaching excellence, we pair precision strength equipment with tailored programming for every level.',
+      'Open daily 6:00 AM – 10:00 PM. Enjoy first-timer daily walk-in passes starting at ₱200, student & regular monthly rates, and 1-on-1 personal coaching.',
   },
   {
     id: 1,
     headline: 'Grow Your Strength With Homies Fitness Gym',
     subcopy:
-      'Train on calibrated Olympic platforms, turf conditioning lanes, and guided hypertrophy circuits built for measurable gains.',
+      'Train on calibrated Olympic power racks, free-weight walls, and commercial plate-loaded hypertrophy machines built for measurable gains.',
   },
   {
     id: 2,
-    headline: 'Recovery, Mobility & Athletic Balance',
+    headline: 'Personal Coaching Built Around Your Goals',
     subcopy:
-      'Pair high-output strength blocks with small-group yoga, breathwork, and private recovery suites under one roof.',
+      'Pair your membership with certified coaches for ₱300 per session—or lock in our 12-session PT Promo for just ₱2,000.',
   },
 ];
 
 export const TICKER_ITEMS: readonly TickerItem[] = [
   { id: 'beginner', label: 'Beginner Friendly' },
   { id: 'consultancy', label: 'Live Consultancy' },
-  { id: 'coaches', label: '50+ Trained Coach', tabular: true },
-  { id: 'program', label: 'Workout Program' },
+  { id: 'hours', label: 'Open Daily 6AM – 10PM', tabular: true },
+  { id: 'pt-promo', label: 'PT Promo ₱2,000 / 12 Sessions', tabular: true },
+  { id: 'discipline', label: 'Stay Disciplined' },
 ];
 
 export const SERVICE_PROGRAMS: readonly ServiceProgram[] = [
@@ -275,12 +356,228 @@ export const SERVICE_PROGRAMS: readonly ServiceProgram[] = [
   {
     id: 'basic-yoga',
     icon: 'self_improvement',
-    title: 'Basic Yoga',
+    title: 'Mobility & Conditioning',
     description:
-      'Guided mobility flows, breathwork, and active recovery sessions that restore joint range and posture.',
+      'Guided mobility flows, core stability, and active recovery sessions that restore joint range and posture.',
     featured: false,
     ctaLabel: 'See Details',
     to: '/booking',
+  },
+];
+
+export const EQUIPMENT_SHOWCASE_ITEMS: readonly EquipmentShowcaseItem[] = [
+  {
+    id: 'showcase-power-racks',
+    name: 'Olympic Power Racks & Platforms',
+    category: 'strength',
+    zoneLabel: 'Zone A · Strength',
+    unitCount: '8 Racks',
+    brandSpec: '3×3" 11-Gauge Steel · Oak & Rubber Platforms',
+    description:
+      'Competition-height squat cages equipped with laser-numbered uprights, safety spotter arms, and 20kg calibrated power bars.',
+    highlights: ['Safety Spotter Arms', 'Multi-Grip Pull-Up Bars', 'Deadlift Platforms'],
+    imageSrc: IMAGES.equipPowerRacks,
+    imageAlt: 'Commercial Olympic power racks and deadlift platforms at Homies Fitness Gym',
+    readyLabel: '8 / 8 Active',
+  },
+  {
+    id: 'showcase-free-weights',
+    name: 'Calibrated Plates & Dumbbell Wall',
+    category: 'strength',
+    zoneLabel: 'Zone B · Free Weights',
+    unitCount: '48+ Plates',
+    brandSpec: '2.5kg – 50kg Urethane Dumbbells & Calibrated Discs',
+    description:
+      'Full commercial dumbbell run paired with competition color-coded bumper plates, EZ-curl bars, and adjustable competition benches.',
+    highlights: ['Up to 50kg Dumbbells', 'Calibrated 20kg Plates', 'Heavy Flat & Incline Benches'],
+    imageSrc: IMAGES.inventoryWeights,
+    imageAlt: 'Calibrated weight plates and matte black dumbbells on rack',
+    readyLabel: 'Full Run Stocked',
+  },
+  {
+    id: 'showcase-cables',
+    name: 'Cable Crossovers & Plate-Loaded Machines',
+    category: 'strength',
+    zoneLabel: 'Zone C · Hypertrophy',
+    unitCount: '12 Stations',
+    brandSpec: 'Dual Adjustable Pulleys · Iso-Lateral Press & Hack Squat',
+    description:
+      'Precision biomechanical machines targeting chest, back, and lower-body hypertrophy with smooth linear bearings and heavy weight stacks.',
+    highlights: ['Dual Cable Crossovers', '45° Leg Press & Hack Squat', 'Lat Pulldown & Seated Row'],
+    imageSrc: IMAGES.equipCables,
+    imageAlt: 'Cable crossover stations and commercial plate-loaded strength machines',
+    readyLabel: 'Floor Ready',
+  },
+  {
+    id: 'showcase-cardio',
+    name: 'Assault Air Bikes & Concept2 Rowers',
+    category: 'cardio',
+    zoneLabel: 'Zone D · Conditioning',
+    unitCount: '11 Machines',
+    brandSpec: 'PM5 Performance Monitors · Fan Resistance Sprint Bikes',
+    description:
+      'High-output conditioning machines built for interval sprints, aerobic base building, and low-impact metabolic finishers.',
+    highlights: ['6 Assault Air Bikes', '5 Concept2 Rowers', 'Live Wattage Monitors'],
+    imageSrc: IMAGES.whyChooseEquipment,
+    imageAlt: 'Assault air bike and kettlebells on commercial gym turf',
+    readyLabel: '11 / 11 Active',
+  },
+  {
+    id: 'showcase-turf',
+    name: 'Competition Turf & Sled Track',
+    category: 'turf',
+    zoneLabel: 'Zone E · Functional Turf',
+    unitCount: '25m Lanes',
+    brandSpec: 'High-Density Sprint Turf · Prowler Sleds & Kettlebells',
+    description:
+      'Dedicated indoor turf track outfitted with weighted prowler sleds, battle ropes, plyometric boxes, and cast-iron kettlebells.',
+    highlights: ['Prowler Push Sleds', 'Competition Kettlebells', 'Plyo Boxes & Battle Ropes'],
+    imageSrc: IMAGES.heroAthlete,
+    imageAlt: 'Athlete training on functional gymnastics rings and turf zone',
+    readyLabel: '2 / 2 Lanes Open',
+  },
+  {
+    id: 'showcase-recovery',
+    name: 'Mobility Studio & Supplement Counter',
+    category: 'recovery',
+    zoneLabel: 'Zone F · Wellness & Bar',
+    unitCount: 'Open Daily',
+    brandSpec: 'Stretching Mats · Foam Rollers · Whey & Hydration Bar',
+    description:
+      'Dedicated warm-up and cooldown bay with mobility bands, percussion tools, fresh microfiber towels, and post-workout protein shakes.',
+    highlights: ['Guided Stretching Bay', 'Whey Isolate & Shakes', 'Clean Locker Suites'],
+    imageSrc: IMAGES.inventorySupplements,
+    imageAlt: 'Supplement counter and recovery nutrition bar at Homies Fitness Gym',
+    readyLabel: '6AM – 10PM Daily',
+  },
+];
+
+export const PERSONAL_TRAINERS: readonly PersonalTrainer[] = [
+  {
+    id: 'marcus-reyes',
+    name: 'Coach Marcus Reyes',
+    initials: 'MR',
+    icon: 'fitness_center',
+    role: 'Head Strength & Powerlifting Coach',
+    tagline: 'Barbell mechanics, raw strength progression, and beginner-safe lifting foundations.',
+    bio: 'Marcus has spent 9 years coaching competitive powerlifters and first-time lifters across Metro Manila and Batangas. He specializes in building bulletproof squat, bench, and deadlift mechanics with structured progressive overload.',
+    philosophy:
+      'Discipline beats intensity every single week. Master clean movement patterns first, track every kilo, and strength becomes inevitable.',
+    yearsExperience: '9+ Years',
+    sessionsCoached: '2,400+',
+    rating: '4.9 / 5.0',
+    available: true,
+    availabilityNote: 'Accepting new 1-on-1 & PT Promo clients',
+    certifications: [
+      'NSCA Certified Strength & Conditioning Specialist (CSCS)',
+      'USA Weightlifting Level 1 Sports Performance Coach',
+      'First Aid & CPR Certified',
+    ],
+    specialties: ['Powerlifting', 'Strength Foundations', 'Barbell Technique', 'Beginner Onboarding'],
+    focusMetrics: [
+      { id: 'm-strength', label: 'Barbell Strength', percentage: 96, widthClass: 'w-[96%]' },
+      { id: 'm-hypertrophy', label: 'Muscle Hypertrophy', percentage: 88, widthClass: 'w-[88%]' },
+      { id: 'm-beginner', label: 'Beginner Coaching', percentage: 94, widthClass: 'w-[94%]' },
+    ],
+    weeklySchedule: [
+      { days: 'Mon · Wed · Fri', hours: '6:00 AM – 2:00 PM', focus: 'Strength & Barbell Blocks' },
+      { days: 'Tue · Thu', hours: '2:00 PM – 9:00 PM', focus: 'Evening 1-on-1 Coaching' },
+      { days: 'Saturday', hours: '7:00 AM – 1:00 PM', focus: 'Weekend Form Clinics' },
+    ],
+  },
+  {
+    id: 'elena-cruz',
+    name: 'Coach Elena Cruz',
+    initials: 'EC',
+    icon: 'exercise',
+    role: 'Hypertrophy & Physique Coach',
+    tagline: 'Targeted muscle sculpting, sustainable fat loss, and evidence-based nutrition habits.',
+    bio: 'A former national physique athlete and certified personal trainer, Elena helps busy students and professionals build lean muscle mass without restrictive crash diets. Her 12-session PT Promo blocks focus on measurable body recomposition.',
+    philosophy:
+      'Consistency in training and simple daily nutrition habits outperform extreme short-term routines every time.',
+    yearsExperience: '7+ Years',
+    sessionsCoached: '1,950+',
+    rating: '5.0 / 5.0',
+    available: true,
+    availabilityNote: 'Available for Morning & Evening slots',
+    certifications: [
+      'NASM Certified Personal Trainer (CPT)',
+      'Precision Nutrition Level 1 Coach',
+      'Glute & Lower-Body Biomechanics Specialist',
+    ],
+    specialties: ['Hypertrophy Splits', 'Body Recomposition', 'Nutrition Guidance', 'Physique Prep'],
+    focusMetrics: [
+      { id: 'e-hypertrophy', label: 'Hypertrophy & Sculpting', percentage: 97, widthClass: 'w-[97%]' },
+      { id: 'e-recomp', label: 'Fat Loss & Recomposition', percentage: 93, widthClass: 'w-[93%]' },
+      { id: 'e-nutrition', label: 'Nutrition Habits', percentage: 90, widthClass: 'w-[90%]' },
+    ],
+    weeklySchedule: [
+      { days: 'Mon – Fri', hours: '8:00 AM – 12:00 PM', focus: 'Morning Recomp Sessions' },
+      { days: 'Mon · Wed · Fri', hours: '4:00 PM – 9:00 PM', focus: 'Hypertrophy PT Blocks' },
+      { days: 'Sunday', hours: '8:00 AM – 2:00 PM', focus: 'Check-ins & Assessments' },
+    ],
+  },
+  {
+    id: 'diego-navarro',
+    name: 'Coach Diego Navarro',
+    initials: 'DN',
+    icon: 'sprint',
+    role: 'Athletic Conditioning & HIIT Coach',
+    tagline: 'Explosive turf conditioning, endurance building, and sport-ready athleticism.',
+    bio: 'Diego comes from a collegiate basketball and track conditioning background. He designs high-energy turf, kettlebell, and assault-bike sessions tailored for athletes and members looking to sharpen stamina and athletic speed.',
+    philosophy:
+      'Train your engine as hard as your muscles—real fitness shows up in your energy, speed, and recovery between sets.',
+    yearsExperience: '6+ Years',
+    sessionsCoached: '1,620+',
+    rating: '4.9 / 5.0',
+    available: true,
+    availabilityNote: 'Open slots Mon–Sat (Midday & Evening)',
+    certifications: [
+      'ACE Certified Personal Trainer',
+      'Functional Movement Screen (FMS) Level 1',
+      'Kettlebell & Metabolic Conditioning Specialist',
+    ],
+    specialties: ['HIIT & Conditioning', 'Turf & Sled Work', 'Athletic Agility', 'Endurance'],
+    focusMetrics: [
+      { id: 'd-conditioning', label: 'Metabolic Conditioning', percentage: 96, widthClass: 'w-[96%]' },
+      { id: 'd-agility', label: 'Speed & Agility', percentage: 92, widthClass: 'w-[92%]' },
+      { id: 'd-functional', label: 'Functional Strength', percentage: 89, widthClass: 'w-[89%]' },
+    ],
+    weeklySchedule: [
+      { days: 'Tue · Thu · Sat', hours: '6:00 AM – 11:00 AM', focus: 'Turf & Sled Conditioning' },
+      { days: 'Mon – Fri', hours: '5:00 PM – 10:00 PM', focus: 'After-Work HIIT Coaching' },
+    ],
+  },
+  {
+    id: 'kyla-mendoza',
+    name: 'Coach Kyla Mendoza',
+    initials: 'KM',
+    icon: 'self_improvement',
+    role: 'Mobility, Posture & Recovery Specialist',
+    tagline: 'Pain-free joint mobility, core stability, and active athletic recovery.',
+    bio: 'Kyla blends physical-therapy-informed mobility drills, breathwork, and core strengthening to help lifters unlock deeper squats, healthier shoulders, and faster recovery between heavy gym blocks.',
+    philosophy:
+      'Strength lasts longest when your joints move freely. Every rep feels stronger when your posture and breath are aligned.',
+    yearsExperience: '8+ Years',
+    sessionsCoached: '1,800+',
+    rating: '5.0 / 5.0',
+    available: false,
+    availabilityNote: 'Fully booked this week — waitlist only',
+    certifications: [
+      'RYT-500 Mobility & Vinyasa Instructor',
+      'NASM Corrective Exercise Specialist (CES)',
+      'Breathwork & Postural Restoration Coach',
+    ],
+    specialties: ['Joint Mobility', 'Core Stability', 'Corrective Exercise', 'Active Recovery'],
+    focusMetrics: [
+      { id: 'k-mobility', label: 'Mobility & Range', percentage: 98, widthClass: 'w-[98%]' },
+      { id: 'k-core', label: 'Core & Posture', percentage: 95, widthClass: 'w-[95%]' },
+      { id: 'k-recovery', label: 'Athletic Recovery', percentage: 92, widthClass: 'w-[92%]' },
+    ],
+    weeklySchedule: [
+      { days: 'Mon · Wed · Fri', hours: '7:00 AM – 12:00 PM', focus: 'Corrective Mobility 1-on-1' },
+      { days: 'Saturday', hours: '9:00 AM – 3:00 PM', focus: 'Full-Body Recovery Flows' },
+    ],
   },
 ];
 
@@ -290,13 +587,13 @@ export const WHY_CHOOSE_TOP_FEATURES: readonly WhyChooseFeature[] = [
     icon: 'sports_kabaddi',
     title: 'Supportive Trainers',
     description: 'Dedicated floor coaches guide form, pacing, and recovery at every session.',
-    to: '/booking',
+    to: '/#trainers',
   },
   {
     id: 'experience',
     icon: 'verified',
-    title: '25+ Years Experience',
-    description: 'Over two decades of proven athletic coaching and commercial club excellence.',
+    title: 'Student & Regular Friendly Rates',
+    description: 'Accessible walk-in daily passes starting at ₱200 and monthly plans from ₱1,399.',
     to: '/booking',
   },
 ];
@@ -307,15 +604,15 @@ export const WHY_CHOOSE_BOTTOM_FEATURES: readonly WhyChooseFeature[] = [
     icon: 'apartment',
     title: 'Complete Facilities',
     description:
-      'Climate-controlled turf zones, Olympic racks, locker suites, and cold-plunge recovery.',
-    to: '/booking',
+      'Climate-controlled turf zones, Olympic racks, calibrated plates, and recovery space.',
+    to: '/#equipment',
   },
   {
     id: 'personal-training',
     icon: 'person_check',
     title: 'Personal Training Services',
     description:
-      'Custom 1-on-1 training blocks built around your schedule, metrics, and strength goals.',
+      '1-on-1 sessions at ₱300 or lock in our PT Promo: 12 coached sessions for ₱2,000.',
     to: '/booking',
   },
 ];
@@ -327,10 +624,10 @@ export const SKILL_METRICS: readonly SkillMetric[] = [
 ];
 
 export const ACHIEVEMENT_STATS: readonly AchievementStat[] = [
-  { id: 'years', value: '25+', label: 'Years Experience', outlined: true },
-  { id: 'members', value: '4K+', label: 'Satisfied Members', outlined: false },
-  { id: 'awards', value: '150+', label: 'Awards Won', outlined: true },
-  { id: 'coaches', value: '50+', label: 'Certified Coaches', outlined: false },
+  { id: 'hours', value: '16H', label: 'Open Daily (6AM–10PM)', outlined: true },
+  { id: 'members', value: '4K+', label: 'Satisfied Homies', outlined: false },
+  { id: 'pt-promo', value: '₱2K', label: '12-Session PT Promo', outlined: true },
+  { id: 'daily', value: '₱200', label: 'Student Daily Walk-in', outlined: false },
 ];
 
 export const DASHBOARD_NAV_ITEMS: readonly SidebarNavItem[] = [
@@ -539,7 +836,7 @@ export const FINANCIAL_ENTRIES: readonly FinancialEntry[] = [
   {
     id: 'fin-2',
     date: 'Dec 27',
-    description: 'Personal Training 12-Session Packs',
+    description: 'Personal Training 12-Session PT Promos',
     stream: 'Coaching',
     amountFormatted: '+₱184,500',
     isExpense: false,
@@ -609,61 +906,45 @@ export const EQUIPMENT_ZONES: readonly EquipmentZone[] = [
 
 export const SUBSCRIPTION_OPTIONS: readonly SubscriptionOption[] = [
   {
-    id: 'daily-pass',
-    name: 'Daily Pass',
+    id: 'daily-student',
+    name: 'Daily Pass (Student)',
     durationDays: 1,
     durationLabel: '1 Day',
-    feeFormatted: '₱350',
-    description: 'Single-day walk-in access to strength floor, cardio zone, and lockers.',
+    feeFormatted: '₱200',
+    description: 'Single-day gym walk-in rate for students with valid school ID.',
   },
   {
-    id: 'weekly-pass',
-    name: 'Weekly Pass',
-    durationDays: 7,
-    durationLabel: '7 Days',
-    feeFormatted: '₱1,500',
-    description: '7 consecutive days of unlimited gym access, turf track, and towel service.',
+    id: 'daily-regular',
+    name: 'Daily Pass (Regular)',
+    durationDays: 1,
+    durationLabel: '1 Day',
+    feeFormatted: '₱250',
+    description: 'Single-day walk-in pass for first-timer homies and drop-ins.',
   },
   {
-    id: 'weekend-pass',
-    name: 'Weekend Pass',
+    id: 'monthly-student',
+    name: 'Monthly Pass (Student)',
     durationDays: 30,
     durationLabel: '30 Days',
-    feeFormatted: '₱1,800',
-    description: 'Saturday & Sunday full-floor access across strength and cardio zones.',
+    feeFormatted: '₱1,399',
+    description: '30 days unlimited gym access for students (valid school ID required).',
   },
   {
-    id: 'yoga-mobility',
-    name: 'Yoga & Mobility',
+    id: 'monthly-regular',
+    name: 'Monthly Pass (Regular)',
     durationDays: 30,
     durationLabel: '30 Days',
-    feeFormatted: '₱2,200',
-    description: 'Guided mobility flows, breathwork, recovery studio, and floor access.',
-  },
-  {
-    id: 'strength-conditioning',
-    name: 'Strength & Conditioning',
-    durationDays: 30,
-    durationLabel: '30 Days',
-    feeFormatted: '₱2,500',
-    description: 'Full access to Olympic lifting platforms, turf lanes, and conditioning gear.',
-  },
-  {
-    id: 'monthly-pass',
-    name: 'Monthly Pass',
-    durationDays: 30,
-    durationLabel: '30 Days',
-    feeFormatted: '₱3,200',
-    description: '30 days All-Access Pro, group classes, and 1 complimentary coach session.',
+    feeFormatted: '₱1,699',
+    description: '30 days full-floor unlimited gym access across all training zones.',
     popular: true,
   },
   {
-    id: 'all-access-pro',
-    name: 'All-Access Pro',
-    durationDays: 30,
-    durationLabel: '30 Days',
-    feeFormatted: '₱3,200',
-    description: 'Unlimited all-zone gym access, group classes, and 1 coach session.',
+    id: 'yearly-membership',
+    name: '1 Year Membership',
+    durationDays: 365,
+    durationLabel: '365 Days',
+    feeFormatted: '₱1,000',
+    description: 'Official Homies annual club membership fee (takes effect 2027).',
   },
 ];
 
@@ -671,32 +952,38 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
   {
     id: 'MF-1098',
     name: 'Danica Villanueva',
-    plan: 'Monthly Pass',
+    plan: 'Monthly Pass (Regular)',
     durationDays: 30,
-    monthlyFeeFormatted: '₱3,200',
+    monthlyFeeFormatted: '₱1,699',
     lastCheckIn: 'Awaiting activation',
     activatedOn: null,
     sessionEnds: 'Pending activation',
     status: 'pending',
     bookingId: 'BK-2091',
+    trainerId: 'elena-cruz',
+    trainerName: 'Coach Elena Cruz',
+    trainerPackageLabel: 'PT Promo — 12 Sessions (+₱2,000)',
   },
   {
     id: 'MF-1042',
     name: 'Marco Santos',
-    plan: 'All-Access Pro',
+    plan: 'Monthly Pass (Regular)',
     durationDays: 30,
-    monthlyFeeFormatted: '₱3,200',
+    monthlyFeeFormatted: '₱1,699',
     lastCheckIn: 'Today, 6:45 AM',
     activatedOn: '2026-12-28',
     sessionEnds: '2027-01-27',
     status: 'active',
+    trainerId: 'marcus-reyes',
+    trainerName: 'Coach Marcus Reyes',
+    trainerPackageLabel: 'PT Promo — 12 Sessions (+₱2,000)',
   },
   {
     id: 'MF-1048',
     name: 'Bianca Reyes',
-    plan: 'Strength & Conditioning',
+    plan: 'Monthly Pass (Student)',
     durationDays: 30,
-    monthlyFeeFormatted: '₱2,500',
+    monthlyFeeFormatted: '₱1,399',
     lastCheckIn: 'Today, 7:10 AM',
     activatedOn: '2026-12-23',
     sessionEnds: '2027-01-22',
@@ -705,9 +992,9 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
   {
     id: 'MF-1053',
     name: 'Paolo Mendoza',
-    plan: 'All-Access Pro',
+    plan: 'Monthly Pass (Regular)',
     durationDays: 30,
-    monthlyFeeFormatted: '₱3,200',
+    monthlyFeeFormatted: '₱1,699',
     lastCheckIn: 'Dec 26, 5:30 PM',
     activatedOn: '2026-12-01',
     sessionEnds: '2026-12-31',
@@ -716,9 +1003,9 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
   {
     id: 'MF-1061',
     name: 'Clarisse Tan',
-    plan: 'Yoga & Mobility',
+    plan: 'Monthly Pass (Student)',
     durationDays: 30,
-    monthlyFeeFormatted: '₱2,200',
+    monthlyFeeFormatted: '₱1,399',
     lastCheckIn: 'Yesterday, 6:15 PM',
     activatedOn: '2026-12-20',
     sessionEnds: '2027-01-19',
@@ -727,31 +1014,34 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
   {
     id: 'MF-1074',
     name: 'Rafael Villanueva',
-    plan: 'All-Access Pro',
+    plan: 'Monthly Pass (Regular)',
     durationDays: 30,
-    monthlyFeeFormatted: '₱3,200',
-    lastCheckIn: 'Today, 5:50 AM',
+    monthlyFeeFormatted: '₱1,699',
+    lastCheckIn: 'Today, 6:05 AM',
     activatedOn: '2026-12-26',
     sessionEnds: '2027-01-25',
     status: 'active',
+    trainerId: 'diego-navarro',
+    trainerName: 'Coach Diego Navarro',
+    trainerPackageLabel: 'PT Single Session (+₱300)',
   },
   {
     id: 'MF-1080',
     name: 'Andrea Lim',
-    plan: 'Weekend Pass',
-    durationDays: 30,
-    monthlyFeeFormatted: '₱1,800',
+    plan: 'Daily Pass (Student)',
+    durationDays: 1,
+    monthlyFeeFormatted: '₱200',
     lastCheckIn: 'Dec 21, 9:00 AM',
-    activatedOn: '2026-11-30',
-    sessionEnds: '2026-12-30',
+    activatedOn: '2026-12-28',
+    sessionEnds: '2026-12-29',
     status: 'expiring',
   },
   {
     id: 'MF-1089',
     name: 'Gabriel Cruz',
-    plan: 'Strength & Conditioning',
+    plan: 'Monthly Pass (Regular)',
     durationDays: 30,
-    monthlyFeeFormatted: '₱2,500',
+    monthlyFeeFormatted: '₱1,699',
     lastCheckIn: 'Yesterday, 7:40 PM',
     activatedOn: '2026-12-16',
     sessionEnds: '2027-01-15',
@@ -760,10 +1050,10 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
   {
     id: 'MF-1095',
     name: 'Sofia Bautista',
-    plan: 'All-Access Pro',
+    plan: 'Monthly Pass (Student)',
     durationDays: 30,
-    monthlyFeeFormatted: '₱3,200',
-    lastCheckIn: 'Today, 6:05 AM',
+    monthlyFeeFormatted: '₱1,399',
+    lastCheckIn: 'Today, 6:15 AM',
     activatedOn: '2026-12-28',
     sessionEnds: '2027-01-27',
     status: 'active',
@@ -773,26 +1063,16 @@ export const CLUB_MEMBERS: readonly ClubMember[] = [
 export const MEMBERSHIP_PLANS: readonly MembershipPlan[] = [
   {
     key: 'daily',
-    eyebrow: 'Daily',
+    eyebrow: 'Daily Walk-In',
     label: 'Daily Pass',
     duration: '1 Day',
-    price: 350,
-    priceFormatted: '₱350',
+    durationDays: 1,
+    regularPrice: 250,
+    studentPrice: 200,
+    hasStudentDiscount: true,
     unitLabel: '/ day',
-    description: 'Full strength floor, cardio zone, and locker access for 1 calendar day.',
-    footnote: 'Single-day walk-in or drop-in',
-    bestValue: false,
-  },
-  {
-    key: 'weekly',
-    eyebrow: 'Weekly',
-    label: 'Weekly Pass',
-    duration: '7 Days',
-    price: 1500,
-    priceFormatted: '₱1,500',
-    unitLabel: '/ week',
-    description: '7 consecutive days of unlimited gym access, turf track, and towel service.',
-    footnote: 'Save ₱950 vs. 7 daily passes',
+    description: 'Enjoy our daily rates for first-timer homies with full strength & cardio access.',
+    footnote: 'Student: ₱200 · Regular: ₱250',
     bestValue: false,
   },
   {
@@ -800,19 +1080,64 @@ export const MEMBERSHIP_PLANS: readonly MembershipPlan[] = [
     eyebrow: 'Monthly · Best Value',
     label: 'Monthly Pass',
     duration: '30 Days',
-    price: 3200,
-    priceFormatted: '₱3,200',
+    durationDays: 30,
+    regularPrice: 1699,
+    studentPrice: 1399,
+    hasStudentDiscount: true,
     unitLabel: '/ month',
-    description: '30 days All-Access Pro, group classes, and 1 complimentary coach session.',
-    footnote: 'Most popular among club members',
+    description: '30 days unlimited gym access from 6:00 AM to 10:00 PM daily across all zones.',
+    footnote: 'Student: ₱1,399 · Regular: ₱1,699',
     bestValue: true,
+  },
+  {
+    key: 'yearly',
+    eyebrow: 'Annual Club Pass',
+    label: '1 Year Membership',
+    duration: '365 Days',
+    durationDays: 365,
+    regularPrice: 1000,
+    studentPrice: 1000,
+    hasStudentDiscount: false,
+    unitLabel: '/ year',
+    description: 'Official Homies annual club membership registration for year-round member perks.',
+    footnote: 'Yearly membership takes effect 2027',
+    bestValue: false,
+    badgeNote: 'Takes effect 2027',
+  },
+];
+
+export const TRAINER_PACKAGES: readonly TrainerPackageOption[] = [
+  {
+    key: 'none',
+    label: 'No Personal Trainer',
+    price: 0,
+    priceFormatted: '+₱0',
+    sessionsLabel: 'Gym Floor Only',
+    description: 'Train independently using all gym zones and equipment.',
+  },
+  {
+    key: 'single',
+    label: 'PT Per Session',
+    price: 300,
+    priceFormatted: '+₱300',
+    sessionsLabel: '1 Coached Session',
+    description: '1-on-1 guided session with an available Homies personal trainer.',
+  },
+  {
+    key: 'promo12',
+    label: 'PT Promo — 12 Sessions',
+    price: 2000,
+    priceFormatted: '+₱2,000',
+    sessionsLabel: '12 Coached Sessions',
+    description: 'Full 12-session coaching block with your chosen available trainer (save ₱1,600).',
+    badge: 'Save ₱1,600',
   },
 ];
 
 export const CHECK_IN_WINDOWS: readonly string[] = [
-  'Morning (5:00 AM – 11:00 AM)',
+  'Morning (6:00 AM – 11:00 AM)',
   'Midday (11:00 AM – 4:00 PM)',
-  'Evening (4:00 PM – 11:00 PM)',
+  'Evening (4:00 PM – 10:00 PM)',
 ];
 
 export const PAYMENT_METHODS: readonly string[] = [
@@ -826,35 +1151,41 @@ export const INITIAL_BOOKINGS: readonly MembershipBookingRecord[] = [
   {
     id: 'BK-2091',
     memberName: 'Danica Villanueva',
-    passType: 'Monthly Pass',
+    passType: 'Monthly Pass (Regular)',
     durationDays: 30,
     startDate: 'Pending activation',
-    amountFormatted: '₱3,200',
+    amountFormatted: '₱3,699',
     status: 'Pending',
+    trainerId: 'elena-cruz',
+    trainerName: 'Coach Elena Cruz',
+    trainerPackageLabel: 'PT Promo — 12 Sessions (+₱2,000)',
   },
   {
     id: 'BK-2090',
     memberName: 'Camille Navarro',
-    passType: 'Weekly Pass',
-    durationDays: 7,
+    passType: 'Monthly Pass (Student)',
+    durationDays: 30,
     startDate: '2026-12-28',
-    amountFormatted: '₱1,500',
+    amountFormatted: '₱1,399',
     status: 'Checked In',
   },
   {
     id: 'BK-2089',
     memberName: 'Miguel Aquino',
-    passType: 'Daily Pass',
+    passType: 'Daily Pass (Regular)',
     durationDays: 1,
     startDate: '2026-12-28',
-    amountFormatted: '₱350',
+    amountFormatted: '₱550',
     status: 'Checked In',
+    trainerId: 'marcus-reyes',
+    trainerName: 'Coach Marcus Reyes',
+    trainerPackageLabel: 'PT Per Session (+₱300)',
   },
 ];
 
 export const INITIAL_CLUB_SETTINGS: ClubSettingsData = {
   clubName: 'Homies Fitness Gym',
   currency: 'Philippine Peso (₱ PHP)',
-  operatingHours: '5:00 AM – 11:00 PM Daily',
+  operatingHours: '6:00 AM – 10:00 PM Daily',
   lowStockThreshold: 25,
 };

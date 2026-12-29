@@ -47,8 +47,17 @@ export const MemberTableRow: React.FC<MemberTableRowProps> = ({
           ) : null}
         </div>
       </td>
-      <td className="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
-        {member.plan}
+      <td className="py-gutter-md px-gutter-md">
+        <div className="flex flex-col">
+          <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
+            {member.plan}
+          </span>
+          {member.trainerName ? (
+            <span className="font-label text-label-sm text-primary dark:text-primary">
+              + {member.trainerName}
+            </span>
+          ) : null}
+        </div>
       </td>
       <td className="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface dark:text-on-surface tabular-nums">
         {member.monthlyFeeFormatted}

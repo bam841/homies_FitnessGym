@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { BookingsProvider } from './context/BookingsContext';
 import { LandingPage } from './pages/LandingPage';
 import { PublicBookingPage } from './pages/PublicBookingPage';
+import { TrainerProfilePage } from './pages/TrainerProfilePage';
 import { DashboardOverviewPage } from './pages/DashboardOverviewPage';
 import { InventoryPage } from './pages/InventoryPage';
 import { ProfitRevenuePage } from './pages/ProfitRevenuePage';
@@ -22,6 +23,7 @@ export const App: React.FC<AppProps> = ({ className = '' }) => {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/booking" element={<PublicBookingPage />} />
+          <Route path="/trainers/:trainerId" element={<TrainerProfilePage />} />
           <Route path="/dashboard" element={<DashboardOverviewPage />} />
           <Route path="/dashboard/inventory" element={<InventoryPage />} />
           <Route path="/dashboard/profit" element={<ProfitRevenuePage />} />
