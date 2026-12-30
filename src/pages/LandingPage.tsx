@@ -8,10 +8,10 @@ import {
   SERVICE_PROGRAMS,
   WHY_CHOOSE_TOP_FEATURES,
   WHY_CHOOSE_BOTTOM_FEATURES,
-  SKILL_METRICS,
   ACHIEVEMENT_STATS,
 } from '../data/mockData';
 import { useHeroSlider } from '../hooks/useHeroSlider';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 import { LandingHeader } from '../components/LandingHeader';
 import { MaterialIcon } from '../components/MaterialIcon';
 import { ServiceCard } from '../components/ServiceCard';
@@ -38,6 +38,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
     openVideoModal,
     closeVideoModal,
   } = useHeroSlider();
+  useScrollReveal();
 
   return (
     <div
@@ -62,16 +63,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
           </div>
 
           <div className="relative z-10 max-w-7xl mx-auto px-gutter-lg pt-gutter-xl pb-section-md flex flex-col gap-gutter-xl">
-            <div className="select-none pointer-events-none flex flex-col leading-none" aria-hidden="true">
-              <span className="font-display text-display-xl-mobile md:text-display-xl uppercase tracking-tight text-outline-hero">
-                {BRAND.name}
-              </span>
-              <span className="font-display text-display-xl-mobile md:text-display-xl uppercase tracking-tight text-outline-echo -mt-gutter-md">
-                {BRAND.name}
-              </span>
-            </div>
 
-            <div className="max-w-xl flex flex-col gap-gutter-lg">
+            <div className="max-w-xl flex flex-col gap-gutter-lg hero-enter">
               <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface dark:text-on-surface text-balance">
                 {activeSlide.headline}
               </h1>
@@ -154,7 +147,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
               <div>
                 <a
                   href="#equipment"
-                  className="inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface dark:text-on-surface uppercase tracking-wider hover:text-primary dark:hover:text-primary transition-colors duration-state-change"
+                  className="inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface dark:text-on-surface hover:text-primary dark:hover:text-primary transition-colors duration-state-change"
                 >
                   <span>{LANDING_COPY.aboutCta}</span>
                   <MaterialIcon name="north_east" className="text-body-md" />
@@ -166,19 +159,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
 
         <section id="services" className="bg-surface dark:bg-surface py-section-md">
           <div className="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
-            <div className="text-center flex flex-col items-center gap-gutter-sm">
-              <div className="inline-flex items-center gap-gutter-xs text-primary dark:text-primary">
-                <MaterialIcon name="diamond" filled className="text-body-sm" />
-                <span className="font-label text-label-sm uppercase tracking-widest text-on-surface-variant dark:text-on-surface-variant">
-                  {LANDING_COPY.servicesEyebrow}
-                </span>
-              </div>
-              <h2 className="font-display text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface dark:text-on-surface">
+            <div className="flex flex-col gap-gutter-sm max-w-2xl" data-reveal>
+              <h2 className="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance dark:text-on-surface">
                 {LANDING_COPY.servicesHeading}
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch" data-reveal-group>
               {SERVICE_PROGRAMS.map((program) => (
                 <ServiceCard key={program.id} program={program} />
               ))}
@@ -204,8 +191,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
           className="bg-surface-container dark:bg-surface-container py-section-lg border-y border-outline-variant dark:border-outline-variant"
         >
           <div className="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
-            <div className="text-center flex flex-col items-center gap-gutter-md max-w-2xl mx-auto">
-              <h2 className="font-display text-display-lg-mobile md:text-display-lg uppercase text-on-surface dark:text-on-surface">
+            <div className="flex flex-col gap-gutter-md max-w-2xl" data-reveal>
+              <h2 className="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance dark:text-on-surface">
                 {LANDING_COPY.whyUsHeadingPrefix}
                 <span className="text-primary dark:text-primary">
                   {LANDING_COPY.whyUsHeadingHighlight}
@@ -216,12 +203,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center" data-reveal-group>
               <div className="lg:col-span-6">
                 <img
                   src={IMAGES.whyChooseTrainers}
                   alt={IMAGES.whyChooseTrainersAlt}
-                  className="w-full h-80 object-cover rounded-sm border border-outline-variant dark:border-outline-variant"
+                  className="w-full h-80 lg:h-[26rem] object-cover rounded-sm border border-outline-variant dark:border-outline-variant"
                 />
               </div>
 
@@ -241,7 +228,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
                 <img
                   src={IMAGES.whyChooseEquipment}
                   alt={IMAGES.whyChooseEquipmentAlt}
-                  className="w-full h-80 object-cover rounded-sm border border-outline-variant dark:border-outline-variant"
+                  className="w-full h-80 lg:h-[26rem] object-cover rounded-sm border border-outline-variant dark:border-outline-variant"
                 />
               </div>
             </div>
@@ -250,13 +237,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
 
         <section id="achievements" className="bg-surface dark:bg-surface py-section-lg">
           <div className="max-w-7xl mx-auto px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
-            <div className="lg:col-span-7 flex flex-col gap-gutter-lg">
-              <div className="inline-flex items-center gap-gutter-xs text-primary dark:text-primary">
-                <MaterialIcon name="diamond" filled className="text-body-sm" />
-                <span className="font-label text-label-sm uppercase tracking-widest text-on-surface-variant dark:text-on-surface-variant">
-                  {LANDING_COPY.achievementsEyebrow}
-                </span>
-              </div>
+            <div className="lg:col-span-7 flex flex-col gap-gutter-lg" data-reveal>
 
               <h2 className="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface dark:text-on-surface text-balance">
                 {LANDING_COPY.achievementsHeading}
@@ -265,24 +246,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
               <p className="font-body text-body-md text-on-surface-variant dark:text-on-surface-variant text-pretty max-w-prose">
                 {LANDING_COPY.achievementsBody}
               </p>
-
-              <div className="flex flex-col gap-gutter-md pt-gutter-sm max-w-lg">
-                {SKILL_METRICS.map((skill) => (
-                  <div key={skill.id} className="flex flex-col gap-gutter-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-label text-label-md text-on-surface dark:text-on-surface">
-                        {skill.label}
-                      </span>
-                      <span className="font-mono text-mono-md text-primary dark:text-primary tabular-nums">
-                        {skill.percentage}%
-                      </span>
-                    </div>
-                    <div className="w-full h-1.5 bg-surface-container-highest dark:bg-surface-container-highest rounded-full overflow-hidden">
-                      <div className={`h-full bg-primary dark:bg-primary ${skill.widthClass}`} />
-                    </div>
-                  </div>
-                ))}
-              </div>
 
               <div className="pt-gutter-sm">
                 <Link
@@ -294,13 +257,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
               </div>
             </div>
 
-            <div className="lg:col-span-5 grid grid-cols-2 lg:grid-cols-1 gap-gutter-lg lg:pl-gutter-xl lg:border-l lg:border-outline-variant dark:lg:border-outline-variant">
+            <div data-reveal-group className="lg:col-span-5 grid grid-cols-2 lg:grid-cols-1 gap-gutter-lg lg:pl-gutter-xl lg:border-l lg:border-outline-variant dark:lg:border-outline-variant">
               {ACHIEVEMENT_STATS.map((stat) => (
                 <div key={stat.id} className="flex flex-col gap-gutter-xs">
                   <span
                     className={`font-display text-display-lg-mobile md:text-display-lg tabular-nums ${
                       stat.outlined
-                        ? 'text-outline-stat'
+                        ? 'text-primary dark:text-primary'
                         : 'text-on-surface dark:text-on-surface'
                     }`}
                   >

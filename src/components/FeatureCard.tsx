@@ -9,7 +9,7 @@ export interface FeatureCardProps {
 
 export const FeatureCard: React.FC<FeatureCardProps> = ({ feature }) => {
   const cardClasses =
-    'bg-surface dark:bg-surface border border-outline-variant dark:border-outline-variant p-gutter-lg rounded-sm flex flex-col gap-gutter-sm transition-colors duration-state-change hover:border-primary dark:hover:border-primary';
+    'glass-edge bg-surface dark:bg-surface border border-outline-variant dark:border-outline-variant p-gutter-lg rounded-sm flex flex-col gap-gutter-sm transition-colors duration-state-change hover:border-primary dark:hover:border-primary';
 
   const content = (
     <>

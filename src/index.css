@@ -60,3 +60,77 @@
     animation: none;
   }
 }
+
+/* Glass edge for content boxes: subtle translucent fill + light rim, no glow */
+@layer components {
+  .glass-edge {
+    background-color: rgba(28, 27, 27, 0.55) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(243, 240, 239, 0.12) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.10),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.02),
+      0 8px 24px rgba(0, 0, 0, 0.28);
+    transition: border-color 150ms ease-out;
+  }
+  .glass-edge:hover {
+    border-color: rgba(184, 248, 46, 0.55) !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-edge {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: #1c1b1b !important;
+  }
+}
+
+/* ---------- Motion (60fps: transform + opacity only; accessible: tiered reduced motion) ---------- */
+.reveal-ready [data-reveal],
+.reveal-ready [data-reveal-item] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 520ms cubic-bezier(0.2, 0, 0, 1),
+    transform 620ms cubic-bezier(0.2, 0, 0, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-ready [data-reveal].is-revealed,
+.reveal-ready [data-reveal-item].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+.hero-enter > * {
+  animation: hero-rise 700ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.hero-enter > *:nth-child(2) { animation-delay: 90ms; }
+.hero-enter > *:nth-child(3) { animation-delay: 180ms; }
+@keyframes hero-rise {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Press feedback on primary actions (micro-interaction: 100–250ms, instant scale on press) */
+a.bg-primary, button.bg-primary {
+  transition: background-color 150ms ease-out, transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+a.bg-primary:active, button.bg-primary:active { transform: scale(0.97); }
+
+/* Image hover: slow, subtle zoom inside its frame */
+.glass-edge img, #why-us img { transition: transform 700ms cubic-bezier(0.2, 0, 0, 1); }
+.glass-edge:hover img { transform: scale(1.03); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-reveal],
+  .reveal-ready [data-reveal-item] {
+    transform: none;
+    transition: opacity 180ms ease-out;
+    transition-delay: 0ms;
+  }
+  .hero-enter > * { animation: none; }
+  a.bg-primary:active, button.bg-primary:active { transform: none; }
+  .glass-edge:hover img { transform: none; }
+}

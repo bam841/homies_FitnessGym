@@ -1,6 +1,5 @@
 import React from 'react';
 import type { TickerItem } from '../data/mockData';
-import { MaterialIcon } from './MaterialIcon';
 
 export interface ClubHighlightsTickerProps {
   readonly items: readonly TickerItem[];
@@ -25,9 +24,9 @@ export const ClubHighlightsTicker: React.FC<ClubHighlightsTickerProps> = ({
             key={`${trackKey}-${groupIdx}-${item.id}`}
             className="inline-flex shrink-0 items-center gap-gutter-sm whitespace-nowrap"
           >
-            <MaterialIcon name="diamond" filled className="text-body-md" />
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-on-primary/60" />
             <span
-              className={`font-headline text-label-lg uppercase tracking-wider ${
+              className={`font-headline text-label-lg tracking-wide ${
                 item.tabular ? 'tabular-nums' : ''
               }`.trim()}
             >

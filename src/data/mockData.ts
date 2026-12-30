@@ -242,19 +242,19 @@ export const BRAND = {
   copyright: '© 2026 Homies Fitness Gym',
   managerName: 'Alex Fox',
   managerRole: 'Club Manager',
-  managerAvatar: '/images/stitch-01-9ec4d46960.jpg',
+  managerAvatar: '/images/manager-avatar.jpg',
 } as const;
 
 export const IMAGES = {
-  heroAthlete: '/images/stitch-02-f983c414b4.jpg',
-  heroAthleteAlt: 'Athlete training on gymnastics rings inside Homies Fitness Gym',
-  whyChooseTrainers: '/images/stitch-06-f6d22319b8.jpg',
-  whyChooseTrainersAlt: 'Two gym members fist-bumping after a training session',
-  whyChooseEquipment: '/images/stitch-05-24e91de3e3.jpg',
+  heroAthlete: '/images/hero-athlete.jpg',
+  heroAthleteAlt: 'Athlete standing over a loaded barbell in a dark strength gym',
+  whyChooseTrainers: '/images/inside-homies-fitness-gym.jpg',
+  whyChooseTrainersAlt: 'Homies Fitness members in front of the Stay Disciplined wall sign',
+  whyChooseEquipment: '/images/why-cardio.jpg',
   whyChooseEquipmentAlt: 'Matte black assault bike and kettlebells on commercial gym turf',
-  inventoryWeights: '/images/stitch-03-c32b842683.jpg',
-  inventorySupplements: '/images/stitch-04-44a471286b.jpg',
-  managerAvatar: '/images/stitch-01-9ec4d46960.jpg',
+  inventoryWeights: '/images/equip-free-weights.jpg',
+  inventorySupplements: '/images/supplements-recovery.jpg',
+  managerAvatar: '/images/manager-avatar.jpg',
   equipPowerRacks: '/images/equip-power-racks.jpg',
   equipCables: '/images/equip-cables.jpg',
 } as const;
@@ -281,23 +281,23 @@ export const LANDING_COPY = {
     'Stay disciplined every day from 6:00 AM to 10:00 PM. Every square foot is engineered for purposeful movement—Olympic lifting platforms, calibrated free weights, turf conditioning lanes, and personal coaching.',
   aboutCta: 'Explore Our Equipment',
   servicesEyebrow: 'Our Services',
-  servicesHeading: "Programs You'll Get",
+  servicesHeading: 'Three ways to train here',
   equipmentEyebrow: 'Floor & Gear',
-  equipmentHeading: 'Commercial-Grade Gym Equipment',
+  equipmentHeading: 'What you can train on',
   equipmentSubcopy:
     'Inspect every strength zone, free-weight wall, cardio machine, and conditioning lane available on the Homies Fitness Gym floor.',
   trainersEyebrow: 'Personal Trainers',
-  trainersHeading: 'Meet Your Coaches',
+  trainersHeading: 'Train with a coach who knows the floor',
   trainersSubcopy:
     'Book 1-on-1 personal training for ₱300 per session or save ₱1,600 with our PT Promo (₱2,000 for 12 sessions). Inspect any coach background before booking.',
-  whyUsHeadingPrefix: 'Why ',
-  whyUsHeadingHighlight: 'Choose Us?',
+  whyUsHeadingPrefix: 'Why members keep ',
+  whyUsHeadingHighlight: 'coming back',
   whyUsBody:
     'We combine commercial-grade training floors, attentive coaches, student-friendly rates, and a welcoming member community built for long-term consistency.',
   achievementsEyebrow: 'Our Achievement & Skills',
-  achievementsHeading: 'We Are Giving You The Best Training Ever',
+  achievementsHeading: 'The numbers that matter before your first visit',
   achievementsBody:
-    'Our coaching team tracks real member progress across hypertrophy, mobility, and metabolic conditioning so every workout moves you forward.',
+    'Open every day from 6:00 AM to 10:00 PM. Walk in for ₱200 with a student ID, or book a coach for ₱300 a session.',
   videoModalTitle: 'Homies Fitness Gym — Stay Disciplined',
   videoModalDescription:
     'Open daily 6:00 AM – 10:00 PM. Tour our commercial strength floor, calibrated Olympic platforms, conditioning turf lanes, and personal coaching stations.',
@@ -432,7 +432,7 @@ export const EQUIPMENT_SHOWCASE_ITEMS: readonly EquipmentShowcaseItem[] = [
     description:
       'Dedicated indoor turf track outfitted with weighted prowler sleds, battle ropes, plyometric boxes, and cast-iron kettlebells.',
     highlights: ['Prowler Push Sleds', 'Competition Kettlebells', 'Plyo Boxes & Battle Ropes'],
-    imageSrc: IMAGES.heroAthlete,
+    imageSrc: '/images/equip-turf.jpg',
     imageAlt: 'Athlete training on functional gymnastics rings and turf zone',
     readyLabel: '2 / 2 Lanes Open',
   },

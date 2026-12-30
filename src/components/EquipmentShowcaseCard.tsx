@@ -8,7 +8,7 @@ export interface EquipmentShowcaseCardProps {
 
 export const EquipmentShowcaseCard: React.FC<EquipmentShowcaseCardProps> = ({ item }) => {
   return (
-    <article className="h-full bg-surface dark:bg-surface border border-outline-variant dark:border-outline-variant rounded-sm overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary dark:hover:border-primary">
+    <article className="h-full glass-edge bg-surface dark:bg-surface border border-outline-variant dark:border-outline-variant rounded-sm overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary dark:hover:border-primary">
       <div className="flex flex-col">
         <div className="relative h-52 bg-surface-container dark:bg-surface-container overflow-hidden">
           <img

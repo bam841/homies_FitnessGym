@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { LANDING_COPY } from '../data/mockData';
 import { useBookingsContext } from '../context/BookingsContext';
-import { MaterialIcon } from './MaterialIcon';
 import { TrainerCard } from './TrainerCard';
 
 export interface TrainersSectionProps {
@@ -19,14 +18,8 @@ export const TrainersSection: React.FC<TrainersSectionProps> = ({ className = ''
     >
       <div className="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
-          <div className="flex flex-col gap-gutter-sm max-w-2xl">
-            <div className="inline-flex items-center gap-gutter-xs text-primary dark:text-primary">
-              <MaterialIcon name="diamond" filled className="text-body-sm" />
-              <span className="font-label text-label-sm uppercase tracking-widest text-on-surface-variant dark:text-on-surface-variant">
-                {LANDING_COPY.trainersEyebrow}
-              </span>
-            </div>
-            <h2 className="font-display text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface dark:text-on-surface">
+          <div className="flex flex-col gap-gutter-sm max-w-2xl" data-reveal>
+            <h2 className="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance dark:text-on-surface">
               {LANDING_COPY.trainersHeading}
             </h2>
             <p className="font-body text-body-md text-on-surface-variant dark:text-on-surface-variant text-pretty">
@@ -36,7 +29,7 @@ export const TrainersSection: React.FC<TrainersSectionProps> = ({ className = ''
 
           <div className="bg-surface-container dark:bg-surface-container border border-primary dark:border-primary rounded-sm px-gutter-lg py-gutter-md flex flex-wrap items-center gap-gutter-lg shrink-0">
             <div className="flex flex-col">
-              <span className="font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
+              <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
                 Per Session
               </span>
               <span className="font-display text-headline-sm text-on-surface dark:text-on-surface tabular-nums">
@@ -45,7 +38,7 @@ export const TrainersSection: React.FC<TrainersSectionProps> = ({ className = ''
             </div>
             <div className="h-8 w-px bg-outline-variant dark:bg-outline-variant" aria-hidden="true" />
             <div className="flex flex-col">
-              <span className="font-label text-label-sm uppercase text-primary dark:text-primary">
+              <span className="font-body text-body-sm text-primary dark:text-primary">
                 PT Promo · 12 Sessions
               </span>
               <span className="font-display text-headline-sm text-primary dark:text-primary tabular-nums">
@@ -55,7 +48,7 @@ export const TrainersSection: React.FC<TrainersSectionProps> = ({ className = ''
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch" data-reveal-group>
           {trainers.map((trainer) => (
             <TrainerCard key={trainer.id} trainer={trainer} />
           ))}

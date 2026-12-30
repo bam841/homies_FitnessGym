@@ -1,7 +1,6 @@
 import React from 'react';
 import { LANDING_COPY } from '../data/mockData';
 import { useEquipmentShowcase } from '../hooks/useEquipmentShowcase';
-import { MaterialIcon } from './MaterialIcon';
 import { EquipmentShowcaseCard } from './EquipmentShowcaseCard';
 
 export interface EquipmentShowcaseSectionProps {
@@ -20,14 +19,8 @@ export const EquipmentShowcaseSection: React.FC<EquipmentShowcaseSectionProps> =
     >
       <div className="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
-          <div className="flex flex-col gap-gutter-sm max-w-2xl">
-            <div className="inline-flex items-center gap-gutter-xs text-primary dark:text-primary">
-              <MaterialIcon name="diamond" filled className="text-body-sm" />
-              <span className="font-label text-label-sm uppercase tracking-widest text-on-surface-variant dark:text-on-surface-variant">
-                {LANDING_COPY.equipmentEyebrow}
-              </span>
-            </div>
-            <h2 className="font-display text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface dark:text-on-surface">
+          <div className="flex flex-col gap-gutter-sm max-w-2xl" data-reveal>
+            <h2 className="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance dark:text-on-surface">
               {LANDING_COPY.equipmentHeading}
             </h2>
             <p className="font-body text-body-md text-on-surface-variant dark:text-on-surface-variant text-pretty">
@@ -62,7 +55,7 @@ export const EquipmentShowcaseSection: React.FC<EquipmentShowcaseSectionProps> =
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch" data-reveal-group>
           {items.map((item) => (
             <EquipmentShowcaseCard key={item.id} item={item} />
           ))}

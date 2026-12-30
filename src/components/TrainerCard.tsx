@@ -10,7 +10,7 @@ export interface TrainerCardProps {
 
 export const TrainerCard: React.FC<TrainerCardProps> = ({ trainer }) => {
   return (
-    <article className="h-full bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant rounded-sm overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary dark:hover:border-primary">
+    <article className="h-full glass-edge bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant rounded-sm overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-primary dark:hover:border-primary">
       <div className="p-gutter-lg flex flex-col gap-gutter-md">
         <div className="flex items-center justify-between gap-gutter-xs">
           <StatusPill
