@@ -2,15 +2,19 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { AccountStatus, isAdmin } from '../components/AuthRoutes';
 import { SignOutButton } from '../components/SignOutButton';
+import { TrainingRequests } from '../components/TrainingRequests';
 import { useAuth } from '../context/AuthContext';
 import { BRAND } from '../data/mockData';
-import { clearBookingReturn, readBookingReturn, rememberBooking } from '../lib/bookingReturn';
+import { bookingReturnPath, clearBookingReturn, readBookingReturn, rememberBooking } from '../lib/bookingReturn';
 import { supabase } from '../lib/supabase';
 
-export function AuthPage() {
+export function AuthPage({ register = false }: { register?: boolean }) {
   const { profile, loading, error: profileError } = useAuth();
-  const { search, hash, state } = useLocation();
-  const [returnTo] = useState(readBookingReturn);
+  const { search, hash } = useLocation();
+  const query = new URLSearchParams(search);
+  const [savedBooking] = useState(readBookingReturn);
+  const returnTo = bookingReturnPath(query.get('next')) ?? (register ? null : savedBooking);
+  const alternateSearch = returnTo ? new URLSearchParams({ next: returnTo }).toString() : '';
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(() =>
     new URLSearchParams(search).has('error') || new URLSearchParams(hash.slice(1)).has('error')
@@ -22,8 +26,8 @@ export function AuthPage() {
 
   async function signIn() {
     if (!supabase || pending) return;
-    clearBookingReturn();
-    if (typeof state?.booking === 'string') rememberBooking(state.booking);
+    if (returnTo) rememberBooking(returnTo);
+    else clearBookingReturn();
     setPending(true);
     setFailed(false);
     try {
@@ -35,7 +39,6 @@ export function AuthPage() {
     } catch {
       // Display the same retry message for provider and network errors.
     }
-    clearBookingReturn();
     setPending(false);
     setFailed(true);
   }
@@ -53,7 +56,7 @@ export function AuthPage() {
         {BRAND.name}
       </Link>
       <section className="rounded-md border border-outline-variant bg-surface-container p-gutter-lg sm:p-gutter-xl">
-        <h1 className="font-display text-headline-lg-mobile uppercase">Sign in</h1>
+        <h1 className="font-display text-headline-lg-mobile uppercase">{register ? 'Create account' : 'Sign in'}</h1>
         {profileError ? (
           <div className="mt-gutter-md">
             <p role="alert">{profileError}</p>
@@ -61,12 +64,23 @@ export function AuthPage() {
           </div>
         ) : supabase ? (
           <div className="mt-gutter-lg flex flex-col gap-gutter-md">
-            <p>Use your Google account to sign in or create a Homies account.</p>
+            <p>{register
+              ? returnTo ? 'Create your Homies account with Google to continue booking.' : 'Create your Homies account with Google.'
+              : 'Use your Google account to sign in to Homies.'}</p>
             <button type="button" disabled={pending} onClick={() => void signIn()}
               className="rounded bg-primary px-gutter-md py-gutter-sm font-label text-on-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60">
               {pending ? 'Opening Google…' : 'Continue with Google'}
             </button>
             {failed && <p role="alert" className="text-error">Google sign-in couldn’t finish. Please try again.</p>}
+            <p className="text-body-sm text-on-surface-variant">
+              {register ? 'Already have an account? ' : 'New to Homies? '}
+              <Link
+                to={{ pathname: register ? '/login' : '/register', search: alternateSearch }}
+                className="rounded text-primary underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                {register ? 'Sign in' : 'Create account'}
+              </Link>
+            </p>
           </div>
         ) : <p className="mt-gutter-md" role="status">Account access is currently unavailable.</p>}
       </section>
@@ -84,6 +98,8 @@ export function AccountPage() {
       {(profile?.role === 'member' || profile?.role === 'customer') && (
         <Link to="/book" className="self-start text-primary underline">Book a gym pass</Link>
       )}
+      {profile?.role === 'staff' && <Link to="/admin/check-ins" className="self-start text-primary underline">Front-desk check-in</Link>}
+      {profile?.role === 'coach' && <TrainingRequests mode="coach" />}
       <SignOutButton />
     </main>
   );

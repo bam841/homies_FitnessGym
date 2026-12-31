@@ -26,6 +26,18 @@ try {
   }
   await db.exec(await readFile(new URL('../supabase/seed.sql', import.meta.url), 'utf8'));
 
+  const dateChecks = await db.query(`
+    select private.next_month_expiry('2027-01-31',31)::text as short_february,
+      private.next_month_expiry('2028-01-31',31)::text as leap_february,
+      private.next_month_expiry('2028-02-29',31)::text as restored_anchor,
+      private.manila_date('2027-03-01T15:59:59Z')::text as before_midnight,
+      private.manila_date('2027-03-01T16:00:00Z')::text as at_midnight
+  `);
+  assert.deepEqual(dateChecks.rows[0], {
+    short_february: '2027-02-28', leap_february: '2028-02-29', restored_anchor: '2028-03-31',
+    before_midnight: '2027-03-01', at_midnight: '2027-03-02',
+  });
+
   const ids = {};
   for (const role of ['customer', 'member', 'coach', 'staff', 'admin']) {
     const id = randomUUID();

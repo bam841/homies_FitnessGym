@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { BRAND, DASHBOARD_NAV_ITEMS } from '../data/mockData';
 import { SignOutButton } from './SignOutButton';
 import { MaterialIcon } from './MaterialIcon';
@@ -20,6 +21,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   children,
 }) => {
   const location = useLocation();
+  const { profile } = useAuth();
+  const navigation = profile?.role === 'staff' ? DASHBOARD_NAV_ITEMS.filter(({ id }) => id === 'check-ins') : DASHBOARD_NAV_ITEMS;
   const [noticeText, setNoticeText] = useState<string | null>(null);
 
   return (
@@ -42,7 +45,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             aria-label="Dashboard navigation"
             className="flex flex-row lg:flex-col gap-gutter-xs overflow-x-auto lg:overflow-visible"
           >
-            {DASHBOARD_NAV_ITEMS.map((item) => {
+            {navigation.map((item) => {
               const isActive =
                 item.to === '/admin'
                   ? location.pathname === '/admin'

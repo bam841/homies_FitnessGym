@@ -1,5 +1,9 @@
 const key = 'homies-booking-return';
 
+export function bookingReturnPath(path: string | null) {
+  return path && /^\/(book|booking)(\?|$)/.test(path) ? path : null;
+}
+
 export function rememberBooking(path: string) {
   try {
     sessionStorage.setItem(key, path);
@@ -10,8 +14,7 @@ export function rememberBooking(path: string) {
 
 export function readBookingReturn() {
   try {
-    const path = sessionStorage.getItem(key);
-    return path && /^\/(book|booking)(\?|$)/.test(path) ? path : null;
+    return bookingReturnPath(sessionStorage.getItem(key));
   } catch {
     return null;
   }

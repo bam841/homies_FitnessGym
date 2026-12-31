@@ -12,7 +12,7 @@ export interface TrainerBookingSelectorProps {
   readonly trainerPackages: readonly TrainerPackageOption[];
   readonly trainerPackageKey: TrainerPackageKey;
   readonly onSelectTrainerPackage: (key: TrainerPackageKey) => void;
-  readonly trainers: readonly PersonalTrainer[];
+  readonly trainers: readonly Pick<PersonalTrainer, 'id' | 'name' | 'initials' | 'role' | 'available'>[];
   readonly selectedTrainerId: string | null;
   readonly onSelectTrainer: (trainerId: string | null) => void;
 }
@@ -36,7 +36,7 @@ export const TrainerBookingSelector: React.FC<TrainerBookingSelectorProps> = ({
             Personal Trainer Add-On (Optional)
           </h2>
           <p className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
-            Pair your gym pass with an available certified coach — ₱300 per session or ₱2,000 for 12 sessions.
+            Choose an available coach for ₱300 per session or ₱2,000 for 12 sessions.
           </p>
         </div>
         <span className="font-label text-label-sm uppercase text-primary dark:text-primary">

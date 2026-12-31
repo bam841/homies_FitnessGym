@@ -221,3 +221,59 @@ revoke execute on function public.request_gym_pass(uuid,integer), public.approve
   public.get_my_gym_pass(), public.check_in_gym_customer(uuid,text) from public, anon, service_role;
 grant execute on function public.request_gym_pass(uuid,integer), public.approve_gym_pass(uuid),
   public.get_my_gym_pass(), public.check_in_gym_customer(uuid,text) to authenticated;
+
+create function public.available_gym_plans()
+returns setof public.membership_plans language sql stable security definer set search_path = '' as $$
+  select p.* from public.membership_plans p
+  where auth.uid() is not null and p.kind is not null
+    and (p.available_from is null or p.available_from <= private.manila_date(now()))
+    and (p.kind <> 'monthly' or private.has_annual_membership(auth.uid(), private.manila_date(now())))
+  order by p.id;
+$$;
+
+revoke execute on function public.available_gym_plans() from public, anon, service_role;
+grant execute on function public.available_gym_plans() to authenticated;
+
+create table private.subscription_reminders (
+  membership_id uuid primary key references public.memberships(id) on delete cascade,
+  queued_at timestamptz not null default now(),
+  sent_at timestamptz
+);
+
+-- Before sending, look up the destination again and ignore a reminder superseded by an approved renewal.
+create function public.pending_gym_expiry_reminders()
+returns table (membership_id uuid, recipient text, pass_name text, expires_on date)
+language sql security definer set search_path = '' as $$
+  with candidates as (
+    select m.id, u.email, p.name, m.end_date
+    from public.memberships m
+    join public.users u on u.id=m.member_id
+    join public.membership_plans p on p.id=m.plan_id
+    where m.status='active' and p.kind in ('monthly','annual')
+      and m.end_date = private.manila_date(now()) + 5
+      and not exists (
+        select 1 from public.memberships renewal
+        join public.membership_plans rp on rp.id=renewal.plan_id
+        where renewal.member_id=m.member_id and rp.kind=p.kind and renewal.status='active'
+          and renewal.start_date=m.end_date and renewal.end_date > m.end_date
+      )
+  ), queued as (
+    insert into private.subscription_reminders (membership_id)
+    select id from candidates
+    on conflict (membership_id) do update set queued_at = private.subscription_reminders.queued_at
+    where private.subscription_reminders.sent_at is null
+    returning private.subscription_reminders.membership_id
+  )
+  select c.id,c.email,c.name,c.end_date from candidates c join queued q on q.membership_id=c.id;
+$$;
+
+create function public.mark_gym_expiry_reminder_sent(p_membership_id uuid)
+returns void language sql security definer set search_path = '' as $$
+  update private.subscription_reminders set sent_at=now()
+  where membership_id=p_membership_id and sent_at is null;
+$$;
+
+revoke execute on function public.pending_gym_expiry_reminders(), public.mark_gym_expiry_reminder_sent(uuid)
+  from public, anon, authenticated;
+grant execute on function public.pending_gym_expiry_reminders(), public.mark_gym_expiry_reminder_sent(uuid)
+  to service_role;

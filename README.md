@@ -38,3 +38,11 @@ For a new local stack, `supabase start` loads the migrations and seed. Use the n
 ### First gym admin
 
 Sign in to the app as `homiesfitness37@gmail.com` using Google. From an authorized SQL editor, run `select private.provision_gym_owner();`. It checks the linked, verified Google identity and writes the admin assignment. Sign out and back in to load the new role. For a coach, link the coach row's `user_id` to the verified coach account UUID through trusted project administration.
+
+## Phase 2 QA
+
+- Customers use `/book` to request daily or monthly access, annual member perks, or personal training. They can view requests, access, and check-ins at `/member/pass`.
+- Coaches review and respond from their account. The owner verifies in-person payment at `/admin/bookings`. Official members appear at `/admin/members`.
+- The owner or designated staff use `/admin/check-ins` for camera scanning, a keyboard scanner, or an account email.
+- Run `npm run test:passes-supabase` with the same disposable staging variables as the role suite. It uses synthetic users to verify payment, access, check-ins, and training reservations without sending mail.
+- The expiry and coach request email runner is `npm run send:expiry-reminders`. Schedule it every few minutes after configuring a verified sender so coach notifications arrive during the one-hour hold. Keep `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `RESEND_API_KEY`, and `HOMIES_REMINDER_FROM` in the runner's server-side environment. The staging QA environment has no active mail schedule.

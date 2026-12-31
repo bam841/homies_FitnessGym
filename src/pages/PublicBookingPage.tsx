@@ -1,50 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { BRAND } from '../data/mockData';
-import { useMembershipBooking } from '../hooks/useMembershipBooking';
-import { BookingPanelContent } from '../components/BookingPanelContent';
+import { PassRequestPanel } from '../components/PassRequestPanel';
+import { TrainingBookingPanel } from '../components/TrainingBookingPanel';
 import { MaterialIcon } from '../components/MaterialIcon';
-import { StatusPill } from '../components/StatusPill';
 
 export interface PublicBookingPageProps {
   readonly className?: string;
 }
 
 export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className = '' }) => {
-  const {
-    plans,
-    rateCategory,
-    setRateCategory,
-    selectedPlanKey,
-    selectedPlan,
-    selectedPlanDisplayLabel,
-    selectPlan,
-    trainerPackages,
-    trainerPackageKey,
-    selectedTrainerPackage,
-    selectTrainerPackage,
-    trainers,
-    selectedTrainerId,
-    selectedTrainer,
-    selectTrainer,
-    memberName,
-    setMemberName,
-    contact,
-    setContact,
-    startDate,
-    setStartDate,
-    checkInWindow,
-    setCheckInWindow,
-    paymentMethod,
-    setPaymentMethod,
-    passSubtotalFormatted,
-    trainerFeeFormatted,
-    formattedTotalDue,
-    feedbackMessage,
-    latestReceipt,
-    handleSubmit,
-  } = useMembershipBooking();
-
   return (
     <div
       className={`min-h-screen flex flex-col bg-surface dark:bg-surface text-on-surface dark:text-on-surface ${className}`.trim()}
@@ -91,118 +56,11 @@ export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className 
             Book Your Gym Pass &amp; Trainer
           </h1>
           <p className="font-body text-body-md text-on-surface-variant dark:text-on-surface-variant max-w-2xl">
-            Choose Student or Regular Daily/Monthly passes (or our 1 Year Membership taking effect in 2027), optionally add an available personal trainer, and submit. All bookings start as Pending and activate on the day the gym owner approves your session.
+            Choose a daily or monthly gym pass, or reserve personal training. Pay the gym owner in person.
           </p>
         </div>
-
-        <BookingPanelContent
-          plans={plans}
-          rateCategory={rateCategory}
-          onRateCategoryChange={setRateCategory}
-          selectedPlanKey={selectedPlanKey}
-          selectedPlan={selectedPlan}
-          selectedPlanDisplayLabel={selectedPlanDisplayLabel}
-          onSelectPlan={selectPlan}
-          trainerPackages={trainerPackages}
-          trainerPackageKey={trainerPackageKey}
-          selectedTrainerPackage={selectedTrainerPackage}
-          onSelectTrainerPackage={selectTrainerPackage}
-          trainers={trainers}
-          selectedTrainerId={selectedTrainerId}
-          selectedTrainer={selectedTrainer}
-          onSelectTrainer={selectTrainer}
-          memberName={memberName}
-          onMemberNameChange={setMemberName}
-          contact={contact}
-          onContactChange={setContact}
-          startDate={startDate}
-          onStartDateChange={setStartDate}
-          checkInWindow={checkInWindow}
-          onCheckInWindowChange={setCheckInWindow}
-          paymentMethod={paymentMethod}
-          onPaymentMethodChange={setPaymentMethod}
-          passSubtotalFormatted={passSubtotalFormatted}
-          trainerFeeFormatted={trainerFeeFormatted}
-          formattedTotalDue={formattedTotalDue}
-          feedbackMessage={feedbackMessage}
-          onSubmit={handleSubmit}
-        />
-
-        {latestReceipt ? (
-          <section
-            aria-label="Booking pending confirmation"
-            className="bg-surface-container dark:bg-surface-container border-2 border-primary dark:border-primary rounded-md p-gutter-lg flex flex-col gap-gutter-md"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant dark:border-outline-variant pb-gutter-sm">
-              <div className="flex items-center gap-gutter-sm">
-                <MaterialIcon
-                  name="hourglass_top"
-                  className="text-primary dark:text-primary text-headline-md"
-                />
-                <div>
-                  <h2 className="font-headline text-headline-sm text-on-surface dark:text-on-surface">
-                    Booking Submitted — Pending Activation
-                  </h2>
-                  <p className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
-                    Present this reference at the front desk. Your pass begins counting on the day the gym owner activates your membership.
-                  </p>
-                </div>
-              </div>
-              <StatusPill label={latestReceipt.record.status} tone="warning" />
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-6 gap-gutter-md">
-              <div className="flex flex-col gap-gutter-xs">
-                <span className="font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
-                  Booking ID
-                </span>
-                <span className="font-mono text-mono-md text-primary dark:text-primary tabular-nums">
-                  {latestReceipt.record.id}
-                </span>
-              </div>
-              <div className="flex flex-col gap-gutter-xs">
-                <span className="font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
-                  Member
-                </span>
-                <span className="font-body text-body-md text-on-surface dark:text-on-surface">
-                  {latestReceipt.record.memberName}
-                </span>
-              </div>
-              <div className="flex flex-col gap-gutter-xs">
-                <span className="font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
-                  Pass Type
-                </span>
-                <span className="font-body text-body-md text-on-surface dark:text-on-surface">
-                  {latestReceipt.record.passType}
-                </span>
-              </div>
-              <div className="flex flex-col gap-gutter-xs">
-                <span className="font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
-                  Personal Trainer
-                </span>
-                <span className="font-body text-body-md text-on-surface dark:text-on-surface">
-                  {latestReceipt.record.trainerName ?? 'Floor Only'}
-                </span>
-              </div>
-              <div className="flex flex-col gap-gutter-xs">
-                <span className="font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
-                  Activation Date
-                </span>
-                <span className="font-mono text-mono-md text-on-surface-variant dark:text-on-surface-variant tabular-nums">
-                  {latestReceipt.record.startDate}
-                </span>
-              </div>
-              <div className="flex flex-col gap-gutter-xs">
-                <span className="font-label text-label-sm uppercase text-on-surface-variant dark:text-on-surface-variant">
-                  Amount ({latestReceipt.paymentMethod})
-                </span>
-                <span className="font-mono text-mono-md text-primary dark:text-primary tabular-nums">
-                  {latestReceipt.record.amountFormatted}
-                </span>
-              </div>
-            </div>
-          </section>
-        ) : null}
+        <PassRequestPanel />
+        <TrainingBookingPanel />
       </main>
 
       <footer className="bg-surface-container dark:bg-surface-container border-t border-outline-variant dark:border-outline-variant py-gutter-xl">

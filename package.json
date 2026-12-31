@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test:supabase": "node scripts/test-supabase.mjs",
     "test:auth-browser": "node scripts/test-auth-browser.mjs",
-    "test:database": "node scripts/test-database.mjs"
+    "test:database": "node scripts/test-database.mjs",
+    "test:passes-supabase": "node scripts/test-passes-supabase.mjs",
+    "send:expiry-reminders": "node scripts/send-expiry-reminders.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
