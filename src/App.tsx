@@ -1,5 +1,8 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { ProtectedRoute } from './components/AuthRoutes';
+import { AccountPage, AuthPage } from './pages/AuthPage';
 import { BookingsProvider } from './context/BookingsContext';
 import { LandingPage } from './pages/LandingPage';
 import { PublicBookingPage } from './pages/PublicBookingPage';
@@ -18,23 +21,43 @@ export interface AppProps {
 
 export const App: React.FC<AppProps> = ({ className = '' }) => {
   return (
-    <BookingsProvider>
-      <div className={className}>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/booking" element={<PublicBookingPage />} />
-          <Route path="/trainers/:trainerId" element={<TrainerProfilePage />} />
-          <Route path="/dashboard" element={<DashboardOverviewPage />} />
-          <Route path="/dashboard/inventory" element={<InventoryPage />} />
-          <Route path="/dashboard/profit" element={<ProfitRevenuePage />} />
-          <Route path="/dashboard/equipment" element={<EquipmentPage />} />
-          <Route path="/dashboard/members" element={<MembersPage />} />
-          <Route path="/dashboard/booking" element={<BookingPage />} />
-          <Route path="/dashboard/settings" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </div>
-    </BookingsProvider>
+    <AuthProvider>
+      <BookingsProvider>
+        <div className={className}>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/trainers/:trainerId" element={<TrainerProfilePage />} />
+            <Route path="/login" element={<AuthPage />} />
+            <Route path="/register" element={<Navigate to="/login" replace />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/account" element={<AccountPage />} />
+            </Route>
+            <Route element={<ProtectedRoute area="member" />}>
+              <Route path="/book" element={<PublicBookingPage />} />
+              <Route path="/booking" element={<PublicBookingPage />} />
+              <Route path="/member/pass" element={<AccountPage />} />
+            </Route>
+            <Route element={<ProtectedRoute area="admin" />}>
+              <Route path="/admin" element={<DashboardOverviewPage />} />
+              <Route path="/admin/inventory" element={<InventoryPage />} />
+              <Route path="/admin/finance" element={<ProfitRevenuePage />} />
+              <Route path="/admin/equipment" element={<EquipmentPage />} />
+              <Route path="/admin/members" element={<MembersPage />} />
+              <Route path="/admin/bookings" element={<BookingPage />} />
+              <Route path="/admin/settings" element={<SettingsPage />} />
+              <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
+              <Route path="/dashboard/inventory" element={<Navigate to="/admin/inventory" replace />} />
+              <Route path="/dashboard/profit" element={<Navigate to="/admin/finance" replace />} />
+              <Route path="/dashboard/equipment" element={<Navigate to="/admin/equipment" replace />} />
+              <Route path="/dashboard/members" element={<Navigate to="/admin/members" replace />} />
+              <Route path="/dashboard/booking" element={<Navigate to="/admin/bookings" replace />} />
+              <Route path="/dashboard/settings" element={<Navigate to="/admin/settings" replace />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
+      </BookingsProvider>
+    </AuthProvider>
   );
 };
 

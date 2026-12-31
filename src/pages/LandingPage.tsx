@@ -295,7 +295,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
           </span>
           <div className="flex items-center gap-gutter-lg">
             <Link
-              to="/dashboard"
+              to="/admin"
               className="font-label text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary transition-colors duration-state-change"
             >
               Admin Dashboard

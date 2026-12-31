@@ -2,18 +2,11 @@
 
 Homies Fitness Gym — commercial gym landing page and club operations dashboard built with Vite, React, TypeScript, and Tailwind CSS from Google Stitch designs.
 
-## Features
+## Application
 
-- **Landing Page (`/`)**: Hero slider, live spinning marquee ticker, commercial **Gym Equipment Showcase (`#equipment`)** with zone filters, **Personal Trainers (`#trainers`)** section, facilities bento showcase, and achievements metrics.
-- **Trainer Background Pages (`/trainers/:trainerId`)**: Standalone public coach profiles showing bio, coaching philosophy, certifications, specialties, focus metrics, weekly floor schedule (`6:00 AM – 10:00 PM`), and direct PT booking buttons.
-- **Public Membership & Trainer Booking (`/booking`)**: Standalone member booking panel (no admin access) featuring official Homies rates — **Daily (`₱200` Student / `₱250` Regular)**, **Monthly (`₱1,399` Student / `₱1,699` Regular)**, **1 Year Membership (`₱1,000`, takes effect 2027)**, and optional **Personal Trainer (`₱300/session` or `₱2,000` for 12-session PT Promo)** with live coach availability checks. All bookings start as **Pending** until activated by the gym owner.
-- **Admin & Inventory Dashboard (`/dashboard`)**: Operations banner, live KPI cards, category spotlights, interactive inventory restocking, profit margin breakdown, and restock queue.
-- **Inventory Panel (`/dashboard/inventory`)**: Full supply ledger with low-stock filtering and `+10 Restock` actions.
-- **Profit & Revenue (`/dashboard/profit`)**: Monthly Philippine Peso (`₱`) revenue, expenses, net margin, and searchable transaction entries.
-- **Equipment Status (`/dashboard/equipment`)**: Floor zone readiness and maintenance tracking.
-- **Members Directory (`/dashboard/members`)**: Searchable member roster with status filters (`All`, `Active`, `Expiring Soon`).
-- **Membership Booking (`/dashboard/booking`)**: Interactive Daily (`₱350`), Weekly (`₱1,500`), and Monthly (`₱3,200`) pass booking form with live summary and booking ledger.
-- **Club Settings (`/dashboard/settings`)**: Configurable club name, currency, operating hours, and low-stock thresholds.
+- The public site includes the gym overview and coach profiles. Customers sign in to open `/book`.
+- Supabase Auth provides Google sign-in at `/login`. Customer accounts open at `/member/pass` and owner operations at `/admin`.
+- Live operations migrate by phase. See [PROGRESS.md](PROGRESS.md) for the current state and acceptance checks.
 
 ## Getting Started
 
@@ -28,3 +21,20 @@ npm run dev
 - `npm run typecheck` — Run TypeScript type checking (`tsc --noEmit`)
 - `npm run build` — Build for production
 - `npm run preview` — Preview the production build
+
+
+## Supabase development
+
+Use the local Supabase CLI stack or an authorized disposable project. Copy `.env.example` to `.env.local` and set the URL and publishable key. The legacy anon key also works through `VITE_SUPABASE_ANON_KEY`.
+
+Configure a Google Web OAuth client with the project's Supabase Auth callback URL. On hosted Supabase, enable Google as the app sign-in provider and disable unused providers. Set the app origin as the Site URL and allow its exact `/login` redirect. Local Supabase reads `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET` from the environment. Keep the OAuth secret and service key outside Vite and version control.
+
+For a new local stack, `supabase start` loads the migrations and seed. Use the normal Supabase migration workflow on an existing disposable project. The seed uses prototype rates and coach profiles.
+
+- `npm run test:database` checks migrations and permissions in embedded PostgreSQL.
+- `npm run test:auth-browser` exercises the Google callback, account routing, and booking deep links with simulated Supabase responses. Install Chromium with `npx playwright install chromium`.
+- `npm run test:supabase` exercises actual Supabase API permissions using synthetic email/password fixtures. Enable the email provider in the disposable project for that runner. Supply `SUPABASE_TEST_URL`, `SUPABASE_TEST_PUBLIC_KEY`, `SUPABASE_TEST_SERVICE_KEY`, and `SUPABASE_TEST_DISPOSABLE=yes` through the test environment. Verify real Google sign-in separately with the provider configured.
+
+### First gym admin
+
+Sign in to the app as `homiesfitness37@gmail.com` using Google. From an authorized SQL editor, run `select private.provision_gym_owner();`. It checks the linked, verified Google identity and writes the admin assignment. Sign out and back in to load the new role. For a coach, link the coach row's `user_id` to the verified coach account UUID through trusted project administration.

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BRAND, DASHBOARD_NAV_ITEMS } from '../data/mockData';
+import { SignOutButton } from './SignOutButton';
 import { MaterialIcon } from './MaterialIcon';
 
 export interface DashboardLayoutProps {
@@ -43,8 +44,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           >
             {DASHBOARD_NAV_ITEMS.map((item) => {
               const isActive =
-                item.to === '/dashboard'
-                  ? location.pathname === '/dashboard'
+                item.to === '/admin'
+                  ? location.pathname === '/admin'
                   : location.pathname.startsWith(item.to);
 
               return (
@@ -66,14 +67,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           </nav>
         </div>
 
-        <div className="hidden lg:flex flex-col pt-gutter-lg border-t border-outline-variant dark:border-outline-variant">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant dark:text-on-surface-variant hover:text-error dark:hover:text-error font-label text-label-md transition-colors duration-state-change"
-          >
-            <MaterialIcon name="logout" className="text-body-lg" />
-            <span>Log out</span>
-          </Link>
+        <div className="border-t border-outline-variant pt-gutter-md">
+          <SignOutButton />
         </div>
       </aside>
 

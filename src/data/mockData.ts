@@ -268,7 +268,7 @@ export const LANDING_COPY = {
   navRight: [
     { label: 'Trainers', to: '/#trainers', hasChevron: false },
     { label: 'Booking & Rates', to: '/booking', hasChevron: false },
-    { label: 'Why Us', to: '/#why-us', hasChevron: false },
+    { label: 'Sign in', to: '/login', hasChevron: false },
   ],
   primaryCta: 'Book a Session',
   secondaryCta: 'Watch Video Profile',
@@ -631,13 +631,13 @@ export const ACHIEVEMENT_STATS: readonly AchievementStat[] = [
 ];
 
 export const DASHBOARD_NAV_ITEMS: readonly SidebarNavItem[] = [
-  { id: 'overview', label: 'Overview', icon: 'dashboard', to: '/dashboard' },
-  { id: 'inventory', label: 'Inventory', icon: 'inventory_2', to: '/dashboard/inventory' },
-  { id: 'profit', label: 'Profit & Revenue', icon: 'payments', to: '/dashboard/profit' },
-  { id: 'equipment', label: 'Equipment', icon: 'fitness_center', to: '/dashboard/equipment' },
-  { id: 'members', label: 'Members', icon: 'group', to: '/dashboard/members' },
-  { id: 'booking', label: 'Booking', icon: 'event_available', to: '/dashboard/booking' },
-  { id: 'settings', label: 'Settings', icon: 'settings', to: '/dashboard/settings' },
+  { id: 'overview', label: 'Overview', icon: 'dashboard', to: '/admin' },
+  { id: 'inventory', label: 'Inventory', icon: 'inventory_2', to: '/admin/inventory' },
+  { id: 'profit', label: 'Profit & Revenue', icon: 'payments', to: '/admin/finance' },
+  { id: 'equipment', label: 'Equipment', icon: 'fitness_center', to: '/admin/equipment' },
+  { id: 'members', label: 'Members', icon: 'group', to: '/admin/members' },
+  { id: 'booking', label: 'Booking', icon: 'event_available', to: '/admin/bookings' },
+  { id: 'settings', label: 'Settings', icon: 'settings', to: '/admin/settings' },
 ];
 
 export const DASHBOARD_OVERVIEW_COPY = {
@@ -683,7 +683,7 @@ export const INVENTORY_CATEGORIES: readonly InventoryCategoryCard[] = [
     imageAlt: 'Calibrated weight plates and dumbbells',
     badgeText: '48 units',
     badgeTone: 'default',
-    to: '/dashboard/inventory',
+    to: '/admin/inventory',
   },
   {
     id: 'supplements',
@@ -692,7 +692,7 @@ export const INVENTORY_CATEGORIES: readonly InventoryCategoryCard[] = [
     imageAlt: 'Protein tubs and shaker bottles',
     badgeText: 'Low stock',
     badgeTone: 'error',
-    to: '/dashboard/inventory',
+    to: '/admin/inventory',
   },
   {
     id: 'cardio-turf',
@@ -701,7 +701,7 @@ export const INVENTORY_CATEGORIES: readonly InventoryCategoryCard[] = [
     imageAlt: 'Cardio machines and conditioning turf',
     badgeText: '24 active',
     badgeTone: 'default',
-    to: '/dashboard/equipment',
+    to: '/admin/equipment',
   },
 ];
 

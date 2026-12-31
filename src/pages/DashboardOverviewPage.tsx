@@ -61,7 +61,7 @@ export const DashboardOverviewPage: React.FC<DashboardOverviewPageProps> = ({
               </h1>
               <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
                 <Link
-                  to="/dashboard/inventory"
+                  to="/admin/inventory"
                   className="shrink-0 inline-flex items-center justify-center bg-primary dark:bg-primary text-on-primary dark:text-on-primary font-label text-label-md px-gutter-lg py-gutter-sm rounded transition-colors duration-state-change hover:bg-on-primary-container dark:hover:bg-on-primary-container"
                 >
                   <span>{DASHBOARD_OVERVIEW_COPY.bannerCta}</span>

@@ -25,7 +25,7 @@ export const PanelHeader: React.FC<PanelHeaderProps> = ({
       </div>
       {showBackLink ? (
         <Link
-          to="/dashboard"
+          to="/admin"
           className="inline-flex items-center gap-gutter-xs bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant text-on-surface dark:text-on-surface hover:border-primary dark:hover:border-primary hover:text-primary dark:hover:text-primary font-label text-label-md px-gutter-md py-gutter-sm rounded transition-colors duration-state-change"
         >
           <MaterialIcon name="arrow_back" className="text-body-md" />

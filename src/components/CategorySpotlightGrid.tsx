@@ -14,7 +14,7 @@ export const CategorySpotlightGrid: React.FC<CategorySpotlightGridProps> = ({ ca
           {DASHBOARD_OVERVIEW_COPY.categoriesTitle}
         </h2>
         <Link
-          to="/dashboard/inventory"
+          to="/admin/inventory"
           className="font-label text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary transition-colors duration-state-change"
         >
           {DASHBOARD_OVERVIEW_COPY.categoriesSeeAll}

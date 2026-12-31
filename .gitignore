@@ -19,3 +19,7 @@ dist-ssr/
 
 # Raw Stitch HTML exports (images already extracted to public/images/)
 .stitch/designs/
+
+!.env.example
+supabase/.temp/
+supabase/.branches/

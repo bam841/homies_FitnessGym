@@ -99,7 +99,7 @@ export const BookingPage: React.FC<BookingPageProps> = ({ className = '' }) => {
               Recent Membership Bookings
             </h2>
             <Link
-              to="/dashboard/members"
+              to="/admin/members"
               className="font-label text-label-md text-primary dark:text-primary hover:underline"
             >
               Activate pending passes in Members →
