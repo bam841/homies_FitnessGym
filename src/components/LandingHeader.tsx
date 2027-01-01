@@ -21,7 +21,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
   return (
     <header className="relative z-20 border-b border-outline-variant dark:border-outline-variant bg-surface dark:bg-surface">
       <div className="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-sm lg:gap-gutter-lg">
-        <nav aria-label="Primary left" className="hidden lg:flex items-center gap-gutter-md xl:gap-gutter-xl">
+        <nav aria-label="Primary left" className="hidden md:flex items-center gap-gutter-md xl:gap-gutter-xl">
           {LANDING_COPY.navLeft.map((item, idx) =>
             item.to.startsWith('/#') ? (
               <a
@@ -56,7 +56,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
         </Link>
 
         <div className="flex shrink-0 items-center gap-gutter-sm lg:gap-gutter-md">
-          <nav aria-label="Primary right" className="hidden lg:flex items-center gap-gutter-md xl:gap-gutter-xl">
+          <nav aria-label="Primary right" className="hidden md:flex items-center gap-gutter-md xl:gap-gutter-xl">
             {rightNav.map((item) =>
               item.to.startsWith('/#') ? (
                 <a
@@ -90,7 +90,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
             onClick={onToggleMobileMenu}
-            className="lg:hidden inline-flex min-h-11 min-w-11 items-center justify-center rounded p-gutter-xs text-on-surface dark:text-on-surface hover:text-primary dark:hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            className="md:hidden inline-flex min-h-11 min-w-11 items-center justify-center rounded p-gutter-xs text-on-surface dark:text-on-surface hover:text-primary dark:hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <MaterialIcon name={mobileMenuOpen ? 'close' : 'menu'} className="text-headline-md" />
           </button>
@@ -100,7 +100,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
       {mobileMenuOpen ? (
         <nav
           aria-label="Mobile navigation"
-          className="lg:hidden border-t border-outline-variant dark:border-outline-variant bg-surface-container dark:bg-surface-container px-gutter-lg py-gutter-md flex flex-col gap-gutter-sm"
+          className="md:hidden border-t border-outline-variant dark:border-outline-variant bg-surface-container dark:bg-surface-container px-gutter-lg py-gutter-md flex flex-col gap-gutter-sm"
         >
           {[...LANDING_COPY.navLeft, ...rightNav].map((item) =>
             item.to.startsWith('/#') ? (

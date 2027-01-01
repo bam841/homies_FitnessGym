@@ -64,6 +64,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
 
           <div className="relative z-10 max-w-7xl mx-auto px-gutter-lg pt-gutter-xl pb-section-md flex flex-col gap-gutter-xl">
 
+            <div className="select-none pointer-events-none flex flex-col leading-none" aria-hidden="true">
+              <span className="font-display text-display-xl-mobile md:text-display-xl uppercase tracking-tight text-outline-hero">HOMIES</span>
+              <span className="font-display text-display-xl-mobile md:text-display-xl uppercase tracking-tight text-outline-echo -mt-gutter-md">FITNESS</span>
+            </div>
+
             <div className="max-w-xl flex flex-col gap-gutter-lg hero-enter">
               <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface dark:text-on-surface text-balance">
                 {activeSlide.headline}
@@ -159,8 +164,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
 
         <section id="services" className="bg-surface dark:bg-surface py-section-md">
           <div className="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
-            <div className="flex flex-col gap-gutter-sm max-w-2xl" data-reveal>
-              <h2 className="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance dark:text-on-surface">
+            <div className="flex flex-col items-center text-center gap-gutter-sm max-w-2xl mx-auto" data-reveal>
+              <div className="inline-flex items-center gap-gutter-xs text-primary">
+                <MaterialIcon name="diamond" filled className="text-body-sm" />
+                <span className="font-label text-label-sm uppercase tracking-widest text-on-surface-variant">{LANDING_COPY.servicesEyebrow}</span>
+              </div>
+              <h2 className="font-display text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface text-balance dark:text-on-surface">
                 {LANDING_COPY.servicesHeading}
               </h2>
             </div>
@@ -191,8 +200,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ className = '' }) => {
           className="bg-surface-container dark:bg-surface-container py-section-lg border-y border-outline-variant dark:border-outline-variant"
         >
           <div className="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
-            <div className="flex flex-col gap-gutter-md max-w-2xl" data-reveal>
-              <h2 className="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance dark:text-on-surface">
+            <div className="flex flex-col items-center text-center gap-gutter-md max-w-2xl mx-auto" data-reveal>
+              <h2 className="font-display text-display-lg-mobile md:text-display-lg uppercase text-on-surface text-balance dark:text-on-surface">
                 {LANDING_COPY.whyUsHeadingPrefix}
                 <span className="text-primary dark:text-primary">
                   {LANDING_COPY.whyUsHeadingHighlight}

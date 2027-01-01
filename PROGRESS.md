@@ -6,6 +6,7 @@ Phase 1 adds Google-only sign-in, preserves booking links through OAuth, and sep
 
 ## Verification
 
+- Verified the Stitch landing page at `http://localhost:5173` in Chromium at 393, 768, and 1280 pixels after stopping a duplicate Vite process. The page, hero slider, and Create Account navigation loaded without JavaScript errors or horizontal overflow. The mobile menu also passed. `npm ci`, typecheck, build, and embedded database tests passed. The build still reports the bundle size warning. No disposable Supabase environment was used for this local check.
 - Passed `npm run test:database` in embedded PostgreSQL. It applies both migrations and the seed, checks explicit owner assignment, and exercises guest, customer, member, coach, staff, and admin permissions with simulated Supabase identities.
 - Passed mobile Playwright Google PKCE, rejected consent, booking return links, account navigation and sign-out with stubbed Supabase responses.
 - Applied migrations `20261231000000` and `20261231001000` and the catalog seed to the owner-authorized staging project. Passed the direct Supabase API role and permission suite with synthetic accounts. The first run caught a bad test projection for tables keyed by `user_id`. The corrected test passed without changing RLS.

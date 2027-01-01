@@ -36,7 +36,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ program }) => {
   }
 
   return (
-    <article className="h-full glass-edge bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant p-gutter-xl rounded-sm flex flex-col justify-between gap-gutter-lg">
+    <article className="h-full bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant p-gutter-xl rounded-sm flex flex-col justify-between gap-gutter-lg transition-colors duration-state-change hover:border-primary dark:hover:border-primary">
       <header className="flex flex-col gap-gutter-md">
         <MaterialIcon name={program.icon} className="text-primary dark:text-primary text-headline-md" />
         <h3 className="font-headline text-headline-sm text-on-surface dark:text-on-surface">

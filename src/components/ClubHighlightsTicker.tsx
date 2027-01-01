@@ -24,7 +24,7 @@ export const ClubHighlightsTicker: React.FC<ClubHighlightsTickerProps> = ({
             key={`${trackKey}-${groupIdx}-${item.id}`}
             className="inline-flex shrink-0 items-center gap-gutter-sm whitespace-nowrap"
           >
-            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-on-primary/60" />
+            <span aria-hidden="true" className="material-symbols-outlined material-symbol-filled text-body-md">diamond</span>
             <span
               className={`font-headline text-label-lg tracking-wide ${
                 item.tabular ? 'tabular-nums' : ''
@@ -43,7 +43,15 @@ export const ClubHighlightsTicker: React.FC<ClubHighlightsTickerProps> = ({
       aria-label="Club highlights"
       className={`group overflow-hidden bg-primary dark:bg-primary text-on-primary dark:text-on-primary py-gutter-md border-y border-primary dark:border-primary ${className}`.trim()}
     >
-      <div className="flex w-max animate-ticker-marquee group-hover:[animation-play-state:paused]">
+      <div className="hidden md:flex max-w-7xl mx-auto px-gutter-lg items-center justify-between gap-gutter-md">
+        {items.slice(0, 4).map((item) => (
+          <div key={item.id} className="inline-flex items-center gap-gutter-sm whitespace-nowrap">
+            <span aria-hidden="true" className="material-symbols-outlined material-symbol-filled text-body-md">diamond</span>
+            <span className={`font-headline text-label-lg uppercase tracking-wider ${item.tabular ? 'tabular-nums' : ''}`}>{item.label}</span>
+          </div>
+        ))}
+      </div>
+      <div className="flex md:hidden w-max animate-ticker-marquee group-hover:[animation-play-state:paused]">
         {renderTrack('track-a', false)}
         {renderTrack('track-b', true)}
       </div>
