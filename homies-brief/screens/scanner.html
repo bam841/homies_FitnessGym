@@ -1,0 +1,487 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Fitness — QR Check-in Log Panel</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B8F82E',
+        'on-primary': '#131F00',
+        'primary-container': '#364E00',
+        'on-primary-container': '#D6FF89',
+        'surface': '#141414',
+        'surface-container': '#1C1B1B',
+        'surface-container-high': '#262525',
+        'surface-container-highest': '#313030',
+        'on-surface': '#F3F0EF',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'error': '#FF5449',
+        'on-error': '#141414',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-md': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['88px', { lineHeight: '92px', letterSpacing: '-2px', fontWeight: '900' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '900' }],
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['38px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:ital,wght@0,700;0,800;0,900;1,900&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar -->
+    <aside class="w-full lg:w-60 shrink-0 bg-surface-container border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <a href="../my-fitness-dashboard/MyFitnessDashboard.html" class="inline-flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full border-4 border-primary" aria-hidden="true"></span>
+            <span class="font-display text-headline-sm italic tracking-tight text-on-surface uppercase" data-design-text-token="headline-sm">MY FITNESS</span>
+          </a>
+        </div>
+
+        <nav aria-label="Dashboard navigation" class="flex flex-row lg:flex-col gap-gutter-xs overflow-x-auto lg:overflow-visible">
+          <a href="../my-fitness-dashboard/MyFitnessDashboard.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="../my-fitness-inventory/MyFitnessInventory.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">inventory_2</span>
+            <span>Inventory</span>
+          </a>
+          <a href="../my-fitness-profit/MyFitnessProfit.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">payments</span>
+            <span>Profit &amp; Revenue</span>
+          </a>
+          <a href="../my-fitness-equipment/MyFitnessEquipment.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">fitness_center</span>
+            <span>Equipment</span>
+          </a>
+          <a href="../my-fitness-members/MyFitnessMembers.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">group</span>
+            <span>Members</span>
+          </a>
+          <a href="../my-fitness-booking/MyFitnessBooking.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">event_available</span>
+            <span>Booking</span>
+          </a>
+          <a href="../my-fitness-trainers/MyFitnessTrainers.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">sports_gymnastics</span>
+            <span>Trainers</span>
+          </a>
+          <a href="../my-fitness-logs/MyFitnessLogs.html" aria-current="page" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg shrink-0 text-left" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-body-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">qr_code_scanner</span>
+            <span>Check-in Log</span>
+          </a>
+          <a href="../my-fitness-settings/MyFitnessSettings.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="hidden lg:flex flex-col pt-gutter-lg border-t border-outline-variant">
+        <a href="../my-fitness-landing/MyFitnessLanding.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-error font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">logout</span>
+          <span>Log out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Search & Profile Header -->
+      <header class="bg-surface border-b border-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex-1 min-w-[220px] max-w-xl">
+          <label for="dashboard-search" class="sr-only">Search check-in logs</label>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-on-surface-variant text-body-lg absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+            <input id="dashboard-search" type="search" placeholder="Search check-in logs by member name or ID..." class="w-full bg-surface-container border border-outline-variant rounded pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-lg">
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">notifications</span>
+            </button>
+            <button type="button" aria-label="Messages" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">chat_bubble_outline</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm pl-gutter-md border-l border-outline-variant">
+            <img src="assets/reference-1.jpg" alt="Alex Fox" class="w-9 h-9 rounded-full object-cover border border-primary">
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Alex Fox</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Club Manager</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- QR Check-in Log Panel -->
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">QR Check-in Log</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Scan a member QR code with the admin phone to verify identity and subscription status.</p>
+          </div>
+          <a href="../my-fitness-dashboard/MyFitnessDashboard.html" class="inline-flex items-center gap-gutter-xs bg-surface-container border border-outline-variant text-on-surface hover:border-primary hover:text-primary font-label text-label-md px-gutter-md py-gutter-sm rounded transition-colors duration-state-change" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+            <span>Back to Overview</span>
+          </a>
+        </div>
+
+        <!-- QR Scanner + Member Identity Verification -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Left: Admin Phone QR Scanner -->
+          <div class="xl:col-span-5 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Admin QR Scanner</h2>
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Camera Ready</span>
+            </div>
+
+            <!-- Viewfinder Frame -->
+            <div class="relative rounded-md bg-surface border border-outline-variant p-gutter-xl flex flex-col items-center justify-center gap-gutter-md min-h-[200px]">
+              <span class="material-symbols-outlined text-primary text-display-lg" aria-hidden="true">qr_code_scanner</span>
+              <p class="font-body text-body-sm text-on-surface-variant text-center" data-design-text-token="body-sm">Point admin phone camera at member QR pass or enter Member ID below.</p>
+            </div>
+
+            <!-- Manual QR / ID Lookup -->
+            <form id="qr-scan-form" class="flex flex-col gap-gutter-sm">
+              <label for="qr-input" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Member QR Code / ID</label>
+              <div class="flex gap-gutter-sm">
+                <input id="qr-input" type="text" placeholder="e.g. MF-1042" class="flex-1 bg-surface border border-outline-variant rounded px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+                <button type="submit" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary font-label text-label-md px-gutter-md py-gutter-sm rounded hover:bg-on-primary-container transition-colors duration-state-change shrink-0" data-design-text-token="label-md">
+                  <span>Scan</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Quick Simulate Scan Buttons -->
+            <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+              <span class="font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Test Member QR Scans</span>
+              <div class="flex flex-wrap gap-gutter-xs">
+                <button type="button" data-sim-qr="MF-1042" class="sim-qr-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-high text-on-surface hover:text-primary font-label text-label-sm transition-colors duration-state-change" data-design-text-token="label-sm">MF-1042 (Active)</button>
+                <button type="button" data-sim-qr="MF-1053" class="sim-qr-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-high text-on-surface hover:text-primary font-label text-label-sm transition-colors duration-state-change" data-design-text-token="label-sm">MF-1053 (Expiring)</button>
+                <button type="button" data-sim-qr="MF-1080" class="sim-qr-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-high text-on-surface hover:text-primary font-label text-label-sm transition-colors duration-state-change" data-design-text-token="label-sm">MF-1080 (Expired)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Scanned Member Identity & Subscription Status -->
+          <div class="xl:col-span-7 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <div class="w-14 h-14 rounded-full bg-surface-container-highest border border-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">badge</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span id="scan-name" class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Marco Santos</span>
+                  <span id="scan-id" class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">ID: MF-1042 · All-Access Pro</span>
+                </div>
+              </div>
+              <span id="scan-status-badge" class="inline-flex items-center px-gutter-md py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-md shrink-0" data-design-text-token="label-md">Active Subscription</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+              <article class="bg-surface border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Subscription Plan</span>
+                <span id="scan-plan" class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Monthly · ₱3,200</span>
+              </article>
+              <article class="bg-surface border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Expiration Date</span>
+                <span id="scan-expiry" class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">Jan 23, 2027</span>
+              </article>
+              <article class="bg-surface border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Time Remaining</span>
+                <span id="scan-remaining" class="font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">24 days left</span>
+              </article>
+            </div>
+
+            <div id="scan-alert-box" class="rounded border border-primary/40 bg-primary-container/25 px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-body-lg shrink-0" aria-hidden="true">verified_user</span>
+              <p id="scan-alert-text" class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Access granted. Marco Santos is currently active and checked in at the front desk.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Today's QR Check-in Log Table -->
+        <section class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Today&#39;s QR Check-in History</h2>
+            <div class="flex flex-wrap items-center gap-gutter-xs" role="tablist" aria-label="Filter check-in logs">
+              <button type="button" data-log-filter="all" class="log-filter px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md" data-design-text-token="label-md">All Scans</button>
+              <button type="button" data-log-filter="active" class="log-filter px-gutter-md py-gutter-xs rounded bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">Active</button>
+              <button type="button" data-log-filter="expiring" class="log-filter px-gutter-md py-gutter-xs rounded bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">Expiring / Expired</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant">
+                  <th class="py-gutter-sm pr-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Scan Time</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Member ID</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Member Name</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Plan</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Subscription</th>
+                  <th class="py-gutter-sm pl-gutter-md font-label text-label-sm uppercase text-on-surface-variant text-right" data-design-text-token="label-sm">Status</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody" class="divide-y divide-outline-variant">
+                <tr class="log-row" data-log-status="active">
+                  <td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">06:45 AM</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">MF-1042</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Marco Santos</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">All-Access Pro</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">24 days left</td>
+                  <td class="py-gutter-md pl-gutter-md text-right"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Active</span></td>
+                </tr>
+                <tr class="log-row" data-log-status="expiring">
+                  <td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">06:32 AM</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">MF-1053</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Paolo Mendoza</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">All-Access Pro</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-error tabular-nums" data-design-text-token="mono-md">2 days left</td>
+                  <td class="py-gutter-md pl-gutter-md text-right"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-error text-on-error font-label text-label-sm" data-design-text-token="label-sm">Expiring Soon</span></td>
+                </tr>
+                <tr class="log-row" data-log-status="active">
+                  <td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">06:10 AM</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">MF-1048</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Bianca Reyes</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Strength &amp; Conditioning</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">19 days left</td>
+                  <td class="py-gutter-md pl-gutter-md text-right"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Active</span></td>
+                </tr>
+                <tr class="log-row" data-log-status="expiring">
+                  <td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">05:54 AM</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">MF-1080</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Andrea Lim</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Weekend Pass</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-error tabular-nums" data-design-text-token="mono-md">Expired</td>
+                  <td class="py-gutter-md pl-gutter-md text-right"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-error text-on-error font-label text-label-sm" data-design-text-token="label-sm">Expired</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var members = {
+        'MF-1042': {
+          id: 'MF-1042',
+          name: 'Marco Santos',
+          plan: 'All-Access Pro',
+          price: 'Monthly · ₱3,200',
+          expiry: 'Jan 23, 2027',
+          remaining: '24 days left',
+          statusKey: 'active',
+          badge: 'Active Subscription',
+          alert: 'Access granted. Marco Santos is currently active and checked in at the front desk.'
+        },
+        'MF-1053': {
+          id: 'MF-1053',
+          name: 'Paolo Mendoza',
+          plan: 'All-Access Pro',
+          price: 'Monthly · ₱3,200',
+          expiry: 'Jan 1, 2027',
+          remaining: '2 days left',
+          statusKey: 'expiring',
+          badge: 'Expiring Soon',
+          alert: 'Subscription expires in 2 days. Remind Paolo Mendoza to renew at the front desk.'
+        },
+        'MF-1080': {
+          id: 'MF-1080',
+          name: 'Andrea Lim',
+          plan: 'Weekend Pass',
+          price: 'Weekly · ₱1,500',
+          expiry: 'Dec 28, 2026',
+          remaining: 'Expired',
+          statusKey: 'expiring',
+          badge: 'Expired',
+          alert: 'Subscription expired. Renewal required before granting gym floor access.'
+        }
+      };
+
+      var scanForm = document.getElementById('qr-scan-form');
+      var qrInput = document.getElementById('qr-input');
+      var scanName = document.getElementById('scan-name');
+      var scanId = document.getElementById('scan-id');
+      var scanPlan = document.getElementById('scan-plan');
+      var scanExpiry = document.getElementById('scan-expiry');
+      var scanRemaining = document.getElementById('scan-remaining');
+      var scanBadge = document.getElementById('scan-status-badge');
+      var scanAlertBox = document.getElementById('scan-alert-box');
+      var scanAlertText = document.getElementById('scan-alert-text');
+      var logTbody = document.getElementById('log-tbody');
+
+      function applyScan(code) {
+        var key = (code || '').trim().toUpperCase();
+        var m = members[key] || members['MF-1042'];
+        var isGood = m.statusKey === 'active';
+
+        if (scanName) scanName.textContent = m.name;
+        if (scanId) scanId.textContent = 'ID: ' + m.id + ' · ' + m.plan;
+        if (scanPlan) scanPlan.textContent = m.price;
+        if (scanExpiry) scanExpiry.textContent = m.expiry;
+        if (scanRemaining) {
+          scanRemaining.textContent = m.remaining;
+          scanRemaining.className = isGood
+            ? 'font-mono text-mono-md text-primary tabular-nums'
+            : 'font-mono text-mono-md text-error tabular-nums';
+        }
+        if (scanBadge) {
+          scanBadge.textContent = m.badge;
+          scanBadge.className = isGood
+            ? 'inline-flex items-center px-gutter-md py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-md shrink-0'
+            : 'inline-flex items-center px-gutter-md py-gutter-xs rounded bg-error text-on-error font-label text-label-md shrink-0';
+        }
+        if (scanAlertBox) {
+          scanAlertBox.className = isGood
+            ? 'rounded border border-primary/40 bg-primary-container/25 px-gutter-md py-gutter-sm flex items-center gap-gutter-sm'
+            : 'rounded border border-error/40 bg-error/15 px-gutter-md py-gutter-sm flex items-center gap-gutter-sm';
+        }
+        if (scanAlertText) scanAlertText.textContent = m.alert;
+
+        if (logTbody) {
+          var tr = document.createElement('tr');
+          tr.className = 'log-row';
+          tr.setAttribute('data-log-status', m.statusKey);
+          var badgeHtml = isGood
+            ? '<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm">Active</span>'
+            : '<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-error text-on-error font-label text-label-sm">' + m.badge + '</span>';
+          var remClass = isGood ? 'text-primary' : 'text-error';
+          tr.innerHTML =
+            '<td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums">Just now</td>' +
+            '<td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums">' + m.id + '</td>' +
+            '<td class="py-gutter-md px-gutter-md font-body text-body-md text-on-surface"></td>' +
+            '<td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant">' + m.plan + '</td>' +
+            '<td class="py-gutter-md px-gutter-md font-mono text-mono-md ' + remClass + ' tabular-nums">' + m.remaining + '</td>' +
+            '<td class="py-gutter-md pl-gutter-md text-right">' + badgeHtml + '</td>';
+          tr.children[2].textContent = m.name;
+          logTbody.insertBefore(tr, logTbody.firstChild);
+        }
+      }
+
+      if (scanForm) {
+        scanForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          applyScan(qrInput ? qrInput.value : 'MF-1042');
+        });
+      }
+
+      document.querySelectorAll('.sim-qr-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var code = btn.getAttribute('data-sim-qr');
+          if (qrInput) qrInput.value = code;
+          applyScan(code);
+        });
+      });
+
+      var filterBtns = document.querySelectorAll('.log-filter');
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-log-filter');
+          filterBtns.forEach(function (b) {
+            var active = b === btn;
+            b.className = active
+              ? 'log-filter px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md'
+              : 'log-filter px-gutter-md py-gutter-xs rounded bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change';
+          });
+          document.querySelectorAll('.log-row').forEach(function (row) {
+            var st = row.getAttribute('data-log-status');
+            if (mode === 'all' || st === mode) {
+              row.removeAttribute('hidden');
+            } else {
+              row.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

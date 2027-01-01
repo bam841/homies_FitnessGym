@@ -13,6 +13,8 @@ interface MemberRow {
 
 interface Term {
   member_id: string;
+  starts_at: string | null;
+  expires_at: string | null;
   start_date: string;
   end_date: string;
   membership_plans: { kind: string } | null;
@@ -25,6 +27,7 @@ export function MembersPage() {
   const [terms, setTerms] = useState<Term[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [statusFilter,setStatusFilter] = useState('all');
   const [search, setSearch] = useState('');
   const today = manilaDate.format(new Date());
 
@@ -34,7 +37,7 @@ export function MembersPage() {
     void Promise.all([
       supabase.from('members').select('user_id,registered_at,users(full_name,email)')
         .order('registered_at', { ascending: false }).limit(100).abortSignal(controller.signal),
-      supabase.from('memberships').select('member_id,start_date,end_date,membership_plans(kind)')
+      supabase.from('memberships').select('member_id,start_date,end_date,starts_at,expires_at,membership_plans(kind)')
         .eq('status', 'active').gte('end_date', today).lte('start_date', today).abortSignal(controller.signal),
     ]).then(([directory, activeTerms]) => {
       if (controller.signal.aborted) return;
@@ -48,8 +51,12 @@ export function MembersPage() {
     return () => controller.abort();
   }, [today]);
 
-  const filtered = members.filter((member) => [member.users?.full_name, member.users?.email]
-    .some((value) => value?.toLowerCase().includes(search.trim().toLowerCase())));
+  const filtered = members.filter((member) => {
+    const active = terms.filter((term) => term.member_id===member.user_id && (term.expires_at ? Date.parse(term.expires_at)>Date.now() : term.end_date>today));
+    const expiring = active.some((term)=>Date.parse(term.expires_at??(term.end_date+'T00:00:00+08:00'))-Date.now()<=3*86400000);
+    return [member.users?.full_name,member.users?.email].some((value)=>value?.toLowerCase().includes(search.trim().toLowerCase()))
+      && (statusFilter==='all'||statusFilter==='active'&&active.length>0||statusFilter==='expiring'&&expiring);
+  });
 
   return (
     <DashboardLayout searchPlaceholder="Search by name or email" searchAriaLabel="Search members" searchValue={search} onSearchChange={setSearch}>
@@ -59,12 +66,23 @@ export function MembersPage() {
         {loading && <p role="status">Loading members…</p>}
         {error && <p role="alert" className="text-error">The members directory could not be loaded.</p>}
         {!loading && !error && (
-          <section className="overflow-x-auto rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
+          <section className="grid gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
+            <div className="flex flex-wrap justify-between gap-gutter-sm">
+              <p className="font-mono text-body-sm text-on-surface-variant">Showing {filtered.length} of {members.length} members</p>
+              <div role="group" aria-label="Member status filter" className="flex gap-gutter-xs">
+                {['all','active','expiring'].map(value=><button key={value} type="button" aria-pressed={statusFilter===value} onClick={()=>setStatusFilter(value)}
+                  className={`rounded px-gutter-sm py-gutter-xs text-label-sm ${statusFilter===value?'bg-primary text-on-primary':'bg-surface-container-high'}`}>{value==='all'?'All Members':value==='active'?'Active':'Expiring Soon'}</button>)}
+              </div>
+            </div>
+            <div className="overflow-x-auto">
             {filtered.length ? <table className="w-full text-left">
               <thead><tr><th scope="col">Member</th><th scope="col">Annual membership</th><th scope="col">Gym access</th></tr></thead>
               <tbody>
                 {filtered.map((member) => {
-                  const active = terms.filter((term) => term.member_id === member.user_id && term.end_date > today);
+                  const now = Date.now();
+                  const active = terms.filter((term) => term.member_id === member.user_id
+                    && (term.starts_at ? Date.parse(term.starts_at) <= now : term.start_date <= today)
+                    && (term.expires_at ? Date.parse(term.expires_at) > now : term.end_date > today));
                   const annual = active.find((term) => term.membership_plans?.kind === 'annual');
                   const gym = active.find((term) => ['daily', 'monthly'].includes(term.membership_plans?.kind ?? ''));
                   return (
@@ -77,6 +95,7 @@ export function MembersPage() {
                 })}
               </tbody>
             </table> : <p>No matching members.</p>}
+            </div>
           </section>
         )}
       </div>

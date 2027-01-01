@@ -4,6 +4,7 @@ import { StatusPill } from './StatusPill';
 import { PlanSelectionCard } from './PlanSelectionCard';
 import { formatPeso } from '../hooks/useMembershipBooking';
 import { MEMBERSHIP_PLANS } from '../data/mockData';
+import { manilaDateTime } from '../lib/trainingBooking';
 import { supabase } from '../lib/supabase';
 
 interface Plan {
@@ -19,12 +20,13 @@ interface PassReceipt {
   plan_name: string;
   price: number;
   approved_at: string | null;
+  hold_until?: string;
 }
 
 const description: Record<Plan['kind'], string> = {
   daily: 'Gym access until the next Manila midnight after approval.',
   monthly: 'One calendar month of gym access.',
-  annual: 'Club perks include free locker use and special occasions. Gym access is purchased separately.',
+  annual: 'Club perks include locker use. Gym access is purchased separately.',
 };
 
 export function PassRequestPanel() {
@@ -34,6 +36,7 @@ export function PassRequestPanel() {
   const [draft, setDraft] = useState<{ planId: number; requestId: string }>();
   const [receipt, setReceipt] = useState<PassReceipt>();
   const [pending, setPending] = useState(false);
+  const [now, setNow] = useState(Date.now);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -47,7 +50,14 @@ export function PassRequestPanel() {
     return () => controller.abort();
   }, []);
 
-  const visible = plans?.filter((plan) => plan.kind === 'annual' || plan.code.endsWith('-' + rate)) ?? [];
+  useEffect(() => {
+    if (!receipt?.hold_until || receipt.approved_at) return;
+    const timer = window.setTimeout(() => setNow(Date.now()), Math.max(0, Date.parse(receipt.hold_until) - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [receipt]);
+
+  const receiptExpired = !!receipt?.hold_until && !receipt.approved_at && Date.parse(receipt.hold_until) <= now;
+  const visible = plans?.filter((plan) => (rate === 'regular' && plan.code === 'yearly') || plan.code.endsWith('-' + rate)) ?? [];
   const plan = visible.find((item) => item.id === selected) ?? visible[0];
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -64,6 +74,7 @@ export function PassRequestPanel() {
       });
       if (failure) throw failure;
       setReceipt(data as PassReceipt);
+      setNow(Date.now());
     } catch {
       setError('The request could not be confirmed. Try again or check your pass history.');
     } finally {
@@ -110,14 +121,19 @@ export function PassRequestPanel() {
           );
         })}
       </div>
-      {rate === 'student' && <p className="text-on-surface-variant">Bring a valid student ID when you pay.</p>}
       {receipt ? (
         <section aria-label="Booking reference" className="grid gap-gutter-xs rounded-md border border-primary bg-surface-container p-gutter-lg">
-          <p role="status">Request submitted. Pay in person at the front desk.</p>
+          <p role="status">{receiptExpired ? 'The payment window has ended. Check your pass before creating a new request.' : 'Request submitted. Pay in person at the front desk.'}</p>
+          {receipt.hold_until && !receipt.approved_at && !receiptExpired && <p>Cash confirmation is due by {manilaDateTime.format(new Date(receipt.hold_until))} (Manila time).</p>}
           <p>{receipt.plan_name} · {formatPeso(receipt.price)}</p>
           <p className="break-all font-mono">{receipt.id}</p>
-          <StatusPill label={receipt.approved_at ? 'Approved' : 'Pending payment'} tone={receipt.approved_at ? 'primary' : 'warning'} />
-          <Link className="justify-self-start text-primary underline" to="/member/pass">View your pass</Link>
+          <StatusPill label={receipt.approved_at ? 'Approved' : receiptExpired ? 'Payment window ended' : 'Pending payment'} tone={receipt.approved_at ? 'primary' : 'warning'} />
+          <div className="flex flex-wrap gap-gutter-md">
+            <Link className="text-primary underline" to="/member/pass">View your pass</Link>
+            {receiptExpired && <button type="button" className="text-primary underline" onClick={() => { setDraft(undefined); setReceipt(undefined); }}>
+              Start a new request
+            </button>}
+          </div>
         </section>
       ) : (
         <section className="flex flex-wrap items-center justify-between gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg" aria-label="Pass booking summary">

@@ -69,20 +69,19 @@ try {
   for (const role of roles) {
     const authenticated = client(key);
     const id = users.get(role);
-    const operator = role === 'staff' || role === 'admin';
+    const operator = role === 'admin';
     await data(authenticated.auth.signInWithPassword({ email: `homies-${role}-${tag}@example.com`, password }), `Sign in as ${role}`);
     const own = await data(authenticated.rpc('get_my_gym_account').single(), `${role} resolves own account`);
     assert.equal(own.id, id);
-    assert.equal(own.role, role);
+    assert.equal(own.role, role === 'staff' ? 'customer' : role);
     const other = await data(authenticated.from('users').select('id')
       .eq('id', users.get(role === 'member' ? 'coach' : 'member')), 'Read another account');
     assert.equal(other.length, role === 'admin' ? 1 : 0);
     for (const entry of fixtures.slice(2)) {
       const memberRow = role === 'member' && ['memberships', 'check_in_logs', 'trainer_bookings'].includes(entry.table);
-      const staffRow = role === 'staff' && entry.table !== 'finance_transactions';
       const coachRow = role === 'coach' && entry.table === 'trainer_bookings';
       const rows = await data(authenticated.from(entry.table).select('id').eq('id', entry.id), `${role} reads ${entry.table}`);
-      assert.equal(rows.length, role === 'admin' || staffRow || coachRow || memberRow ? 1 : 0, `${role} reading ${entry.table}`);
+      assert.equal(rows.length, role === 'admin' || coachRow || memberRow ? 1 : 0, `${role} reading ${entry.table}`);
     }
     await denied(authenticated.from('admins').insert({ user_id: id }), `${role} cannot assign admin privileges`);
     await denied(authenticated.from('members').insert({ user_id: id }), `${role} cannot create an official membership`);
@@ -90,7 +89,7 @@ try {
     if (!operator) {
       await data(authenticated.auth.updateUser({ data: { role: 'admin' } }), 'Update editable user metadata');
       const account = await data(authenticated.rpc('get_my_gym_account').single(), 'Check trusted account role');
-      assert.equal(account.role, role);
+      assert.equal(account.role, role === 'staff' ? 'customer' : role);
       const rows = await data(authenticated.from('finance_transactions').select('id').eq('id', fixtures.at(-1).id), 'Metadata does not grant finance read');
       assert.equal(rows.length, 0);
     }

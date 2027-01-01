@@ -66,7 +66,7 @@ try {
   const monthlyAccess = await data(monthlyCustomer.app.rpc('get_my_gym_pass'), 'read monthly access without annual membership');
   assert(monthlyAccess.gym_access_until);
   assert.equal(monthlyAccess.annual_membership_until, null);
-  assert.equal(monthlyAccess.qr_token, null);
+  assert.match(monthlyAccess.qr_token, /^[\da-f-]{36}$/);
   const approvals = await Promise.all([approve(dailyRequest), approve(dailyRequest)]);
   assert.equal(approvals[0].id, approvals[1].id);
   const today = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Manila' }).format(new Date());
@@ -74,20 +74,26 @@ try {
   assert.equal(approvals[0].start_date, today);
   assert.equal(approvals[0].end_date, tomorrow);
   const dailyPass = await data(visitor.app.rpc('get_my_gym_pass'), 'read daily access');
-  assert.equal(dailyPass.qr_token, null);
+  assert.match(dailyPass.qr_token, /^[\da-f-]{36}$/);
   assert.equal(dailyPass.gym_access_until, tomorrow);
-  const denied = await visitor.app.rpc('check_in_gym_customer', { p_email: visitor.email });
+  const denied = await visitor.app.rpc('scan_gym_visit', { p_token: dailyPass.qr_token, p_checkout: false });
   assert.equal(denied.error?.code, '42501');
-  const reentry = await Promise.all(Array.from({ length: 2 }, () =>
-    data(operator.app.rpc('check_in_gym_customer', { p_email: visitor.email }), 'concurrent check-in')));
-  assert.deepEqual(new Set(reentry.map(({ status }) => status)), new Set(['checked_in', 'reentry']));
+  const results = await Promise.all(Array.from({ length: 2 }, () =>
+    data(operator.app.rpc('scan_gym_visit', { p_token: dailyPass.qr_token, p_checkout: false }), 'concurrent QR presentation')));
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+  assert.deepEqual(new Set(results.map(({ status }) => status)),
+    new Set([hour >= 6 && hour < 22 ? 'checked_in' : 'no_access', 'invalid_qr']));
+  if (hour >= 6 && hour < 22) {
+    const fresh = await data(visitor.app.rpc('get_my_gym_pass'), 'issue checkout QR');
+    assert.equal((await data(operator.app.rpc('scan_gym_visit', { p_token: fresh.qr_token, p_checkout: true }), 'checkout')).status, 'checked_out');
+  }
 
   const annualTerm = await approve(await request(member, annualPlan));
   assert.equal((await data(member.app.rpc('get_my_gym_account').single(), 'read member role')).role, 'member');
   const annualOnly = await data(member.app.rpc('get_my_gym_pass'), 'read annual registration');
   assert(annualOnly.annual_membership_until);
   assert.equal(annualOnly.gym_access_until, null);
-  assert.equal(annualOnly.qr_token, null);
+  assert.match(annualOnly.qr_token, /^[\da-f-]{36}$/);
 
   const term = await approve(await request(member, monthly));
   const renewal = await request(member, monthly);
@@ -95,20 +101,19 @@ try {
   assert.equal(renewed[0].id, renewed[1].id);
   assert.equal(renewed[0].start_date, term.end_date);
   assert.equal(renewed[0].renewal_day, term.renewal_day);
-  const tokens = await Promise.all(Array.from({ length: 2 }, () => data(member.app.rpc('get_my_gym_pass'), 'issue member QR')));
-  assert.match(tokens[0].qr_token, /^[\da-f-]{36}$/);
-  assert.equal(tokens[0].qr_token, tokens[1].qr_token);
-  assert(Date.parse(tokens[0].qr_expires_at) > Date.now());
-  assert.equal((await data(operator.app.rpc('check_in_gym_customer', { p_token: tokens[0].qr_token }), 'scan valid QR')).status, 'checked_in');
-  assert.equal((await data(operator.app.rpc('check_in_gym_customer', { p_token: randomUUID() }), 'scan invalid QR')).status, 'invalid_qr');
+  assert.equal(renewed[0].starts_at, term.expires_at);
+  assert.equal((await data(operator.app.rpc('scan_gym_visit', { p_token: randomUUID(), p_checkout: false }), 'scan invalid QR')).status, 'invalid_qr');
 
-  const reminderDate = new Date(Date.parse(today + 'T00:00:00Z') + 5 * 86_400_000).toISOString().slice(0, 10);
-  await data(service.from('memberships').update({ end_date: reminderDate }).eq('id', annualTerm.id), 'move synthetic expiry five days out');
-  const due = await data(service.rpc('pending_gym_expiry_reminders'), 'find five-day reminders');
-  assert.equal(due.filter((item) => item.membership_id === annualTerm.id).length, 1);
-  await data(service.rpc('mark_gym_expiry_reminder_sent', { p_membership_id: annualTerm.id }), 'simulate confirmation from mail provider');
-  const replay = await data(service.rpc('pending_gym_expiry_reminders'), 'check sent reminder deduplication');
-  assert.equal(replay.some((item) => item.membership_id === annualTerm.id), false);
+  const reminderDate = new Date(Date.parse(today + 'T00:00:00Z') + 3 * 86_400_000).toISOString().slice(0, 10);
+  await data(service.from('memberships').update({ end_date: reminderDate, expires_at: reminderDate + 'T15:00:00+08:00' }).eq('id', annualTerm.id), 'move synthetic expiry three days out');
+  const due = await data(service.rpc('queue_expiry_reminders'), 'find revised reminders');
+  const reminders = await Promise.all(due.map(({ reminder_id }) =>
+    data(service.rpc('get_expiry_reminder', { p_reminder_id: reminder_id }).maybeSingle(), 'revalidate reminder')));
+  const notice = reminders.find((item) => item?.recipient === member.email);
+  assert.equal(notice?.days_before, 3);
+  await data(service.rpc('mark_expiry_reminder_sent', { p_reminder_id: notice.reminder_id }), 'simulate provider acceptance');
+  const replay = await data(service.rpc('queue_expiry_reminders'), 'check sent reminder deduplication');
+  assert(!replay.some((item) => item.reminder_id === notice.reminder_id));
 
   coachId = (await data(service.from('coaches').insert({
     user_id: coach.id, slug: tag, full_name: 'Synthetic coach', specialty: 'Testing',
@@ -122,10 +127,10 @@ try {
   const competingId = randomUUID();
   trainingRequests.push(firstId,competingId);
   const concurrent = await Promise.all([
-    newTraining(visitor,firstId,'single',[time(7)]),
+    newTraining(visitor,firstId,'single',[time(8)]),
     newTraining(member,competingId,'single',[time(8)]),
   ]);
-  assert.equal(concurrent.filter((result) => !result.error).length,1,'overlapping starts must not be held together');
+  assert.equal(concurrent.filter((result) => !result.error).length,1,'only one customer can hold a fixed slot');
   assert.equal(concurrent.filter((result) => result.error?.code === 'P0001').length,1);
   const held = concurrent.find((result) => !result.error).data;
   assert.equal(Date.parse(held.hold_until)-Date.parse(held.created_at),3_600_000);

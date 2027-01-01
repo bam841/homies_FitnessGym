@@ -1,0 +1,2 @@
+This screenshot is retained from the previous implementation verification at 1440 px.
+The initial UI reconstruction capture missed the /booking alias. It is not a fresh 1280 px baseline.

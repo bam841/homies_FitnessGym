@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'react';
+import { BookingCalendar } from '../components/BookingCalendar';
+import { DashboardLayout } from '../components/DashboardLayout';
+import { PanelHeader } from '../components/PanelHeader';
+import { StatusPill } from '../components/StatusPill';
+import { TrainingRequests } from '../components/TrainingRequests';
+import { WeeklyCoachSchedule } from '../components/WeeklyCoachSchedule';
+import { useCoachSlots } from '../hooks/useCoachSlots';
+import { supabase } from '../lib/supabase';
+import { manilaDate, manilaTime } from '../lib/trainingBooking';
+
+interface Coach {
+  id: string;
+  full_name: string;
+  specialty: string;
+  is_available: boolean;
+}
+
+export function TrainerSchedulePage() {
+  const [coaches, setCoaches] = useState<Coach[]>();
+  const [coachId, setCoachId] = useState<string>();
+  const [day, setDay] = useState(() => manilaDate.format(new Date()));
+  const [search, setSearch] = useState('');
+  const [error, setError] = useState('');
+  const visible = coaches?.filter((coach) =>
+    `${coach.full_name} ${coach.specialty}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  const selected = visible?.find(({ id }) => id === coachId) ?? visible?.[0];
+  const { slots, error: slotError } = useCoachSlots(selected?.is_available ? selected.id : undefined, day);
+
+  useEffect(() => {
+    if (!supabase) return;
+    const controller = new AbortController();
+    void supabase.from('coaches').select('id,full_name,specialty,is_available').order('full_name')
+      .abortSignal(controller.signal).then(({ data, error: failure }) => {
+        if (controller.signal.aborted) return;
+        if (failure) setError('Trainer roster couldn’t be loaded.');
+        else setCoaches(data ?? []);
+      });
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <DashboardLayout searchPlaceholder="Search trainers…" searchAriaLabel="Search trainers" searchValue={search} onSearchChange={setSearch}>
+      <PanelHeader title="Trainers & Session Schedule" subtitle="Select a trainer to check availability and review training payments." />
+      {error ? <p role="alert" className="text-error">{error}</p> : !visible
+        ? <p role="status">Loading trainers…</p>
+        : visible.length ? (
+          <div role="group" aria-label="Choose a trainer" className="grid gap-gutter-md md:grid-cols-2 xl:grid-cols-3">
+            {visible.map((coach) => (
+              <button key={coach.id} type="button" aria-pressed={selected?.id === coach.id}
+                onClick={() => setCoachId(coach.id)}
+                className={`grid gap-gutter-xs rounded-md border bg-surface-container p-gutter-md text-left hover:border-primary ${selected?.id === coach.id ? 'border-primary' : 'border-outline-variant'}`}>
+                <span className="font-headline text-body-lg font-bold">{coach.full_name}</span>
+                <span className="text-body-sm text-on-surface-variant">{coach.specialty}</span>
+                <span className="justify-self-start"><StatusPill label={coach.is_available ? 'Taking bookings' : 'Unavailable'} tone={coach.is_available ? 'primary' : 'warning'} /></span>
+              </button>
+            ))}
+          </div>
+        ) : <p>No matching trainers.</p>}
+      <TrainingRequests mode="admin" />
+      {selected && (
+        <section className="grid gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
+          <h2 className="font-headline text-headline-sm">{selected.full_name} · Availability Calendar</h2>
+          <p className="text-body-sm text-primary">{slots ? `${slots.length} open sessions on ${day}` : 'Select a day to inspect sessions.'}</p>
+          <div className="grid items-start gap-gutter-lg ">
+            <BookingCalendar id="trainer-schedule-day" coachId={selected.id} day={day} onChange={setDay}>
+            <div className="grid gap-gutter-sm rounded border border-outline-variant bg-surface p-gutter-md">
+              <h3 className="font-label">Open Two-hour Sessions</h3>
+              {slotError ? <p role="alert" className="text-error">{slotError}</p>
+                : !day ? <p>Select a date.</p>
+                : !selected.is_available ? <p>This trainer is unavailable.</p>
+                : !slots ? <p role="status">Loading available times…</p>
+                : slots.length ? <ul className="flex flex-wrap gap-gutter-xs">{slots.map((start) => (
+                  <li key={start} className="rounded border border-primary px-gutter-sm py-gutter-xs text-primary">
+                    <time dateTime={start}>{manilaTime.format(new Date(start))}</time>
+                  </li>
+                ))}</ul> : <p>No open sessions on this date.</p>}
+            </div>
+            </BookingCalendar>
+          </div>
+        </section>
+      )}
+      {selected && <WeeklyCoachSchedule coachId={selected.id} day={day} name={selected.full_name} />}
+    </DashboardLayout>
+  );
+}

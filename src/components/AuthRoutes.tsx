@@ -16,7 +16,7 @@ export function AccountStatus({ message, canSignOut = false }: { message: string
   );
 }
 
-export function ProtectedRoute({ area = 'account' }: { area?: 'account' | 'member' | 'admin' | 'check-in' }) {
+export function ProtectedRoute({ area = 'account' }: { area?: 'account' | 'member' | 'admin' }) {
   const { pathname, search } = useLocation();
   const { session, profile, loading, error } = useAuth();
   if (loading) return <AccountStatus message="Loading your account…" />;
@@ -29,7 +29,7 @@ export function ProtectedRoute({ area = 'account' }: { area?: 'account' | 'membe
         : '/login'} replace />
     );
   }
-  if ((area === 'admin' || (area === 'check-in' && profile.role !== 'staff')) && !isAdmin(profile.role)) {
+  if (area === 'admin' && !isAdmin(profile.role)) {
     return <Navigate to={(profile.role === 'member' || profile.role === 'customer') ? '/member/pass' : '/account'} replace />;
   }
   if (area === 'member' && profile.role !== 'member' && profile.role !== 'customer') {

@@ -6,6 +6,7 @@ import { AccountPage, AuthPage } from './pages/AuthPage';
 import { BookingsProvider } from './context/BookingsContext';
 import { LandingPage } from './pages/LandingPage';
 import { PublicBookingPage } from './pages/PublicBookingPage';
+import { TrainerSchedulePage } from './pages/TrainerSchedulePage';
 import { TrainerProfilePage } from './pages/TrainerProfilePage';
 import { DashboardOverviewPage } from './pages/DashboardOverviewPage';
 import { InventoryPage } from './pages/InventoryPage';
@@ -41,16 +42,15 @@ export const App: React.FC<AppProps> = ({ className = '' }) => {
                 <Route path="/booking" element={<PublicBookingPage />} />
                 <Route path="/member/pass" element={<MemberPassPage />} />
               </Route>
-              <Route element={<ProtectedRoute area="check-in" />}>
-                <Route path="/admin/check-ins" element={<CheckInPage />} />
-              </Route>
               <Route element={<ProtectedRoute area="admin" />}>
+                <Route path="/admin/check-ins" element={<CheckInPage />} />
                 <Route path="/admin" element={<DashboardOverviewPage />} />
                 <Route path="/admin/inventory" element={<InventoryPage />} />
                 <Route path="/admin/finance" element={<ProfitRevenuePage />} />
                 <Route path="/admin/equipment" element={<EquipmentPage />} />
                 <Route path="/admin/members" element={<MembersPage />} />
                 <Route path="/admin/bookings" element={<BookingPage />} />
+                <Route path="/admin/trainers" element={<TrainerSchedulePage />} />
                 <Route path="/admin/settings" element={<SettingsPage />} />
                 <Route path="/dashboard" element={<Navigate to="/admin" replace />} />
                 <Route path="/dashboard/inventory" element={<Navigate to="/admin/inventory" replace />} />

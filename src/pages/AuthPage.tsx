@@ -4,7 +4,9 @@ import { AccountStatus, isAdmin } from '../components/AuthRoutes';
 import { SignOutButton } from '../components/SignOutButton';
 import { TrainingRequests } from '../components/TrainingRequests';
 import { useAuth } from '../context/AuthContext';
-import { BRAND } from '../data/mockData';
+import { IMAGES } from '../data/mockData';
+import { MaterialIcon } from '../components/MaterialIcon';
+import { PortalHeader } from '../components/PortalHeader';
 import { bookingReturnPath, clearBookingReturn, readBookingReturn, rememberBooking } from '../lib/bookingReturn';
 import { supabase } from '../lib/supabase';
 
@@ -51,56 +53,75 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-lg flex-col justify-center gap-gutter-lg px-gutter-lg py-gutter-xl">
-      <Link to="/" className="self-start font-display text-headline-sm uppercase italic text-primary hover:underline">
-        {BRAND.name}
-      </Link>
-      <section className="rounded-md border border-outline-variant bg-surface-container p-gutter-lg sm:p-gutter-xl">
-        <h1 className="font-display text-headline-lg-mobile uppercase">{register ? 'Create account' : 'Sign in'}</h1>
-        {profileError ? (
-          <div className="mt-gutter-md">
-            <p role="alert">{profileError}</p>
-            <SignOutButton />
-          </div>
-        ) : supabase ? (
-          <div className="mt-gutter-lg flex flex-col gap-gutter-md">
-            <p>{register
-              ? returnTo ? 'Create your Homies account with Google to continue booking.' : 'Create your Homies account with Google.'
-              : 'Use your Google account to sign in to Homies.'}</p>
-            <button type="button" disabled={pending} onClick={() => void signIn()}
-              className="rounded bg-primary px-gutter-md py-gutter-sm font-label text-on-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60">
-              {pending ? 'Opening Google…' : 'Continue with Google'}
-            </button>
-            {failed && <p role="alert" className="text-error">Google sign-in couldn’t finish. Please try again.</p>}
-            <p className="text-body-sm text-on-surface-variant">
-              {register ? 'Already have an account? ' : 'New to Homies? '}
-              <Link
-                to={{ pathname: register ? '/login' : '/register', search: alternateSearch }}
-                className="rounded text-primary underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                {register ? 'Sign in' : 'Create account'}
-              </Link>
-            </p>
-          </div>
-        ) : <p className="mt-gutter-md" role="status">Account access is currently unavailable.</p>}
-      </section>
-    </main>
+    <>
+      <PortalHeader>
+        <Link to="/" className="hover:text-primary">Back to Home</Link>
+      </PortalHeader>
+      <main id="portal-content" tabIndex={-1} className="portal-ui trainer-portal mx-auto grid max-w-7xl items-stretch gap-gutter-lg px-gutter-lg py-gutter-xl lg:grid-cols-2 lg:py-section-lg">
+        <div className="relative isolate flex min-h-64 flex-col justify-end overflow-hidden rounded-md border border-outline-variant p-gutter-lg sm:p-gutter-xl lg:min-h-[460px]">
+          <img src={IMAGES.heroAthlete} alt="" className="absolute inset-0 -z-20 size-full object-cover object-right" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-surface via-surface/85 to-surface/20" />
+          <p className="max-w-md font-display text-display-lg-mobile uppercase text-balance lg:text-display-lg">
+            Build Your Streak <span className="text-primary">From Day One</span>
+          </p>
+          <ul className="mt-gutter-md grid gap-gutter-xs text-body-sm">
+            <li className="flex items-center gap-gutter-sm"><MaterialIcon name="payments" className="text-primary" /> Book a gym pass or trainer</li>
+            <li className="flex items-center gap-gutter-sm"><MaterialIcon name="qr_code_2" className="text-primary" /> Eligible members can check in with a QR pass</li>
+          </ul>
+        </div>
+        <section className="flex flex-col justify-center rounded-md border border-outline-variant bg-surface-container p-gutter-lg sm:p-gutter-xl">
+          <h1 className="font-display text-headline-lg-mobile uppercase">{register ? 'Create account' : 'Sign in'}</h1>
+          {profileError ? (
+            <div className="mt-gutter-md">
+              <p role="alert">{profileError}</p>
+              <SignOutButton />
+            </div>
+          ) : supabase ? (
+            <div className="mt-gutter-lg flex flex-col gap-gutter-md">
+              <p>{register
+                ? returnTo ? 'Create your Homies account with Google to continue booking.' : 'Create your Homies account with Google.'
+                : 'Use your Google account to sign in to Homies.'}</p>
+              <button type="button" disabled={pending} onClick={() => void signIn()}
+                className="rounded bg-primary px-gutter-md py-gutter-sm font-label text-on-primary hover:bg-on-primary-container focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60">
+                {pending ? 'Opening Google…' : 'Continue with Google'}
+              </button>
+              {failed && <p role="alert" className="text-error">Google sign-in couldn’t finish. Please try again.</p>}
+              <p className="text-body-sm text-on-surface-variant">
+                {register ? 'Already have an account? ' : 'New to Homies? '}
+                <Link
+                  to={{ pathname: register ? '/login' : '/register', search: alternateSearch }}
+                  className="rounded text-primary underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  {register ? 'Sign in' : 'Create account'}
+                </Link>
+              </p>
+            </div>
+          ) : <p className="mt-gutter-md" role="status">Account access is currently unavailable.</p>}
+        </section>
+      </main>
+    </>
   );
 }
 
 export function AccountPage() {
   const { profile } = useAuth();
+  const coach = profile?.role === 'coach';
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center gap-gutter-md px-gutter-lg">
-      <Link to="/" className="self-start font-display text-headline-sm uppercase italic text-primary">{BRAND.name}</Link>
-      <h1 className="font-display text-headline-lg-mobile uppercase">Your account</h1>
-      <p className="break-words">{profile?.full_name}</p>
-      {(profile?.role === 'member' || profile?.role === 'customer') && (
-        <Link to="/book" className="self-start text-primary underline">Book a gym pass</Link>
-      )}
-      {profile?.role === 'staff' && <Link to="/admin/check-ins" className="self-start text-primary underline">Front-desk check-in</Link>}
-      {profile?.role === 'coach' && <TrainingRequests mode="coach" />}
-      <SignOutButton />
-    </main>
+    <>
+      <PortalHeader label={coach ? 'Coach Portal' : undefined}>
+        <SignOutButton />
+      </PortalHeader>
+      <main id="portal-content" tabIndex={-1} className="portal-ui trainer-portal mx-auto grid max-w-7xl gap-gutter-lg px-gutter-lg py-gutter-xl">
+        <section className="grid gap-gutter-xs">
+          <h1 className="font-display text-headline-lg-mobile md:text-headline-lg">{coach ? 'Your Coaching Dashboard' : 'Your Account'}</h1>
+          <p className="break-words text-on-surface-variant">{profile?.full_name}</p>
+          {coach && <p>Manage your schedule and respond to training requests before their holds expire.</p>}
+          {(profile?.role === 'member' || profile?.role === 'customer') && (
+            <Link to="/book" className="w-fit text-primary underline">Book a gym pass</Link>
+          )}
+        </section>
+        {coach && <TrainingRequests mode="coach" />}
+      </main>
+    </>
   );
 }

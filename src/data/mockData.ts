@@ -636,8 +636,9 @@ export const DASHBOARD_NAV_ITEMS: readonly SidebarNavItem[] = [
   { id: 'profit', label: 'Profit & Revenue', icon: 'payments', to: '/admin/finance' },
   { id: 'equipment', label: 'Equipment', icon: 'fitness_center', to: '/admin/equipment' },
   { id: 'members', label: 'Members', icon: 'group', to: '/admin/members' },
-  { id: 'check-ins', label: 'Check-ins', icon: 'qr_code_scanner', to: '/admin/check-ins' },
   { id: 'booking', label: 'Booking', icon: 'event_available', to: '/admin/bookings' },
+  { id: 'trainers', label: 'Trainers', icon: 'sports_gymnastics', to: '/admin/trainers' },
+  { id: 'check-ins', label: 'Check-ins', icon: 'qr_code_scanner', to: '/admin/check-ins' },
   { id: 'settings', label: 'Settings', icon: 'settings', to: '/admin/settings' },
 ];
 

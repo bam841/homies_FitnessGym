@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BRAND } from '../data/mockData';
 import { PassRequestPanel } from '../components/PassRequestPanel';
 import { TrainingBookingPanel } from '../components/TrainingBookingPanel';
+import { PortalHeader } from '../components/PortalHeader';
 import { MaterialIcon } from '../components/MaterialIcon';
 
 export interface PublicBookingPageProps {
@@ -14,37 +15,16 @@ export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className 
     <div
       className={`min-h-screen flex flex-col bg-surface dark:bg-surface text-on-surface dark:text-on-surface ${className}`.trim()}
     >
-      <header className="border-b border-outline-variant dark:border-outline-variant bg-surface dark:bg-surface">
-        <div className="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
-          <Link to="/" className="inline-flex items-center gap-gutter-sm">
-            <span
-              className="inline-flex items-center justify-center w-8 h-8 rounded-full border-4 border-primary dark:border-primary"
-              aria-hidden="true"
-            />
-            <span className="font-display text-headline-sm italic tracking-tight text-primary dark:text-primary uppercase">
-              {BRAND.name}
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-gutter-sm">
-            <Link
-              to="/#trainers"
-              className="hidden sm:inline-flex items-center gap-gutter-xs text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary font-label text-label-md px-gutter-md py-gutter-sm transition-colors duration-state-change"
-            >
-              Meet Trainers
-            </Link>
-            <Link
-              to="/"
-              className="inline-flex items-center gap-gutter-xs bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant text-on-surface dark:text-on-surface hover:border-primary dark:hover:border-primary hover:text-primary dark:hover:text-primary font-label text-label-md px-gutter-md py-gutter-sm rounded transition-colors duration-state-change"
-            >
-              <MaterialIcon name="arrow_back" className="text-body-md" />
-              <span>Back to Home</span>
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <main className="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+      <PortalHeader compact>
+        <Link to="/#trainers" className="hover:text-primary">Meet Trainers</Link>
+        <Link to="/member/pass" className="rounded border border-outline-variant px-gutter-md py-gutter-sm hover:border-primary hover:text-primary">
+          Member Portal
+        </Link>
+        <Link to="/" className="inline-flex items-center gap-gutter-xs rounded border border-outline-variant px-gutter-sm py-gutter-xs text-label-sm text-on-surface-variant hover:text-primary">
+          <MaterialIcon name="arrow_back" className="text-body-md" /> Back to Home
+        </Link>
+      </PortalHeader>
+      <main id="portal-content" tabIndex={-1} className="portal-ui flex-1 max-w-5xl w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
         <div className="flex flex-col gap-gutter-xs">
           <div className="inline-flex items-center gap-gutter-xs text-primary dark:text-primary">
             <MaterialIcon name="diamond" filled className="text-body-sm" />

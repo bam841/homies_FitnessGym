@@ -1,0 +1,833 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Fitness — Membership Booking Panel</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B8F82E',
+        'on-primary': '#131F00',
+        'primary-container': '#364E00',
+        'on-primary-container': '#D6FF89',
+        'surface': '#141414',
+        'surface-container': '#1C1B1B',
+        'surface-container-high': '#262525',
+        'surface-container-highest': '#313030',
+        'on-surface': '#F3F0EF',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'error': '#FF5449',
+        'on-error': '#141414',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-md': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['88px', { lineHeight: '92px', letterSpacing: '-2px', fontWeight: '900' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '900' }],
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['38px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:ital,wght@0,700;0,800;0,900;1,900&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar -->
+    <aside class="w-full lg:w-60 shrink-0 bg-surface-container border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <a href="../my-fitness-dashboard/MyFitnessDashboard.html" class="inline-flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full border-4 border-primary" aria-hidden="true"></span>
+            <span class="font-display text-headline-sm italic tracking-tight text-on-surface uppercase" data-design-text-token="headline-sm">MY FITNESS</span>
+          </a>
+        </div>
+
+        <nav aria-label="Dashboard navigation" class="flex flex-row lg:flex-col gap-gutter-xs overflow-x-auto lg:overflow-visible">
+          <a href="../my-fitness-dashboard/MyFitnessDashboard.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="../my-fitness-inventory/MyFitnessInventory.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">inventory_2</span>
+            <span>Inventory</span>
+          </a>
+          <a href="../my-fitness-profit/MyFitnessProfit.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">payments</span>
+            <span>Profit &amp; Revenue</span>
+          </a>
+          <a href="../my-fitness-equipment/MyFitnessEquipment.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">fitness_center</span>
+            <span>Equipment</span>
+          </a>
+          <a href="../my-fitness-members/MyFitnessMembers.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">group</span>
+            <span>Members</span>
+          </a>
+          <a href="../my-fitness-booking/MyFitnessBooking.html" aria-current="page" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg shrink-0 text-left" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-body-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">event_available</span>
+            <span>Booking</span>
+          </a>
+          <a href="../my-fitness-trainers/MyFitnessTrainers.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">sports_gymnastics</span>
+            <span>Trainers</span>
+          </a>
+          <a href="../my-fitness-logs/MyFitnessLogs.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">qr_code_scanner</span>
+            <span>Check-in Log</span>
+          </a>
+          <a href="../my-fitness-settings/MyFitnessSettings.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change shrink-0 text-left" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="hidden lg:flex flex-col pt-gutter-lg border-t border-outline-variant">
+        <a href="../my-fitness-landing/MyFitnessLanding.html" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-error font-label text-label-md transition-colors duration-state-change" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">logout</span>
+          <span>Log out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Search & Profile Header -->
+      <header class="bg-surface border-b border-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex-1 min-w-[220px] max-w-xl">
+          <label for="dashboard-search" class="sr-only">Search bookings</label>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-on-surface-variant text-body-lg absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+            <input id="dashboard-search" type="search" placeholder="Search member bookings, passes, or dates..." class="w-full bg-surface-container border border-outline-variant rounded pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-lg">
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">notifications</span>
+            </button>
+            <button type="button" aria-label="Messages" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">chat_bubble_outline</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm pl-gutter-md border-l border-outline-variant">
+            <img src="assets/reference-1.jpg" alt="Alex Fox" class="w-9 h-9 rounded-full object-cover border border-primary">
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Alex Fox</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Club Manager</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Booking Panel -->
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">Membership Booking</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Book a Daily, Monthly, or Annual gymnasium pass with instant floor check-in.</p>
+          </div>
+          <a href="../my-fitness-dashboard/MyFitnessDashboard.html" class="inline-flex items-center gap-gutter-xs bg-surface-container border border-outline-variant text-on-surface hover:border-primary hover:text-primary font-label text-label-md px-gutter-md py-gutter-sm rounded transition-colors duration-state-change" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+            <span>Back to Overview</span>
+          </a>
+        </div>
+
+        <!-- Step 1: Pass Selection (Daily / Monthly / Annual) -->
+        <section aria-label="Select membership duration" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <button type="button" data-plan="daily" data-plan-label="Daily Pass" data-plan-duration="1 Day" data-plan-price="350" class="plan-card text-left bg-surface-container border border-outline-variant hover:border-primary rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant" data-design-text-token="label-sm">Daily</span>
+                <span class="material-symbols-outlined text-on-surface-variant text-body-lg plan-check" aria-hidden="true">radio_button_unchecked</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="font-display text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">₱350</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">/ day</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Full strength floor, cardio zone, and locker access for 1 calendar day.</p>
+            </div>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Single-day walk-in or drop-in</span>
+          </button>
+
+          <button type="button" data-plan="monthly" data-plan-label="Monthly Pass" data-plan-duration="30 Days" data-plan-price="3200" aria-pressed="true" class="plan-card text-left bg-surface-container border-2 border-primary rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">Monthly · Best Value</span>
+                <span class="material-symbols-outlined text-primary text-body-lg plan-check" aria-hidden="true">check_circle</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="font-display text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">₱3,200</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">/ month</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">30 days All-Access Pro, group classes, and 1 complimentary coach session.</p>
+            </div>
+            <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Most popular among club members</span>
+          </button>
+
+          <button type="button" data-plan="annual" data-plan-label="Annual Pass" data-plan-duration="365 Days" data-plan-price="32000" class="plan-card text-left bg-surface-container border border-outline-variant hover:border-primary rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant" data-design-text-token="label-sm">Annual</span>
+                <span class="material-symbols-outlined text-on-surface-variant text-body-lg plan-check" aria-hidden="true">radio_button_unchecked</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="font-display text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">₱32,000</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">/ year</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">365 days unlimited All-Access Pro, locker priority, and 2 months free.</p>
+            </div>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Save ₱6,400 vs. 12 monthly passes</span>
+          </button>
+        </section>
+
+        <!-- Step 2: Member Booking Form & Live Summary -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+          <form id="booking-form" class="xl:col-span-8 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+              <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Member Booking Details</h2>
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Instant QR Pass</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="booking-name" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Member Full Name</label>
+                <input id="booking-name" type="text" required placeholder="e.g. Marco Santos" class="bg-surface border border-outline-variant rounded px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="booking-contact" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Mobile Number or Email</label>
+                <input id="booking-contact" type="text" required placeholder="e.g. +63 917 555 0142" class="bg-surface border border-outline-variant rounded px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="booking-tier" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Membership Duration</label>
+                <select id="booking-tier" class="bg-surface border border-outline-variant rounded px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+                  <option value="daily">Daily Pass — ₱350 (1 Day)</option>
+                  <option value="monthly" selected>Monthly Pass — ₱3,200 (30 Days)</option>
+                  <option value="annual">Annual Pass — ₱32,000 (365 Days)</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="booking-date" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Start Date</label>
+                <input id="booking-date" type="date" value="2026-12-28" required class="bg-surface border border-outline-variant rounded px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface focus:border-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="booking-slot" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Preferred Check-in Window</label>
+                <select id="booking-slot" class="bg-surface border border-outline-variant rounded px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+                  <option value="Morning (5:00 AM – 11:00 AM)">Morning (5:00 AM – 11:00 AM)</option>
+                  <option value="Midday (11:00 AM – 4:00 PM)">Midday (11:00 AM – 4:00 PM)</option>
+                  <option value="Evening (4:00 PM – 11:00 PM)">Evening (4:00 PM – 11:00 PM)</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="booking-payment" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Payment Method</label>
+                <select id="booking-payment" class="bg-surface border border-outline-variant rounded px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+                  <option value="GCash">GCash</option>
+                  <option value="Maya">Maya</option>
+                  <option value="Credit / Debit Card">Credit / Debit Card</option>
+                  <option value="Cash at Front Desk">Cash at Front Desk</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+              <p id="booking-feedback" hidden class="font-body text-body-sm text-primary" data-design-text-token="body-sm">Membership booking confirmed and added to today&#39;s roster.</p>
+              <button type="submit" class="ml-auto inline-flex items-center gap-gutter-xs bg-primary text-on-primary font-label text-label-md px-gutter-lg py-gutter-sm rounded hover:bg-on-primary-container transition-colors duration-state-change" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+                <span>Confirm Membership Booking</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Live Booking Summary -->
+          <aside class="xl:col-span-4 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Booking Summary</h2>
+            <div class="flex flex-col gap-gutter-sm border-y border-outline-variant py-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Selected Plan</span>
+                <span id="summary-plan" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Monthly Pass</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Access Duration</span>
+                <span id="summary-duration" class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">30 Days</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Start Date</span>
+                <span id="summary-date" class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">2026-12-28</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Facility Access</span>
+                <span class="font-body text-body-sm text-primary" data-design-text-token="body-sm">All Zones Included</span>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Total Due</span>
+              <span id="summary-total" class="font-display text-headline-md text-primary tabular-nums" data-design-text-token="headline-md">₱3,200.00</span>
+            </div>
+          </aside>
+        </section>
+
+        <!-- Coach Availability Calendar (User Booking View) -->
+        <section aria-labelledby="booking-coach-avail-heading" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 id="booking-coach-avail-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Coach Availability — January 2027</h2>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Check which days your coach is available and click any date to view or book open time slots.</p>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <label for="booking-coach-select" class="sr-only">Select coach</label>
+              <select id="booking-coach-select" class="bg-surface border border-outline-variant rounded px-gutter-md py-gutter-xs font-label text-label-md text-on-surface focus:border-primary focus:ring-0">
+                <option value="elena">Coach Elena Cruz (HIIT)</option>
+                <option value="marcus">Coach Marcus Vance (Strength)</option>
+                <option value="devon">Coach Devon Reyes (Mobility)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-gutter-xs text-center">
+            <span class="py-gutter-xs font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Sun</span>
+            <span class="py-gutter-xs font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Mon</span>
+            <span class="py-gutter-xs font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Tue</span>
+            <span class="py-gutter-xs font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Wed</span>
+            <span class="py-gutter-xs font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Thu</span>
+            <span class="py-gutter-xs font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Fri</span>
+            <span class="py-gutter-xs font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Sat</span>
+          </div>
+
+          <div class="relative">
+            <div id="booking-coach-cal-grid" class="grid grid-cols-7 gap-gutter-xs">
+              <!-- Populated via script -->
+            </div>
+
+            <!-- Floating Day Time-Slot Popover -->
+            <aside id="booking-day-popover" aria-labelledby="booking-popover-title" class="mt-gutter-md lg:mt-0 lg:absolute lg:top-4 lg:right-4 lg:w-80 z-20 bg-surface-container-high border-2 border-primary rounded-md p-gutter-md shadow-2xl flex flex-col gap-gutter-md">
+              <div class="flex items-start justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">schedule</span>
+                    <h3 id="booking-popover-title" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Jan 4, 2027</h3>
+                  </div>
+                  <span id="booking-popover-subtitle" class="font-body text-body-sm text-primary tabular-nums" data-design-text-token="body-sm">Coach Elena Cruz · 4 of 6 open</span>
+                </div>
+                <button id="booking-popover-close" type="button" aria-label="Close time slots" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+                </button>
+              </div>
+
+              <div id="booking-popover-slots" class="flex flex-col gap-gutter-xs">
+                <!-- Populated via script -->
+              </div>
+
+              <span id="booking-popover-feedback" hidden class="font-label text-label-sm text-primary" data-design-text-token="label-sm"></span>
+            </aside>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+            <span id="booking-coach-day-detail" class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Jan 4, 2027 · Coach Elena Cruz is <span class="text-primary font-label">Available</span> (4 open slots)</span>
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-primary" data-design-text-token="label-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>
+                <span>Available</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-error" data-design-text-token="label-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-error" aria-hidden="true"></span>
+                <span>Unavailable</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 3: Pending Pass Requests (Admin Approval Queue) -->
+        <section class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Pending Pass Requests</h2>
+            <span id="pending-pass-count" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">2 Awaiting Approval</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant">
+                  <th class="py-gutter-sm pr-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Request ID</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Member</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Kind &amp; Plan</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Amount</th>
+                  <th class="py-gutter-sm pl-gutter-md font-label text-label-sm uppercase text-on-surface-variant text-right" data-design-text-token="label-sm">Admin Action</th>
+                </tr>
+              </thead>
+              <tbody id="pending-pass-tbody" class="divide-y divide-outline-variant">
+                <tr class="pending-pass-row">
+                  <td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">PR-1084</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Camille Navarro</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Monthly · Monthly Pass</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">₱3,200</td>
+                  <td class="py-gutter-md pl-gutter-md text-right">
+                    <div class="inline-flex items-center gap-gutter-xs">
+                      <button type="button" data-pass-action="approve" class="pass-action-btn px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container transition-colors duration-state-change" data-design-text-token="label-sm">Approve</button>
+                      <button type="button" data-pass-action="reject" class="pass-action-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-error hover:border-error font-label text-label-sm transition-colors duration-state-change" data-design-text-token="label-sm">Reject</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="pending-pass-row">
+                  <td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">PR-1083</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Rafael Villanueva</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Annual · Annual Pass</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">₱32,000</td>
+                  <td class="py-gutter-md pl-gutter-md text-right">
+                    <div class="inline-flex items-center gap-gutter-xs">
+                      <button type="button" data-pass-action="approve" class="pass-action-btn px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container transition-colors duration-state-change" data-design-text-token="label-sm">Approve</button>
+                      <button type="button" data-pass-action="reject" class="pass-action-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-error hover:border-error font-label text-label-sm transition-colors duration-state-change" data-design-text-token="label-sm">Reject</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Step 4: Recent Membership Bookings -->
+        <section class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Recent Membership Bookings</h2>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Daily, Monthly &amp; Annual passes</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant">
+                  <th class="py-gutter-sm pr-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Booking ID</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Member</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Pass Type</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Start Date</th>
+                  <th class="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Amount</th>
+                  <th class="py-gutter-sm pl-gutter-md font-label text-label-sm uppercase text-on-surface-variant text-right" data-design-text-token="label-sm">Status</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-tbody" class="divide-y divide-outline-variant">
+                <tr>
+                  <td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">BK-2091</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Marco Santos</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Monthly Pass</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">2026-12-28</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">₱3,200</td>
+                  <td class="py-gutter-md pl-gutter-md text-right"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Active</span></td>
+                </tr>
+                <tr>
+                  <td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">BK-2090</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Clarisse Tan</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Annual Pass</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">2026-12-28</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">₱32,000</td>
+                  <td class="py-gutter-md pl-gutter-md text-right"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Active</span></td>
+                </tr>
+                <tr>
+                  <td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">BK-2089</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md">Miguel Aquino</td>
+                  <td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Daily Pass</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">2026-12-28</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">₱350</td>
+                  <td class="py-gutter-md pl-gutter-md text-right"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Active</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var planCards = document.querySelectorAll('.plan-card');
+      var tierSelect = document.getElementById('booking-tier');
+      var dateInput = document.getElementById('booking-date');
+      var summaryPlan = document.getElementById('summary-plan');
+      var summaryDuration = document.getElementById('summary-duration');
+      var summaryDate = document.getElementById('summary-date');
+      var summaryTotal = document.getElementById('summary-total');
+      var bookingForm = document.getElementById('booking-form');
+      var bookingFeedback = document.getElementById('booking-feedback');
+      var bookingsTbody = document.getElementById('bookings-tbody');
+      var pendingCountEl = document.getElementById('pending-pass-count');
+      var nextBookingNum = 2092;
+
+      var plans = {
+        daily: { label: 'Daily Pass', duration: '1 Day', price: 350 },
+        monthly: { label: 'Monthly Pass', duration: '30 Days', price: 3200 },
+        annual: { label: 'Annual Pass', duration: '365 Days', price: 32000 }
+      };
+
+      function formatPeso(num) {
+        return '₱' + Number(num).toLocaleString('en-PH');
+      }
+
+      function selectPlan(planKey) {
+        var data = plans[planKey] || plans.monthly;
+        planCards.forEach(function (card) {
+          var active = card.getAttribute('data-plan') === planKey;
+          card.setAttribute('aria-pressed', active ? 'true' : 'false');
+          card.className = active
+            ? 'plan-card text-left bg-surface-container border-2 border-primary rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change'
+            : 'plan-card text-left bg-surface-container border border-outline-variant hover:border-primary rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change';
+          var icon = card.querySelector('.plan-check');
+          if (icon) {
+            icon.textContent = active ? 'check_circle' : 'radio_button_unchecked';
+            icon.className = active
+              ? 'material-symbols-outlined text-primary text-body-lg plan-check'
+              : 'material-symbols-outlined text-on-surface-variant text-body-lg plan-check';
+          }
+        });
+        if (tierSelect) tierSelect.value = planKey;
+        if (summaryPlan) summaryPlan.textContent = data.label;
+        if (summaryDuration) summaryDuration.textContent = data.duration;
+        if (summaryTotal) summaryTotal.textContent = formatPeso(data.price) + '.00';
+      }
+
+      planCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          selectPlan(card.getAttribute('data-plan'));
+        });
+      });
+
+      if (tierSelect) {
+        tierSelect.addEventListener('change', function () {
+          selectPlan(tierSelect.value);
+        });
+      }
+
+      if (dateInput && summaryDate) {
+        dateInput.addEventListener('change', function () {
+          summaryDate.textContent = dateInput.value || '2026-12-28';
+        });
+      }
+
+      document.querySelectorAll('.pass-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var row = btn.closest('.pending-pass-row');
+          var action = btn.getAttribute('data-pass-action');
+          if (!row) return;
+          var actionCell = row.lastElementChild;
+          if (action === 'approve') {
+            actionCell.innerHTML = '<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Approved</span>';
+          } else {
+            actionCell.innerHTML = '<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-surface-container-highest border border-outline-variant text-error font-label text-label-sm" data-design-text-token="label-sm">Rejected</span>';
+          }
+          row.classList.remove('pending-pass-row');
+          if (pendingCountEl) {
+            var remaining = document.querySelectorAll('.pending-pass-row').length;
+            pendingCountEl.textContent = remaining + ' Awaiting Approval';
+          }
+        });
+      });
+
+      if (bookingForm) {
+        bookingForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var nameInput = document.getElementById('booking-name');
+          var memberName = nameInput && nameInput.value.trim() ? nameInput.value.trim() : 'New Member';
+          var planKey = tierSelect ? tierSelect.value : 'monthly';
+          var data = plans[planKey] || plans.monthly;
+          var startDate = dateInput && dateInput.value ? dateInput.value : '2026-12-28';
+
+          if (bookingsTbody) {
+            var tr = document.createElement('tr');
+            tr.innerHTML =
+              '<td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">BK-' + nextBookingNum + '</td>' +
+              '<td class="py-gutter-md px-gutter-md font-body text-body-md text-on-surface" data-design-text-token="body-md"></td>' +
+              '<td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">' + data.label + '</td>' +
+              '<td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">' + startDate + '</td>' +
+              '<td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">' + formatPeso(data.price) + '</td>' +
+              '<td class="py-gutter-md pl-gutter-md text-right"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Active</span></td>';
+            tr.children[1].textContent = memberName;
+            bookingsTbody.insertBefore(tr, bookingsTbody.firstChild);
+            nextBookingNum += 1;
+          }
+
+          if (bookingFeedback) {
+            bookingFeedback.textContent = 'Booked ' + data.label + ' for ' + memberName + ' (' + formatPeso(data.price) + ').';
+            bookingFeedback.removeAttribute('hidden');
+          }
+          if (nameInput) nameInput.value = '';
+        });
+      }
+
+      var bCalGrid = document.getElementById('booking-coach-cal-grid');
+      var bCoachSelect = document.getElementById('booking-coach-select');
+      var bDayDetail = document.getElementById('booking-coach-day-detail');
+      var bPopover = document.getElementById('booking-day-popover');
+      var bPopoverTitle = document.getElementById('booking-popover-title');
+      var bPopoverSubtitle = document.getElementById('booking-popover-subtitle');
+      var bPopoverSlots = document.getElementById('booking-popover-slots');
+      var bPopoverClose = document.getElementById('booking-popover-close');
+      var bPopoverFeedback = document.getElementById('booking-popover-feedback');
+      var bSelectedDay = '2027-01-04';
+      var B_TIME_SLOTS = ['07:00 AM', '09:00 AM', '11:00 AM', '01:00 PM', '03:00 PM', '06:00 PM'];
+
+      var bCoachProfiles = {
+        elena: {
+          name: 'Coach Elena Cruz',
+          storageKey: 'myfitness_coach_elena_unavailable',
+          defaultOff: ['2027-01-03', '2027-01-10', '2027-01-17', '2027-01-24'],
+          slots: {
+            '2026-12-31': ['06:00 PM'],
+            '2027-01-01': ['07:00 AM'],
+            '2027-01-02': ['09:00 AM'],
+            '2027-01-04': ['07:00 AM', '11:00 AM'],
+            '2027-01-05': ['06:00 PM']
+          },
+          mine: { '2027-01-01': ['07:00 AM'], '2027-01-05': ['06:00 PM'] }
+        },
+        marcus: {
+          name: 'Coach Marcus Vance',
+          storageKey: null,
+          defaultOff: ['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25'],
+          slots: {
+            '2026-12-31': ['09:00 AM'],
+            '2027-01-01': ['07:00 AM'],
+            '2027-01-02': ['09:00 AM'],
+            '2027-01-03': ['07:00 AM', '11:00 AM']
+          },
+          mine: {}
+        },
+        devon: {
+          name: 'Coach Devon Reyes',
+          storageKey: null,
+          defaultOff: ['2027-01-02', '2027-01-09', '2027-01-16', '2027-01-23', '2027-01-30'],
+          slots: {
+            '2026-12-31': ['07:00 AM'],
+            '2027-01-01': ['03:00 PM'],
+            '2027-01-04': ['09:00 AM']
+          },
+          mine: {}
+        }
+      };
+
+      function getBCoachUnavail(coachId) {
+        var prof = bCoachProfiles[coachId] || bCoachProfiles.elena;
+        var set = {};
+        var list = prof.defaultOff;
+        if (prof.storageKey) {
+          try {
+            var saved = localStorage.getItem(prof.storageKey);
+            if (saved) list = JSON.parse(saved);
+          } catch (e) {}
+        }
+        list.forEach(function (d) { set[d] = true; });
+        return set;
+      }
+
+      function formatBDay(key) {
+        if (key.indexOf('2026-12-') === 0) return 'Dec ' + key.slice(8) + ', 2026';
+        return 'Jan ' + parseInt(key.slice(8), 10) + ', 2027';
+      }
+
+      function renderBPopover() {
+        if (!bPopover || !bPopoverSlots) return;
+        var coachId = bCoachSelect ? bCoachSelect.value : 'elena';
+        var prof = bCoachProfiles[coachId] || bCoachProfiles.elena;
+        var unavail = getBCoachUnavail(coachId);
+        var isOff = !!unavail[bSelectedDay];
+        var takenList = prof.slots[bSelectedDay] || [];
+        var mineList = prof.mine[bSelectedDay] || [];
+        var openCount = isOff ? 0 : Math.max(0, 6 - takenList.length);
+
+        if (bPopoverTitle) bPopoverTitle.textContent = formatBDay(bSelectedDay);
+        if (bPopoverSubtitle) {
+          bPopoverSubtitle.textContent = isOff
+            ? prof.name + ' · Unavailable (Day Off)'
+            : prof.name + ' · ' + openCount + ' of 6 open';
+          bPopoverSubtitle.className = isOff
+            ? 'font-body text-body-sm text-error tabular-nums'
+            : 'font-body text-body-sm text-primary tabular-nums';
+        }
+
+        bPopoverSlots.innerHTML = '';
+        B_TIME_SLOTS.forEach(function (slotTime) {
+          var isMine = mineList.indexOf(slotTime) !== -1;
+          var isTaken = takenList.indexOf(slotTime) !== -1;
+          var row = document.createElement('div');
+
+          if (isOff) {
+            row.className = 'rounded bg-surface border border-outline-variant px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm';
+            row.innerHTML =
+              '<span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">' + slotTime + '</span>' +
+              '<span class="font-label text-label-sm text-error" data-design-text-token="label-sm">Coach Off</span>';
+          } else if (isMine) {
+            row.className = 'rounded bg-surface border border-primary px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm';
+            row.innerHTML =
+              '<span class="font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">' + slotTime + '</span>' +
+              '<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Your Session</span>';
+          } else if (isTaken) {
+            row.className = 'rounded bg-surface border border-outline-variant px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm';
+            row.innerHTML =
+              '<span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">' + slotTime + '</span>' +
+              '<span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Taken</span>';
+          } else {
+            row.className = 'rounded bg-surface border border-outline-variant px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm';
+            row.innerHTML =
+              '<span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">' + slotTime + '</span>' +
+              '<button type="button" class="px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container transition-colors duration-state-change" data-design-text-token="label-sm">Book</button>';
+            var bookBtn = row.querySelector('button');
+            if (bookBtn) {
+              bookBtn.addEventListener('click', function () {
+                if (!prof.slots[bSelectedDay]) prof.slots[bSelectedDay] = [];
+                if (!prof.mine[bSelectedDay]) prof.mine[bSelectedDay] = [];
+                prof.slots[bSelectedDay].push(slotTime);
+                prof.mine[bSelectedDay].push(slotTime);
+                if (bPopoverFeedback) {
+                  bPopoverFeedback.textContent = 'Booked ' + formatBDay(bSelectedDay) + ' at ' + slotTime + ' with ' + prof.name + '.';
+                  bPopoverFeedback.hidden = false;
+                }
+                renderBCalendar();
+                renderBPopover();
+              });
+            }
+          }
+          bPopoverSlots.appendChild(row);
+        });
+      }
+
+      function renderBCalendar() {
+        if (!bCalGrid) return;
+        var coachId = bCoachSelect ? bCoachSelect.value : 'elena';
+        var prof = bCoachProfiles[coachId] || bCoachProfiles.elena;
+        var unavail = getBCoachUnavail(coachId);
+        bCalGrid.innerHTML = '';
+
+        var days = [];
+        for (var d = 27; d <= 31; d++) days.push({ key: '2026-12-' + d, label: 'Dec ' + d, muted: true });
+        for (var day = 1; day <= 31; day++) days.push({ key: '2027-01-' + (day < 10 ? '0' + day : day), label: String(day), muted: false });
+
+        days.forEach(function (item) {
+          var isOff = !!unavail[item.key];
+          var isSel = item.key === bSelectedDay;
+          var booked = (prof.slots[item.key] || []).length;
+          var openSlots = Math.max(0, 6 - booked);
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rounded p-gutter-xs sm:p-gutter-sm flex flex-col items-start gap-gutter-xs text-left transition-colors duration-state-change ' +
+            (isSel ? 'ring-2 ring-primary ' : '') +
+            (isOff ? 'bg-surface border border-error/60 hover:border-error' : 'bg-surface border border-primary/40 hover:border-primary') +
+            (item.muted ? ' opacity-75' : '');
+
+          btn.innerHTML =
+            '<div class="w-full flex items-center justify-between">' +
+              '<span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">' + item.label + '</span>' +
+              '<span class="w-2 h-2 rounded-full ' + (isOff ? 'bg-error' : 'bg-primary') + '"></span>' +
+            '</div>' +
+            '<span class="font-label text-label-sm ' + (isOff ? 'text-error' : 'text-primary') + '" data-design-text-token="label-sm">' +
+              (isOff ? 'Off' : openSlots + ' open') +
+            '</span>';
+
+          btn.addEventListener('click', function () {
+            bSelectedDay = item.key;
+            if (bPopover) bPopover.hidden = false;
+            if (bPopoverFeedback) bPopoverFeedback.hidden = true;
+            renderBCalendar();
+            renderBPopover();
+          });
+
+          bCalGrid.appendChild(btn);
+        });
+
+        if (bDayDetail) {
+          var selOff = !!unavail[bSelectedDay];
+          var selOpen = Math.max(0, 6 - (prof.slots[bSelectedDay] || []).length);
+          bDayDetail.innerHTML = selOff
+            ? formatBDay(bSelectedDay) + ' · ' + prof.name + ' is <span class="text-error font-label">Unavailable (Day Off)</span>'
+            : formatBDay(bSelectedDay) + ' · ' + prof.name + ' is <span class="text-primary font-label">Available</span> (' + selOpen + ' open slots)';
+        }
+      }
+
+      if (bPopoverClose && bPopover) {
+        bPopoverClose.addEventListener('click', function () { bPopover.hidden = true; });
+      }
+      if (bCoachSelect) {
+        bCoachSelect.addEventListener('change', function () {
+          if (bPopoverFeedback) bPopoverFeedback.hidden = true;
+          renderBCalendar();
+          renderBPopover();
+        });
+      }
+
+      renderBCalendar();
+      renderBPopover();
+    })();
+  </script>
+
+
+</body></html>

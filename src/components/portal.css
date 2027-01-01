@@ -1,0 +1,30 @@
+.portal-ui table th {
+  font-family: "Radio Canada Big", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #adabaa;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+.portal-ui table td { padding-top: 16px; padding-bottom: 16px; }
+.portal-ui table { font-size: 14px; line-height: 22px; }
+.portal-ui button:focus-visible, .portal-ui a:focus-visible {
+  outline: 2px solid #b8f82e;
+  outline-offset: 3px;
+}
+.portal-ui h2 { letter-spacing: -.25px; }
+.portal-ui table tr > :last-child { text-align: right; }
+.portal-ui table td button { font-size: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .portal-ui * { scroll-behavior: auto; transition-duration: 0s; }
+}
+
+.portal-ui td, .portal-ui th { overflow-wrap: anywhere; }
+.portal-ui input, .portal-ui select, .portal-ui textarea { max-width: 100%; }
+.portal-ui .calendar-legend { display:flex; gap:16px; font-size:12px; }
+.portal-ui { font-size: 14px; line-height: 22px; }
+.member-portal > dl > div, .trainer-portal > dl > div { min-height: 164px; }
+.member-portal > dl > div:first-child { border-color: #b8f82e; }
+.portal-ui section > h2 { line-height: 26px; }

@@ -36,7 +36,7 @@ export const TrainerBookingSelector: React.FC<TrainerBookingSelectorProps> = ({
             Personal Trainer Add-On (Optional)
           </h2>
           <p className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
-            Choose an available coach for ₱300 per session or ₱2,000 for 12 sessions.
+            Choose a single session or schedule a 12-session package with an available coach.
           </p>
         </div>
         <span className="font-label text-label-sm uppercase text-primary dark:text-primary">
@@ -104,7 +104,7 @@ export const TrainerBookingSelector: React.FC<TrainerBookingSelectorProps> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
             {trainers.map((trainer) => {
               const isSelected = selectedTrainerId === trainer.id && trainer.available;
               return (
@@ -118,13 +118,8 @@ export const TrainerBookingSelector: React.FC<TrainerBookingSelectorProps> = ({
                         : 'bg-surface dark:bg-surface border border-outline-variant dark:border-outline-variant hover:border-primary dark:hover:border-primary rounded-md p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change'
                   }
                 >
-                  <div className="w-14 h-14 rounded-md bg-surface-container dark:bg-surface-container border border-primary dark:border-primary flex items-center justify-center shrink-0">
-                    <span className="font-display text-headline-sm text-primary dark:text-primary">
-                      {trainer.initials}
-                    </span>
-                  </div>
                   <div className="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-                    <div className="flex items-center justify-between gap-gutter-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-gutter-xs">
                       <span className="font-headline text-body-lg font-bold text-on-surface dark:text-on-surface truncate">
                         {trainer.name}
                       </span>

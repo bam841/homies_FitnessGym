@@ -1,0 +1,948 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Fitness — Member Dashboard &amp; QR Pass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B8F82E',
+        'on-primary': '#131F00',
+        'primary-container': '#364E00',
+        'on-primary-container': '#D6FF89',
+        'surface': '#141414',
+        'surface-container': '#1C1B1B',
+        'surface-container-high': '#262525',
+        'surface-container-highest': '#313030',
+        'on-surface': '#F3F0EF',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'error': '#FF5449',
+        'on-error': '#141414',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-md': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['88px', { lineHeight: '92px', letterSpacing: '-2px', fontWeight: '900' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '900' }],
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['38px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:ital,wght@0,700;0,800;0,900;1,900&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes mascotIdle {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-3px) scale(1.02); }
+    }
+    @keyframes mascotCelebrate {
+      0% { transform: translateY(0) scale(1) rotate(0deg); }
+      20% { transform: translateY(-14px) scale(1.12) rotate(-6deg); }
+      40% { transform: translateY(-4px) scale(1.06) rotate(6deg); }
+      60% { transform: translateY(-12px) scale(1.12) rotate(-4deg); }
+      80% { transform: translateY(-2px) scale(1.04) rotate(3deg); }
+      100% { transform: translateY(0) scale(1) rotate(0deg); }
+    }
+    @keyframes sparklePop {
+      0% { opacity: 0; transform: scale(0.4) translateY(4px); }
+      30% { opacity: 1; transform: scale(1.15) translateY(-4px); }
+      100% { opacity: 0; transform: scale(0.8) translateY(-10px); }
+    }
+    @keyframes statBump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.12); color: #B8F82E; }
+      100% { transform: scale(1); }
+    }
+
+    .mascot-idle {
+      animation: mascotIdle 2.8s ease-in-out infinite;
+    }
+    .mascot-celebrating .mascot-body {
+      animation: mascotCelebrate 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 2;
+    }
+    .mascot-celebrating .mascot-face-idle {
+      display: none;
+    }
+    .mascot-celebrating .mascot-face-happy {
+      display: block;
+    }
+    .mascot-celebrating .mascot-arms-idle {
+      display: none;
+    }
+    .mascot-celebrating .mascot-arms-happy {
+      display: block;
+    }
+    .mascot-celebrating .mascot-sparkles {
+      display: block;
+      animation: sparklePop 1.2s ease-out forwards;
+    }
+    .stat-bump {
+      animation: statBump 0.55s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Member Navigation Bar -->
+    <header class="bg-surface border-b border-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <a href="../my-fitness-landing/MyFitnessLanding.html" class="inline-flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full border-4 border-primary" aria-hidden="true"></span>
+          <span class="font-display text-headline-sm italic tracking-tight text-on-surface uppercase" data-design-text-token="headline-sm">MY FITNESS</span>
+        </a>
+        <span class="hidden sm:inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Member Portal</span>
+      </div>
+
+      <nav aria-label="Member portal navigation" class="flex flex-wrap items-center gap-gutter-md">
+        <a href="../my-fitness-booking/MyFitnessBooking.html" class="font-label text-label-md text-on-surface-variant hover:text-primary transition-colors duration-state-change" data-design-text-token="label-md">Book Pass</a>
+        <a href="../my-fitness-signup/MyFitnessSignup.html" class="font-label text-label-md text-on-surface-variant hover:text-primary transition-colors duration-state-change" data-design-text-token="label-md">Create Account</a>
+        <div class="flex items-center gap-gutter-sm pl-gutter-md border-l border-outline-variant">
+          <div class="w-8 h-8 rounded-full bg-surface-container-highest border border-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">person</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Marco Santos</span>
+            <span class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">MF-1042</span>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Member Dashboard -->
+    <main class="flex-1 p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">Welcome Back, Marco</h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Track your gym streak, total visits, and present your QR pass at the front desk to log each session.</p>
+        </div>
+        <button id="sim-member-scan-btn" type="button" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary font-label text-label-md px-gutter-lg py-gutter-sm rounded hover:bg-on-primary-container transition-colors duration-state-change" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">qr_code_scanner</span>
+          <span>Simulate QR Scan Check-in</span>
+        </button>
+      </div>
+
+      <!-- Streak & Visit KPI Row -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <article id="streak-card" class="bg-surface-container border border-primary rounded-md p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Current Gym Streak</span>
+              <span id="streak-hype-pill" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">On Fire</span>
+            </div>
+            <span id="member-streak-count" class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">12 Days</span>
+            <span id="streak-mascot-caption" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Personal best: 18 days · Keep pushing!</span>
+          </div>
+
+          <!-- Cute Reactive Streak Mascot -->
+          <div id="streak-mascot" class="shrink-0 w-24 h-24 rounded-md bg-surface border border-outline-variant flex items-center justify-center relative overflow-visible" aria-hidden="true">
+            <svg class="w-20 h-20 overflow-visible" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Celebration Sparkles (shown on QR scan) -->
+              <g class="mascot-sparkles" style="display: none;">
+                <path d="M14 18L16.5 11L19 18L26 20.5L19 23L16.5 30L14 23L7 20.5L14 18Z" fill="#B8F82E"></path>
+                <path d="M78 14L80 9L82 14L87 16L82 18L80 23L78 18L73 16L78 14Z" fill="#B8F82E"></path>
+                <circle cx="84" cy="40" r="3.5" fill="#D6FF89"></circle>
+                <circle cx="10" cy="46" r="3" fill="#D6FF89"></circle>
+              </g>
+
+              <g class="mascot-body mascot-idle">
+                <!-- Cute Legs -->
+                <rect x="33" y="72" width="10" height="12" rx="5" fill="#F3F0EF"></rect>
+                <rect x="53" y="72" width="10" height="12" rx="5" fill="#F3F0EF"></rect>
+                <rect x="31" y="80" width="13" height="5" rx="2.5" fill="#B8F82E"></rect>
+                <rect x="52" y="80" width="13" height="5" rx="2.5" fill="#B8F82E"></rect>
+
+                <!-- Idle Arms -->
+                <g class="mascot-arms-idle">
+                  <path d="M23 48C17 50 15 57 18 62" stroke="#F3F0EF" stroke-width="6" stroke-linecap="round"></path>
+                  <path d="M73 48C79 50 81 57 78 62" stroke="#F3F0EF" stroke-width="6" stroke-linecap="round"></path>
+                </g>
+
+                <!-- Happy Raised Arms (on QR scan) -->
+                <g class="mascot-arms-happy" style="display: none;">
+                  <path d="M24 46C15 39 13 30 17 24" stroke="#B8F82E" stroke-width="6" stroke-linecap="round"></path>
+                  <path d="M72 46C81 39 83 30 79 24" stroke="#B8F82E" stroke-width="6" stroke-linecap="round"></path>
+                </g>
+
+                <!-- Mascot Rounded Body -->
+                <rect x="24" y="24" width="48" height="52" rx="18" fill="#F3F0EF"></rect>
+
+                <!-- Sporty Lime Sweatband + Knot -->
+                <rect x="22" y="28" width="52" height="11" rx="5.5" fill="#B8F82E"></rect>
+                <path d="M71 33L82 28L79 36L71 35Z" fill="#B8F82E"></path>
+
+                <!-- Rosy Cheeks -->
+                <circle cx="34" cy="54" r="3.5" fill="#FF5449" fill-opacity="0.35"></circle>
+                <circle cx="62" cy="54" r="3.5" fill="#FF5449" fill-opacity="0.35"></circle>
+
+                <!-- Idle Face -->
+                <g class="mascot-face-idle">
+                  <circle cx="39" cy="48" r="3.5" fill="#141414"></circle>
+                  <circle cx="57" cy="48" r="3.5" fill="#141414"></circle>
+                  <circle cx="40" cy="46.8" r="1.2" fill="#F3F0EF"></circle>
+                  <circle cx="58" cy="46.8" r="1.2" fill="#F3F0EF"></circle>
+                  <path d="M43 56C45.5 59 50.5 59 53 56" stroke="#141414" stroke-width="3" stroke-linecap="round"></path>
+                </g>
+
+                <!-- Happy / Celebrating Face -->
+                <g class="mascot-face-happy" style="display: none;">
+                  <path d="M35 49C36.5 45.5 41.5 45.5 43 49" stroke="#141414" stroke-width="3" stroke-linecap="round"></path>
+                  <path d="M53 49C54.5 45.5 59.5 45.5 61 49" stroke="#141414" stroke-width="3" stroke-linecap="round"></path>
+                  <path d="M42 54C42 59.5 54 59.5 54 54H42Z" fill="#141414"></path>
+                  <path d="M45 57C47 58.2 49 58.2 51 57" stroke="#FF5449" stroke-width="2" stroke-linecap="round"></path>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </article>
+
+        <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Total Gym Visits</span>
+            <span id="visits-tier-badge" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Silver Tier</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span id="member-total-visits" class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">48 Visits</span>
+            <span id="member-month-visits" class="font-label text-label-sm text-primary tabular-nums" data-design-text-token="label-sm">14 this month</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="w-full h-2.5 rounded-full bg-surface-container-highest overflow-hidden">
+              <div id="visits-progress-bar" class="h-full rounded-full bg-primary transition-all duration-state-change" style="width: 96%;"></div>
+            </div>
+            <span id="visits-milestone-label" class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">2 more visits to unlock Gold Tier (50)</span>
+          </div>
+        </article>
+
+        <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Subscription Status</span>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+          </div>
+          <span class="font-display text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">24 Days Left</span>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">All-Access Pro (₱3,200/mo) · Renews Jan 23</span>
+        </article>
+      </section>
+
+      <!-- QR Pass + Weekly Streak & Check-in Log -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Left: QR Pass & Booking Status -->
+        <div class="xl:col-span-4 flex flex-col gap-gutter-lg">
+          <!-- Personal QR Pass Card -->
+          <aside class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col items-center text-center gap-gutter-md">
+            <div class="w-full flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+              <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">My Check-in QR</h2>
+              <span class="font-mono text-mono-md text-primary" data-design-text-token="mono-md">MF-1042</span>
+            </div>
+
+            <div class="p-gutter-lg rounded-md bg-surface border-2 border-primary flex items-center justify-center">
+              <svg width="176" height="176" viewBox="0 0 176 176" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Member QR Code MF-1042">
+                <rect width="176" height="176" rx="8" fill="#141414"></rect>
+                <rect x="16" y="16" width="44" height="44" stroke="#B8F82E" stroke-width="6"></rect>
+                <rect x="28" y="28" width="20" height="20" fill="#B8F82E"></rect>
+                <rect x="116" y="16" width="44" height="44" stroke="#B8F82E" stroke-width="6"></rect>
+                <rect x="128" y="28" width="20" height="20" fill="#B8F82E"></rect>
+                <rect x="16" y="116" width="44" height="44" stroke="#B8F82E" stroke-width="6"></rect>
+                <rect x="28" y="128" width="20" height="20" fill="#B8F82E"></rect>
+                <rect x="74" y="20" width="10" height="10" fill="#F3F0EF"></rect>
+                <rect x="92" y="20" width="10" height="10" fill="#F3F0EF"></rect>
+                <rect x="74" y="38" width="28" height="10" fill="#F3F0EF"></rect>
+                <rect x="20" y="74" width="14" height="14" fill="#F3F0EF"></rect>
+                <rect x="44" y="74" width="14" height="14" fill="#F3F0EF"></rect>
+                <rect x="74" y="74" width="28" height="28" fill="#B8F82E"></rect>
+                <rect x="116" y="74" width="14" height="14" fill="#F3F0EF"></rect>
+                <rect x="142" y="74" width="14" height="14" fill="#F3F0EF"></rect>
+                <rect x="74" y="116" width="14" height="14" fill="#F3F0EF"></rect>
+                <rect x="102" y="116" width="14" height="14" fill="#F3F0EF"></rect>
+                <rect x="130" y="116" width="26" height="14" fill="#F3F0EF"></rect>
+                <rect x="74" y="142" width="28" height="14" fill="#F3F0EF"></rect>
+                <rect x="116" y="142" width="14" height="14" fill="#F3F0EF"></rect>
+                <rect x="142" y="142" width="14" height="14" fill="#B8F82E"></rect>
+              </svg>
+            </div>
+
+            <p id="member-scan-feedback" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Show this QR code to the admin&#39;s scanner at the front desk to log your visit and extend your streak.
+            </p>
+          </aside>
+
+          <!-- Booking Status Panel -->
+          <section aria-labelledby="booking-status-heading" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
+              <h2 id="booking-status-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Booking Status</h2>
+              <a href="../my-fitness-booking/MyFitnessBooking.html" class="font-label text-label-sm text-primary hover:underline" data-design-text-token="label-sm">Book Pass</a>
+            </div>
+
+            <!-- Membership Pass Request -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Monthly Pass (Regular)</span>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Approved</span>
+              </div>
+              <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Access until Jan 23, 2027 (Manila time)</span>
+            </div>
+
+            <!-- Personal Training Bookings -->
+            <div class="border-t border-outline-variant pt-gutter-md flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Personal Training Bookings</span>
+
+              <div class="rounded bg-surface border border-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">12 PT Sessions · Coach Elena Cruz</span>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+                </div>
+                <span class="font-mono text-mono-md text-on-surface-variant break-all" data-design-text-token="mono-md">PT-643E-946B-4687B</span>
+                <div class="flex flex-col gap-gutter-xs pt-gutter-xs text-on-surface-variant">
+                  <span class="font-body text-body-sm tabular-nums" data-design-text-token="body-sm">Jan 1, 2027 · 8:00 AM</span>
+                  <span class="font-body text-body-sm tabular-nums" data-design-text-token="body-sm">Jan 4, 2027 · 6:00 AM</span>
+                  <span class="font-body text-body-sm tabular-nums" data-design-text-token="body-sm">Jan 5, 2027 · 6:00 PM</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Gym Notice Panel (Synced with Admin Equipment Maintenance) -->
+          <section aria-labelledby="gym-notice-heading" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-error text-body-md" aria-hidden="true">build</span>
+                <h2 id="gym-notice-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Gym Notice</h2>
+              </div>
+              <span id="gym-notice-badge" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-error text-on-error font-label text-label-sm" data-design-text-token="label-sm">1 Maintenance</span>
+            </div>
+            <div id="gym-notice-list" class="flex flex-col gap-gutter-sm">
+              <!-- Populated via script -->
+            </div>
+          </section>
+        </div>
+
+        <!-- Right: Weekly Streak & Personal Check-in Log -->
+        <div class="xl:col-span-8 flex flex-col gap-gutter-lg">
+
+          <!-- Weekly Streak Strip -->
+          <section class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">This Week&#39;s Attendance</h2>
+              <span id="weekly-logged-count" class="font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">5 / 7 Days Logged</span>
+            </div>
+            <div class="grid grid-cols-7 gap-gutter-xs sm:gap-gutter-sm">
+              <div class="rounded bg-primary-container/30 border border-primary p-gutter-sm flex flex-col items-center gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Mon</span>
+                <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">check_circle</span>
+              </div>
+              <div class="rounded bg-primary-container/30 border border-primary p-gutter-sm flex flex-col items-center gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Tue</span>
+                <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">check_circle</span>
+              </div>
+              <div class="rounded bg-primary-container/30 border border-primary p-gutter-sm flex flex-col items-center gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Wed</span>
+                <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">check_circle</span>
+              </div>
+              <div class="rounded bg-primary-container/30 border border-primary p-gutter-sm flex flex-col items-center gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Thu</span>
+                <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">check_circle</span>
+              </div>
+              <div class="rounded bg-primary-container/30 border border-primary p-gutter-sm flex flex-col items-center gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Fri</span>
+                <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">check_circle</span>
+              </div>
+              <div id="day-sat" class="rounded bg-surface border border-outline-variant p-gutter-sm flex flex-col items-center gap-gutter-xs transition-colors duration-state-change">
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Sat</span>
+                <span class="material-symbols-outlined text-on-surface-variant text-body-lg" aria-hidden="true">radio_button_unchecked</span>
+              </div>
+              <div id="day-sun" class="rounded bg-surface border border-outline-variant p-gutter-sm flex flex-col items-center gap-gutter-xs transition-colors duration-state-change">
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Sun</span>
+                <span class="material-symbols-outlined text-on-surface-variant text-body-lg" aria-hidden="true">radio_button_unchecked</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Coach Availability Calendar (Member View) -->
+          <section aria-labelledby="member-coach-avail-heading" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 id="member-coach-avail-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Coach Availability — January 2027</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Check which days your coach is available before booking a session.</p>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <label for="member-coach-select" class="sr-only">Select coach</label>
+                <select id="member-coach-select" class="bg-surface border border-outline-variant rounded px-gutter-md py-gutter-xs font-label text-label-md text-on-surface focus:border-primary focus:ring-0">
+                  <option value="elena">Coach Elena Cruz (HIIT)</option>
+                  <option value="marcus">Coach Marcus Vance (Strength)</option>
+                  <option value="devon">Coach Devon Reyes (Mobility)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-gutter-xs text-center">
+              <span class="py-gutter-xs font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Sun</span>
+              <span class="py-gutter-xs font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Mon</span>
+              <span class="py-gutter-xs font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Tue</span>
+              <span class="py-gutter-xs font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Wed</span>
+              <span class="py-gutter-xs font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Thu</span>
+              <span class="py-gutter-xs font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Fri</span>
+              <span class="py-gutter-xs font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Sat</span>
+            </div>
+
+            <div class="relative">
+              <div id="member-coach-calendar-grid" class="grid grid-cols-7 gap-gutter-xs">
+                <!-- Populated via script -->
+              </div>
+
+              <!-- Floating Day Time-Slot Popover -->
+              <aside id="member-day-popover" aria-labelledby="member-popover-title" class="mt-gutter-md lg:mt-0 lg:absolute lg:top-4 lg:right-4 lg:w-80 z-20 bg-surface-container-high border-2 border-primary rounded-md p-gutter-md shadow-2xl flex flex-col gap-gutter-md">
+                <div class="flex items-start justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center gap-gutter-xs">
+                      <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">schedule</span>
+                      <h3 id="member-popover-title" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Jan 4, 2027</h3>
+                    </div>
+                    <span id="member-popover-subtitle" class="font-body text-body-sm text-primary tabular-nums" data-design-text-token="body-sm">Coach Elena Cruz · 4 of 6 open</span>
+                  </div>
+                  <button id="member-popover-close" type="button" aria-label="Close time slots" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+                  </button>
+                </div>
+
+                <div id="member-popover-slots" class="flex flex-col gap-gutter-xs">
+                  <!-- Populated via script -->
+                </div>
+
+                <span id="member-popover-feedback" hidden class="font-label text-label-sm text-primary" data-design-text-token="label-sm"></span>
+              </aside>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <span id="member-coach-day-detail" class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Jan 4, 2027 · Coach Elena Cruz is <span class="text-primary font-label">Available</span> (4 open slots)</span>
+              <div class="flex items-center gap-gutter-md">
+                <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-primary" data-design-text-token="label-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>
+                  <span>Available</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-error" data-design-text-token="label-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-error" aria-hidden="true"></span>
+                  <span>Unavailable</span>
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Personal Check-in Log Table -->
+          <section class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Gym Check-in Log (Retrieved via QR)</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-outline-variant">
+                    <th class="py-gutter-sm pr-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Date</th>
+                    <th class="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Check-in Time</th>
+                    <th class="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Method</th>
+                    <th class="py-gutter-sm px-gutter-md font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Streak</th>
+                    <th class="py-gutter-sm pl-gutter-md font-label text-label-sm uppercase text-on-surface-variant text-right" data-design-text-token="label-sm">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="member-log-tbody" class="divide-y divide-outline-variant">
+                  <tr>
+                    <td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">Dec 30, 2026</td>
+                    <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">06:45 AM</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Admin QR Scan</td>
+                    <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">Day 12</td>
+                    <td class="py-gutter-md pl-gutter-md text-right"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Verified</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">Dec 29, 2026</td>
+                    <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">06:50 AM</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Admin QR Scan</td>
+                    <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">Day 11</td>
+                    <td class="py-gutter-md pl-gutter-md text-right"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Verified</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">Dec 28, 2026</td>
+                    <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">07:15 AM</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Admin QR Scan</td>
+                    <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">Day 10</td>
+                    <td class="py-gutter-md pl-gutter-md text-right"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Verified</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">Dec 27, 2026</td>
+                    <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">06:40 AM</td>
+                    <td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Admin QR Scan</td>
+                    <td class="py-gutter-md px-gutter-md font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">Day 9</td>
+                    <td class="py-gutter-md pl-gutter-md text-right"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Verified</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    (function () {
+      var streak = 12;
+      var totalVisits = 48;
+      var monthVisits = 14;
+      var weeklyDays = 5;
+      var mascotTimer = null;
+
+      var scanBtn = document.getElementById('sim-member-scan-btn');
+      var streakEl = document.getElementById('member-streak-count');
+      var visitsEl = document.getElementById('member-total-visits');
+      var monthEl = document.getElementById('member-month-visits');
+      var progressBar = document.getElementById('visits-progress-bar');
+      var milestoneLabel = document.getElementById('visits-milestone-label');
+      var tierBadge = document.getElementById('visits-tier-badge');
+      var mascotEl = document.getElementById('streak-mascot');
+      var hypePill = document.getElementById('streak-hype-pill');
+      var mascotCaption = document.getElementById('streak-mascot-caption');
+      var weeklyCountEl = document.getElementById('weekly-logged-count');
+      var tbody = document.getElementById('member-log-tbody');
+      var feedback = document.getElementById('member-scan-feedback');
+
+      function bumpStat(el) {
+        if (!el) return;
+        el.classList.remove('stat-bump');
+        void el.offsetWidth;
+        el.classList.add('stat-bump');
+      }
+
+      function celebrateMascot() {
+        if (!mascotEl) return;
+        mascotEl.classList.remove('mascot-celebrating');
+        void mascotEl.offsetWidth;
+        mascotEl.classList.add('mascot-celebrating');
+        if (mascotTimer) clearTimeout(mascotTimer);
+        mascotTimer = setTimeout(function () {
+          mascotEl.classList.remove('mascot-celebrating');
+        }, 2000);
+      }
+
+      if (scanBtn) {
+        scanBtn.addEventListener('click', function () {
+          streak += 1;
+          totalVisits += 1;
+          monthVisits += 1;
+
+          if (streakEl) {
+            streakEl.textContent = streak + ' Days';
+            bumpStat(streakEl);
+          }
+          if (visitsEl) {
+            visitsEl.textContent = totalVisits + ' Visits';
+            bumpStat(visitsEl);
+          }
+          if (monthEl) {
+            monthEl.textContent = monthVisits + ' this month';
+          }
+
+          celebrateMascot();
+
+          if (hypePill) {
+            hypePill.textContent = streak >= 15 ? 'Unstoppable!' : 'Hype +1!';
+          }
+          if (mascotCaption) {
+            mascotCaption.textContent = 'Check-in verified! ' + streak + '-day streak locked in!';
+          }
+
+          if (progressBar && milestoneLabel && tierBadge) {
+            if (totalVisits < 50) {
+              var pct = Math.min(100, Math.round((totalVisits / 50) * 100));
+              progressBar.style.width = pct + '%';
+              milestoneLabel.textContent = (50 - totalVisits) + ' more visit' + (50 - totalVisits === 1 ? '' : 's') + ' to unlock Gold Tier (50)';
+            } else {
+              var nextGoal = 75;
+              var goldPct = Math.min(100, Math.round((totalVisits / nextGoal) * 100));
+              progressBar.style.width = goldPct + '%';
+              tierBadge.textContent = 'Gold Tier';
+              milestoneLabel.textContent = totalVisits === 50
+                ? 'Gold Tier unlocked! Next milestone: Platinum (75)'
+                : (nextGoal - totalVisits) + ' more visits to Platinum Tier (75)';
+            }
+          }
+
+          if (weeklyDays < 7) {
+            weeklyDays += 1;
+            var dayId = weeklyDays === 6 ? 'day-sat' : 'day-sun';
+            var dayTile = document.getElementById(dayId);
+            if (dayTile) {
+              dayTile.className = 'rounded bg-primary-container/30 border border-primary p-gutter-sm flex flex-col items-center gap-gutter-xs transition-colors duration-state-change';
+              var spans = dayTile.querySelectorAll('span');
+              if (spans[0]) spans[0].className = 'font-label text-label-sm text-on-surface';
+              if (spans[1]) {
+                spans[1].className = 'material-symbols-outlined text-primary text-body-lg';
+                spans[1].textContent = 'check_circle';
+              }
+            }
+            if (weeklyCountEl) {
+              weeklyCountEl.textContent = weeklyDays + ' / 7 Days Logged';
+            }
+          }
+
+          if (feedback) {
+            feedback.textContent = 'QR scanned! Streak updated to ' + streak + ' Days (' + totalVisits + ' total visits).';
+            feedback.className = 'font-body text-body-sm text-primary';
+          }
+
+          if (tbody) {
+            var tr = document.createElement('tr');
+            tr.innerHTML =
+              '<td class="py-gutter-md pr-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">Dec 31, 2026</td>' +
+              '<td class="py-gutter-md px-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Just now</td>' +
+              '<td class="py-gutter-md px-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Admin QR Scan</td>' +
+              '<td class="py-gutter-md px-gutter-md font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">Day ' + streak + '</td>' +
+              '<td class="py-gutter-md pl-gutter-md text-right"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Verified</span></td>';
+            tbody.insertBefore(tr, tbody.firstChild);
+          }
+        });
+      }
+
+      var memberCalGrid = document.getElementById('member-coach-calendar-grid');
+      var memberCoachSelect = document.getElementById('member-coach-select');
+      var memberDayDetail = document.getElementById('member-coach-day-detail');
+      var memberPopover = document.getElementById('member-day-popover');
+      var memberPopoverTitle = document.getElementById('member-popover-title');
+      var memberPopoverSubtitle = document.getElementById('member-popover-subtitle');
+      var memberPopoverSlots = document.getElementById('member-popover-slots');
+      var memberPopoverClose = document.getElementById('member-popover-close');
+      var memberPopoverFeedback = document.getElementById('member-popover-feedback');
+      var selectedDayKey = '2027-01-04';
+      var TIME_SLOTS = ['07:00 AM', '09:00 AM', '11:00 AM', '01:00 PM', '03:00 PM', '06:00 PM'];
+
+      var coachProfiles = {
+        elena: {
+          name: 'Coach Elena Cruz',
+          storageKey: 'myfitness_coach_elena_unavailable',
+          defaultOff: ['2027-01-03', '2027-01-10', '2027-01-17', '2027-01-24'],
+          slots: {
+            '2026-12-31': ['06:00 PM'],
+            '2027-01-01': ['07:00 AM'],
+            '2027-01-02': ['09:00 AM'],
+            '2027-01-04': ['07:00 AM', '11:00 AM'],
+            '2027-01-05': ['06:00 PM']
+          },
+          mine: { '2027-01-01': ['07:00 AM'], '2027-01-05': ['06:00 PM'] }
+        },
+        marcus: {
+          name: 'Coach Marcus Vance',
+          storageKey: null,
+          defaultOff: ['2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25'],
+          slots: {
+            '2026-12-31': ['09:00 AM'],
+            '2027-01-01': ['07:00 AM'],
+            '2027-01-02': ['09:00 AM'],
+            '2027-01-03': ['07:00 AM', '11:00 AM']
+          },
+          mine: {}
+        },
+        devon: {
+          name: 'Coach Devon Reyes',
+          storageKey: null,
+          defaultOff: ['2027-01-02', '2027-01-09', '2027-01-16', '2027-01-23', '2027-01-30'],
+          slots: {
+            '2026-12-31': ['07:00 AM'],
+            '2027-01-01': ['03:00 PM'],
+            '2027-01-04': ['09:00 AM']
+          },
+          mine: {}
+        }
+      };
+
+      function getCoachUnavailSet(coachId) {
+        var prof = coachProfiles[coachId] || coachProfiles.elena;
+        var set = {};
+        var list = prof.defaultOff;
+        if (prof.storageKey) {
+          try {
+            var saved = localStorage.getItem(prof.storageKey);
+            if (saved) list = JSON.parse(saved);
+          } catch (e) {}
+        }
+        list.forEach(function (d) { set[d] = true; });
+        return set;
+      }
+
+      function formatDayTitle(key) {
+        if (key.indexOf('2026-12-') === 0) {
+          return 'Dec ' + key.slice(8) + ', 2026';
+        }
+        return 'Jan ' + parseInt(key.slice(8), 10) + ', 2027';
+      }
+
+      function renderMemberPopover() {
+        if (!memberPopover || !memberPopoverSlots) return;
+        var coachId = memberCoachSelect ? memberCoachSelect.value : 'elena';
+        var prof = coachProfiles[coachId] || coachProfiles.elena;
+        var unavail = getCoachUnavailSet(coachId);
+        var isOff = !!unavail[selectedDayKey];
+        var takenList = prof.slots[selectedDayKey] || [];
+        var mineList = prof.mine[selectedDayKey] || [];
+        var openCount = isOff ? 0 : Math.max(0, 6 - takenList.length);
+
+        if (memberPopoverTitle) {
+          memberPopoverTitle.textContent = formatDayTitle(selectedDayKey);
+        }
+        if (memberPopoverSubtitle) {
+          memberPopoverSubtitle.textContent = isOff
+            ? prof.name + ' · Unavailable (Day Off)'
+            : prof.name + ' · ' + openCount + ' of 6 open';
+          memberPopoverSubtitle.className = isOff
+            ? 'font-body text-body-sm text-error tabular-nums'
+            : 'font-body text-body-sm text-primary tabular-nums';
+        }
+
+        memberPopoverSlots.innerHTML = '';
+        TIME_SLOTS.forEach(function (slotTime) {
+          var isMine = mineList.indexOf(slotTime) !== -1;
+          var isTaken = takenList.indexOf(slotTime) !== -1;
+          var row = document.createElement('div');
+
+          if (isOff) {
+            row.className = 'rounded bg-surface border border-outline-variant px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm opacity-75';
+            row.innerHTML =
+              '<span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">' + slotTime + '</span>' +
+              '<span class="font-label text-label-sm text-error" data-design-text-token="label-sm">Coach Off</span>';
+          } else if (isMine) {
+            row.className = 'rounded bg-surface border border-primary px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm';
+            row.innerHTML =
+              '<span class="font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">' + slotTime + '</span>' +
+              '<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Your Session</span>';
+          } else if (isTaken) {
+            row.className = 'rounded bg-surface border border-outline-variant px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm';
+            row.innerHTML =
+              '<span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">' + slotTime + '</span>' +
+              '<span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Taken</span>';
+          } else {
+            row.className = 'rounded bg-surface border border-outline-variant px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm';
+            row.innerHTML =
+              '<span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">' + slotTime + '</span>' +
+              '<button type="button" class="px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container transition-colors duration-state-change" data-design-text-token="label-sm">Book</button>';
+            var bookBtn = row.querySelector('button');
+            if (bookBtn) {
+              bookBtn.addEventListener('click', function () {
+                if (!prof.slots[selectedDayKey]) prof.slots[selectedDayKey] = [];
+                if (!prof.mine[selectedDayKey]) prof.mine[selectedDayKey] = [];
+                prof.slots[selectedDayKey].push(slotTime);
+                prof.mine[selectedDayKey].push(slotTime);
+                if (memberPopoverFeedback) {
+                  memberPopoverFeedback.textContent = 'Requested ' + formatDayTitle(selectedDayKey) + ' at ' + slotTime + ' with ' + prof.name + '.';
+                  memberPopoverFeedback.hidden = false;
+                }
+                renderMemberCoachCalendar();
+                renderMemberPopover();
+              });
+            }
+          }
+          memberPopoverSlots.appendChild(row);
+        });
+      }
+
+      function renderMemberCoachCalendar() {
+        if (!memberCalGrid) return;
+        var coachId = memberCoachSelect ? memberCoachSelect.value : 'elena';
+        var prof = coachProfiles[coachId] || coachProfiles.elena;
+        var unavail = getCoachUnavailSet(coachId);
+        memberCalGrid.innerHTML = '';
+
+        var days = [];
+        for (var d = 27; d <= 31; d++) {
+          days.push({ key: '2026-12-' + d, label: 'Dec ' + d, muted: true });
+        }
+        for (var day = 1; day <= 31; day++) {
+          days.push({ key: '2027-01-' + (day < 10 ? '0' + day : day), label: String(day), muted: false });
+        }
+
+        days.forEach(function (item) {
+          var isOff = !!unavail[item.key];
+          var isSelected = item.key === selectedDayKey;
+          var booked = (prof.slots[item.key] || []).length;
+          var openSlots = Math.max(0, 6 - booked);
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rounded p-gutter-xs sm:p-gutter-sm flex flex-col items-start gap-gutter-xs text-left transition-colors duration-state-change ' +
+            (isSelected ? 'ring-2 ring-primary ' : '') +
+            (isOff
+              ? 'bg-surface border border-error/60 hover:border-error'
+              : 'bg-surface border border-primary/40 hover:border-primary') +
+            (item.muted ? ' opacity-75' : '');
+
+          btn.innerHTML =
+            '<div class="w-full flex items-center justify-between">' +
+              '<span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">' + item.label + '</span>' +
+              '<span class="w-2 h-2 rounded-full ' + (isOff ? 'bg-error' : 'bg-primary') + '"></span>' +
+            '</div>' +
+            '<span class="font-label text-label-sm ' + (isOff ? 'text-error' : 'text-primary') + '" data-design-text-token="label-sm">' +
+              (isOff ? 'Off' : openSlots + ' open') +
+            '</span>';
+
+          btn.addEventListener('click', function () {
+            selectedDayKey = item.key;
+            if (memberPopover) memberPopover.hidden = false;
+            if (memberPopoverFeedback) memberPopoverFeedback.hidden = true;
+            renderMemberCoachCalendar();
+            renderMemberPopover();
+          });
+
+          memberCalGrid.appendChild(btn);
+        });
+
+        if (memberDayDetail) {
+          var selOff = !!unavail[selectedDayKey];
+          var selBooked = (prof.slots[selectedDayKey] || []).length;
+          var selOpen = Math.max(0, 6 - selBooked);
+          if (selOff) {
+            memberDayDetail.innerHTML = formatDayTitle(selectedDayKey) + ' · ' + prof.name + ' is <span class="text-error font-label">Unavailable (Day Off)</span>';
+          } else {
+            memberDayDetail.innerHTML = formatDayTitle(selectedDayKey) + ' · ' + prof.name + ' is <span class="text-primary font-label">Available</span> (' + selOpen + ' open slots)';
+          }
+        }
+      }
+
+      if (memberPopoverClose && memberPopover) {
+        memberPopoverClose.addEventListener('click', function () {
+          memberPopover.hidden = true;
+        });
+      }
+
+      if (memberCoachSelect) {
+        memberCoachSelect.addEventListener('change', function () {
+          if (memberPopoverFeedback) memberPopoverFeedback.hidden = true;
+          renderMemberCoachCalendar();
+          renderMemberPopover();
+        });
+      }
+
+      function renderGymNotice() {
+        var listEl = document.getElementById('gym-notice-list');
+        var badgeEl = document.getElementById('gym-notice-badge');
+        if (!listEl) return;
+        var items = [
+          {
+            id: 'cable-3',
+            name: 'Cable Crossover #3',
+            note: 'Pulley cable replacement scheduled for Dec 29.'
+          }
+        ];
+        try {
+          var saved = localStorage.getItem('myfitness_equipment_maintenance');
+          if (saved) items = JSON.parse(saved);
+        } catch (e) {}
+
+        listEl.innerHTML = '';
+        if (items.length === 0) {
+          if (badgeEl) {
+            badgeEl.textContent = 'All Clear';
+            badgeEl.className = 'inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-sm';
+          }
+          var emptyBox = document.createElement('div');
+          emptyBox.className = 'rounded bg-surface border border-outline-variant p-gutter-sm flex items-center gap-gutter-sm';
+          emptyBox.innerHTML =
+            '<span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">check_circle</span>' +
+            '<span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">All gym equipment is active and ready for use.</span>';
+          listEl.appendChild(emptyBox);
+        } else {
+          if (badgeEl) {
+            badgeEl.textContent = items.length + ' Maintenance';
+            badgeEl.className = 'inline-flex items-center px-gutter-sm py-gutter-xs rounded bg-error text-on-error font-label text-label-sm';
+          }
+          items.forEach(function (eq) {
+            var card = document.createElement('div');
+            card.className = 'rounded bg-surface border border-error p-gutter-sm flex flex-col gap-gutter-xs';
+            card.innerHTML =
+              '<div class="flex items-center justify-between gap-gutter-sm">' +
+                '<span class="font-label text-label-md text-on-surface" data-design-text-token="label-md"></span>' +
+                '<span class="font-label text-label-sm text-error" data-design-text-token="label-sm">Under Maintenance</span>' +
+              '</div>' +
+              '<span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm"></span>';
+            card.querySelector('[data-design-text-token="label-md"]').textContent = eq.name;
+            card.querySelector('[data-design-text-token="body-sm"]').textContent = eq.note;
+            listEl.appendChild(card);
+          });
+        }
+      }
+
+      window.addEventListener('storage', function (e) {
+        if (e.key === 'myfitness_equipment_maintenance') renderGymNotice();
+      });
+
+      renderMemberCoachCalendar();
+      renderMemberPopover();
+      renderGymNotice();
+    })();
+  </script>
+
+
+</body></html>

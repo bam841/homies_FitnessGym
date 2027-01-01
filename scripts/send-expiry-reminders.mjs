@@ -1,29 +1,34 @@
 import { createClient } from '@supabase/supabase-js';
 
-const { SUPABASE_URL, SUPABASE_SERVICE_KEY, RESEND_API_KEY, HOMIES_REMINDER_FROM } = process.env;
-if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !RESEND_API_KEY || !HOMIES_REMINDER_FROM) {
-  console.error('The reminder runner requires SUPABASE_URL, SUPABASE_SERVICE_KEY, RESEND_API_KEY, and HOMIES_REMINDER_FROM.');
+const { SUPABASE_URL, SUPABASE_SERVICE_KEY, RESEND_API_KEY, HOMIES_REMINDER_FROM, HOMIES_APP_URL } = process.env;
+if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !RESEND_API_KEY || !HOMIES_REMINDER_FROM || !HOMIES_APP_URL) {
+  console.error('The reminder runner requires SUPABASE_URL, SUPABASE_SERVICE_KEY, RESEND_API_KEY, HOMIES_REMINDER_FROM, and HOMIES_APP_URL.');
   process.exit(1);
 }
 
 const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
+const renewalLink = new URL('/book', HOMIES_APP_URL).href;
+const localTime = new Intl.DateTimeFormat('en-PH', {
+  dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Manila',
+});
 const tasks = [
   {
-    read: 'pending_gym_expiry_reminders',
-    acknowledge: 'mark_gym_expiry_reminder_sent',
-    idField: 'membership_id',
-    arg: 'p_membership_id',
-    subject: 'Your Homies Fitness Gym pass expires in 5 days',
-    text: (item) => `${item.pass_name} expires on ${item.expires_on} (Manila time). Sign in to Homies Fitness Gym to request a renewal.`,
+    read: 'queue_expiry_reminders',
+    recheck: 'get_expiry_reminder',
+    acknowledge: 'mark_expiry_reminder_sent',
+    idField: 'reminder_id',
+    arg: 'p_reminder_id',
+    subject: (item) => `Your Homies pass expires in ${item.days_before} ${item.days_before === 1 ? 'day' : 'days'}`,
+    text: (item) => `${item.pass_name} expires ${localTime.format(new Date(item.expires_at))} (Manila time). Request renewal at ${renewalLink}.`,
   },
   {
     read: 'pending_coach_request_notifications',
     acknowledge: 'mark_coach_request_notification_sent',
     idField: 'request_id',
     arg: 'p_request_id',
-    subject: 'New Homies Fitness Gym coaching request',
+    subject: () => 'New Homies Fitness Gym coaching request',
     text: (item) => {
       const due = new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Manila' })
         .format(new Date(item.hold_until));
@@ -40,8 +45,15 @@ for (const task of tasks) {
     failed += 1;
     continue;
   }
-  for (const item of notifications) {
+  for (const queued of notifications) {
     try {
+      let item = queued;
+      if (task.recheck) {
+        const { data, error: recheckError } = await db.rpc(task.recheck, { [task.arg]: queued[task.idField] }).maybeSingle();
+        if (recheckError) throw recheckError;
+        if (!data) continue;
+        item = data;
+      }
       const response = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -52,7 +64,7 @@ for (const task of tasks) {
         body: JSON.stringify({
           from: HOMIES_REMINDER_FROM,
           to: [item.recipient],
-          subject: task.subject,
+          subject: task.subject(item),
           text: task.text(item),
         }),
         signal: AbortSignal.timeout(15_000),
