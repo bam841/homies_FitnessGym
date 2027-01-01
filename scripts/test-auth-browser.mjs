@@ -324,6 +324,14 @@ try {
   await page.getByRole('img', { name: 'Scan at the Homies Gym front desk' }).waitFor();
   await page.getByText('1 / 7 days logged').waitFor();
   await assertResponsive('Member portal');
+  const mascot = page.getByRole('button', { name: 'Celebrate your gym streak' });
+  await mascot.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.streak-mascot.is-celebrating').waitFor();
+  if (process.env.HOMIES_UI_STAGE === 'after') {
+    await page.setViewportSize({ width: 1280, height: 1503 });
+    await page.screenshot({ path: 'ui-verification/user/USER_02_Member_Dashboard/mascot-celebrating.png', fullPage: true, animations: 'disabled' });
+  }
   await signOut();
 
   for (const nonAdmin of ['coach', 'customer']) {

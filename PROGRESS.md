@@ -18,6 +18,10 @@ Retrieved project 8469608222035678128 updated 2027-01-01T06:56:45Z. Cached the 1
 
 The live ledger diagnostic is blocked by the Supabase connector OAuth refresh failure. The query requires prepared pass-term migration columns. The migration remains unapplied by this UI run. Native comparisons and responsive evidence are under ui-verification. Customer booking's earlier baseline is retained with its viewport provenance.
 
+### Member streak mascot follow-up
+
+Matched the mascot shown on the latest USER_02 Stitch screen in the current Gym Streak card. It is keyboard and touch interactive, celebrates visually only, and respects reduced-motion preferences. The synthetic browser workflow verified Enter activation and saved the activated state at `ui-verification/user/USER_02_Member_Dashboard/mascot-celebrating.png`; the refreshed page and side-by-side comparison are alongside it. `npm run typecheck` and the synthetic auth/browser workflow passed. Attendance and streak remain server sourced and unchanged by the mascot.
+
 ## Revised implementation · local work
 
 Phase numbers below follow `homies-brief/Homies-Stitch-Plan.md`. The staging evidence further down refers to the original phase sequence.

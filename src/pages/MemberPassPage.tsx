@@ -5,6 +5,7 @@ import { CoachAvailability } from '../components/CoachAvailability';
 import { OwnerMetric } from '../components/OwnerPanel';
 import { PortalHeader } from '../components/PortalHeader';
 import { MaterialIcon } from '../components/MaterialIcon';
+import { StreakMascot } from '../components/StreakMascot';
 import { StatusPill } from '../components/StatusPill';
 import { manilaDate, manilaDateTime } from '../lib/trainingBooking';
 import { SignOutButton } from '../components/SignOutButton';
@@ -128,7 +129,14 @@ export function MemberPassPage() {
           <p className="mt-gutter-xs break-words text-on-surface-variant">{profile?.full_name}</p>
         </section>
         <dl className="grid gap-gutter-md md:grid-cols-3">
-          <OwnerMetric label="Current Gym Streak" value={attendance ? `${attendance.streak} ${attendance.streak === 1 ? 'Day' : 'Days'}` : '…'} />
+          <div className="member-streak-card flex min-w-0 items-center justify-between gap-gutter-sm rounded-md border border-primary bg-surface-container p-gutter-lg">
+            <div className="grid min-w-0 gap-gutter-xs">
+              <dt className="font-label text-label-md text-primary">Current Gym Streak</dt>
+              <dd className="break-words font-display text-headline-md tabular-nums text-on-surface">{attendance ? `${attendance.streak} ${attendance.streak === 1 ? 'Day' : 'Days'}` : '…'}</dd>
+              <span className="text-body-sm text-on-surface-variant">Keep your streak going.</span>
+            </div>
+            <StreakMascot />
+          </div>
           <OwnerMetric label="Total Gym Visits" value={attendance ? `${attendance.total_visits} ${attendance.total_visits===1?'Visit':'Visits'}` : '…'} />
           <OwnerMetric label="Gym Access" value={pass ? pass.access_expires_at ? manilaDateTime.format(new Date(pass.access_expires_at)) : pass.gym_access_until ?? 'No active pass' : '…'} />
         </dl>
