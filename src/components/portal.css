@@ -50,3 +50,56 @@
 @media (prefers-reduced-motion: reduce) {
   .streak-mascot .mascot-body, .streak-mascot.is-celebrating .mascot-body, .streak-mascot.is-celebrating .mascot-sparkles { animation: none; }
 }
+
+/* Portal feedback and controls remain isolated from the public landing page. */
+.portal-ui [role="alert"] { padding: 12px 16px; border: 1px solid #ff544966; border-radius: 8px; background: #ff54490d; color: #ff5449; }
+.portal-ui button, .portal-ui a { transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out; }
+.portal-ui button:disabled { cursor: not-allowed; }
+.portal-ui tbody tr { transition: background-color 150ms ease-out; }
+.portal-ui tbody tr:hover { background-color: #ffffff04; }
+.member-portal > dl > div > dd { font-size: 38px; line-height: 44px; font-weight: 800; }
+.member-portal > dl > div { align-content: center; }
+.member-summary-card { min-height: 164px; }
+.portal-skeleton > [aria-hidden] { animation: portal-skeleton-pulse 1.4s ease-in-out infinite alternate; }
+@keyframes portal-skeleton-pulse { from { opacity: .45; } to { opacity: 1; } }
+@media (max-width: 1023px) and (min-width: 768px) {
+  .member-streak-card { flex-wrap: wrap; }
+  .member-streak-card .streak-mascot { width: 64px; height: 64px; flex-basis: 64px; }
+  .member-streak-card .streak-mascot svg { width: 56px; height: 56px; }
+  .member-portal > dl > div > dd { font-size: 28px; line-height: 34px; }
+}
+
+/* Stitch admin desktop shell proportions: fixed navigation rail and compact utility bar. */
+@media (min-width: 1024px) {
+  .dashboard-topbar { min-height: 64px; }
+  .portal-ui > aside { min-height: 100vh; }
+  .portal-ui > aside nav a { min-height: 36px; }
+}
+.overview-workspace { grid-template-columns: minmax(0, 2.073fr) minmax(270px, 1fr); }
+.coach-metrics > div { min-height: 136px; }
+.coach-metrics > div:first-child { border-color: #b8f82e; }
+@media (max-width: 1279px) {
+  .overview-workspace { grid-template-columns: minmax(0,1fr); }
+
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-skeleton > [aria-hidden] { animation: none; }
+  .portal-ui button, .portal-ui a, .portal-ui tbody tr { transition: none; }
+}
+
+.overview-inventory th, .overview-inventory td { padding-right: 16px; }
+.overview-inventory tr > :last-child { padding-right: 0; }
+.portal-ui .font-label:not([class*="text-"]), .portal-ui button.font-label:not([class*="text-label"]) { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .8px; }
+
+.calendar-date-input { font-size: 12px; }
+.calendar-date-input input { padding: 2px 8px; font-size: 12px; }
+.booking-calendar > [role="group"] > span:nth-child(-n+7) { padding: 12px 0; text-transform: uppercase; }
+.member-portal { padding-top: 24px; }
+.member-portal > dl > .member-summary-card { align-content: start; }
+.member-portal > dl > .member-summary-card > dd { font-size: 28px; line-height: 34px; }
+.coach-metrics > div { min-height: 142px !important; }
+
+.portal-ui table th { padding-top: 8px; padding-bottom: 8px; }
+.overview-workspace > div > section:first-child h1 { max-width: 500px; }
+
+.member-portal > dl > .member-summary-card:nth-child(2) > dd { font-size: 38px; line-height: 44px; }

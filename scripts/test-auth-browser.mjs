@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { portalPreview } from './fixtures/portal-preview.mjs';
 import { spawn } from 'node:child_process';
 import { setTimeout } from 'node:timers/promises';
 import { chromium } from 'playwright';
@@ -46,8 +47,13 @@ try {
   const fixtureVisit = { id: 1, checked_in_at: new Date().toISOString(), customer: { full_name: 'Browser fixture' } };
   const fixturePass = { id, plan_name: 'Monthly Pass', price: 1699, approved_at: null, users: { full_name: 'Browser fixture', email: user.email } };
   let exchanges = 0;
+  let preview = false;
   await page.route(`${supabaseOrigin}/**`, async (route) => {
     const url = new URL(route.request().url());
+    if (preview) {
+      const value = portalPreview(url.pathname, route.request().postDataJSON() ?? {});
+      if (value !== undefined) return route.fulfill({ json: url.pathname.endsWith('/equipment_items') && url.searchParams.get('status') === 'eq.maintenance' ? value.filter(item=>item.status==='maintenance') : value });
+    }
     if (url.pathname === '/auth/v1/authorize') {
       assert.equal(url.searchParams.get('provider'), 'google');
       assert.equal(url.searchParams.get('redirect_to'), origin + '/login');
@@ -200,19 +206,26 @@ try {
     return route.abort();
   });
 
+  const capturedScreens = new Set();
   async function captureMapped() {
     if (!process.env.HOMIES_UI_STAGE) return;
     const inventory = JSON.parse(await readFile('ui-verification/screens.json', 'utf8'));
     const screen = inventory.find((screen) => screen.route === new URL(page.url()).pathname || screen.route === '/book' && new URL(page.url()).pathname === '/booking');
     if (!screen || screen.route === '/') return;
+    if (capturedScreens.has(screen.label)) return;
+    capturedScreens.add(screen.label);
+    if (process.env.HOMIES_UI_SCREENS && !process.env.HOMIES_UI_SCREENS.split(',').includes(screen.label)) return;
+    preview = true;
+    await page.reload();
+    await page.getByRole('heading', { level: 1 }).waitFor();
     const roleName = screen.label.startsWith('ADMIN') ? 'admin' : screen.label.startsWith('TRAINER') ? 'trainer' : 'user';
     await page.setViewportSize({width:1280,height:Number(screen.height)});
     await page.waitForTimeout(400);
     await page.evaluate(()=>window.scrollTo(0,0));
     const screenshotPath=`ui-verification/${roleName}/${screen.label}/${process.env.HOMIES_UI_STAGE}.png`;
-    const { access } = await import('node:fs/promises');
-    const exists=await access(screenshotPath).then(()=>true,()=>false);
-    await page.screenshot({path:exists&&process.env.HOMIES_UI_STAGE==='after'?screenshotPath.replace('after.png','interactive.png'):screenshotPath,animations:'disabled'});
+    const exists = capturedScreens.has(screenshotPath);
+    capturedScreens.add(screenshotPath);
+    await page.screenshot({path:exists&&process.env.HOMIES_UI_STAGE==='after'?screenshotPath.replace('after.png','interactive.png'):screenshotPath,animations:'disabled',fullPage:true});
     if (process.env.HOMIES_UI_STAGE === 'after') {
       for (const width of [390,768,1024,1440,1920]) {
         await page.setViewportSize({width,height:900});
@@ -220,6 +233,9 @@ try {
         await page.screenshot({path:`ui-verification/${roleName}/${screen.label}/after-${width}.png`,fullPage:true,animations:'disabled'});
       }
     }
+    preview = false;
+    await page.reload();
+    await page.getByRole('heading', { level: 1 }).waitFor();
   }
 
   async function assertResponsive(screen) {
@@ -364,7 +380,7 @@ try {
   await page.getByRole('navigation', { name: 'Dashboard navigation' }).waitFor();
   await page.getByRole('button', { name: 'Sell', exact: true }).click();
   await page.getByRole('button', { name: 'Record cash received' }).click();
-  await page.getByRole('table').getByText('Low stock').waitFor();
+  await page.getByRole('table').getByText('Low Stock', { exact: true }).waitFor();
   await assertResponsive('Inventory ledger');
   await page.getByRole('button', { name: 'Restock', exact: true }).click();
   await page.getByRole('button', { name: 'Save restock' }).click();

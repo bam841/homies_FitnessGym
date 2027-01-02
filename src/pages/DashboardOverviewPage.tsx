@@ -1,11 +1,12 @@
+import { PortalSkeleton } from '../components/PortalSkeleton';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RingProgress } from '../components/RingProgress';
 import type { CashReport } from '../lib/cashReport';
 import { manilaDate } from '../lib/trainingBooking';
 import { DashboardLayout } from '../components/DashboardLayout';
-import { OwnerMetric, OwnerPanel, ownerAction } from '../components/OwnerPanel';
-import { IMAGES } from '../data/mockData';
+import { OwnerPanel, ownerAction } from '../components/OwnerPanel';
+import { MaterialIcon } from '../components/MaterialIcon';
 import { formatPeso } from '../hooks/useMembershipBooking';
 import { supabase } from '../lib/supabase';
 
@@ -19,7 +20,9 @@ interface Overview {
 }
 
 export function DashboardOverviewPage() {
-  const [stock,setStock] = useState<{id:string;name:string;category:string;stock_qty:number;reorder_level:number;selling_price:number}[]>();
+  const [stock,setStock] = useState<{id:string;name:string;category:string;stock_qty:number;reorder_level:number;selling_price:number;unit_cost:number}[]>();
+  const [search, setSearch] = useState('');
+  const [lowOnly, setLowOnly] = useState(false);
   const [stockError,setStockError] = useState('');
   const [cash,setCash] = useState<CashReport>();
   const [cashError,setCashError] = useState('');
@@ -34,7 +37,7 @@ export function DashboardOverviewPage() {
       setError(error ? 'Overview metrics couldn’t be loaded.' : '');
       if (data) setOverview(data as Overview);
     });
-    void client.from('inventory_items').select('id,name,category,stock_qty,reorder_level,selling_price').order('name').abortSignal(controller.signal).then(({data,error})=>{
+    void client.from('inventory_items').select('id,name,category,stock_qty,reorder_level,selling_price,unit_cost').order('name').abortSignal(controller.signal).then(({data,error})=>{
       if(controller.signal.aborted)return;
       if(error)setStockError('Inventory could not be loaded.');
       else setStock(data??[]);
@@ -49,74 +52,64 @@ export function DashboardOverviewPage() {
     return () => { controller.abort(); window.clearInterval(timer); };
   }, []);
 
-  return <DashboardLayout>
-    <div className="grid items-start gap-gutter-lg xl:grid-cols-[2fr_1fr]">
-    <div className="grid min-w-0 gap-gutter-lg">
-    <section className="relative isolate flex min-h-48 flex-col items-start justify-center gap-gutter-md overflow-hidden rounded-md border border-outline-variant p-gutter-xl">
-      <img src={IMAGES.heroAthlete} alt="" className="absolute inset-0 -z-20 size-full object-cover object-right" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-surface via-surface/95 to-surface/45" />
-      <h1 className="font-display text-headline-lg-mobile uppercase md:text-headline-lg">Train Hard <span className="text-primary">Manage Smart</span></h1>
-      <Link className={ownerAction} to="/admin/inventory">Review Stock</Link>
-    </section>
-    <dl className="grid gap-gutter-md md:grid-cols-3">
-      <OwnerMetric label="Cash balance" value={overview?formatPeso(overview.cash_balance):'…'} />
-      <OwnerMetric label="Visits today" value={overview?.visits_today??'…'} />
-      <OwnerMetric label="Stock health" value={stock?`${stock.filter(item=>item.stock_qty>item.reorder_level).length} / ${stock.length}`:'…'} />
-    </dl>
-    <h2 className="font-headline text-headline-sm">Gym Necessities Categories</h2>
-    <div className="grid gap-gutter-md sm:grid-cols-3">
-      {[['Supplements','/images/supplements-recovery.jpg'],['Equipment','/images/equip-free-weights.jpg'],['Cardio & Turf','/images/equip-turf.jpg']].map(([name,photo])=><Link key={name} to="/admin/inventory" className="relative flex min-h-40 items-end overflow-hidden rounded-md border border-outline-variant p-gutter-md">
-        <img src={photo} alt="" className="absolute inset-0 size-full object-cover opacity-50" /><span className="relative rounded bg-surface/90 px-gutter-sm py-gutter-xs font-label">{name}</span>
-      </Link>)}
-    </div>
-    <OwnerPanel title="Gym Necessities Inventory">
-      {stockError?<p role="alert">{stockError}</p>:!stock?<p role="status">Loading inventory…</p>:stock.length?<div className="overflow-x-auto"><table className="w-full text-left"><thead><tr><th>Item</th><th>In Stock</th><th>Price</th><th>Status</th></tr></thead>
-        <tbody>{stock.slice(0,8).map(item=><tr key={item.id} className="border-t border-outline-variant"><td>{item.name}</td><td>{item.stock_qty}</td><td>{formatPeso(item.selling_price)}</td><td className={item.stock_qty<=item.reorder_level?'text-error':'text-primary'}>{item.stock_qty<=item.reorder_level?'Low stock':'In stock'}</td></tr>)}</tbody></table></div>:<p>No inventory products.</p>}
-      <Link to="/admin/inventory" className="text-primary underline">Manage inventory</Link>
-    </OwnerPanel>
-    </div>
-    <div className="grid min-w-0 gap-gutter-lg">
-    {error && <p role="alert" className="text-error">{error}</p>}
-    {!overview && !error && <p role="status">Loading gym activity…</p>}
-    {overview && <>
-      <dl className="grid gap-gutter-md sm:grid-cols-2">
-        <OwnerMetric label="Visits today" value={overview.visits_today} />
-        <OwnerMetric label="Pass requests awaiting payment" value={overview.pending_passes} />
-        <OwnerMetric label="Training requests on hold" value={overview.coaching_pending} />
-        <OwnerMetric label="Cash balance this month" value={formatPeso(overview.cash_balance)} />
-      </dl>
-      <OwnerPanel title="Monthly Cash">
-        {cashError ? <p role="alert">{cashError}</p> : !cash ? <p role="status">Loading cash breakdown…</p> : <>
-          <div className="flex flex-wrap items-center justify-around gap-gutter-sm">
-            <div className="text-center"><p className="font-mono">{formatPeso(cash.inflow)}</p><p className="text-label-sm text-on-surface-variant">Received</p></div>
-            <RingProgress size="lg" percentage={cash.inflow ? cash.balance/cash.inflow*100 : 0} centerValue={cash.inflow ? `${Math.round(cash.balance/cash.inflow*100)}%`:'—'} centerSublabel="Balance" />
-            <div className="text-center"><p className="font-mono">{formatPeso(cash.outflow)}</p><p className="text-label-sm text-on-surface-variant">Expenses</p></div>
+  const lowStock = stock?.filter(item => item.stock_qty <= item.reorder_level) ?? [];
+  const stocked = stock?.filter(item => item.stock_qty > 0).length ?? 0;
+  const stockPercent = stock?.length ? stocked / stock.length * 100 : 0;
+  const balancePercent = cash?.inflow ? cash.balance / cash.inflow * 100 : 0;
+  const visible = stock?.filter(item => (!lowOnly || item.stock_qty <= item.reorder_level) && `${item.name} ${item.category}`.toLowerCase().includes(search.toLowerCase()));
+  const photo = (category: string) => `/images/stitch/${category === 'supplement' ? 'inv_supplements.jpg' : category === 'equipment_part' ? 'inv_weights.jpg' : 'why_choose_equipment.jpg'}`;
+  return <DashboardLayout searchPlaceholder="Search equipment, supplies, or transactions…" searchAriaLabel="Search overview inventory" searchValue={search} onSearchChange={setSearch}>
+    <div className="overview-workspace grid items-start gap-gutter-lg">
+      <div className="grid min-w-0 gap-gutter-lg">
+        <section className="relative isolate flex min-h-[236px] flex-col items-start justify-center gap-gutter-md overflow-hidden rounded-md border border-outline-variant p-gutter-xl">
+          <img src="/images/stitch/hero_gym_athlete.jpg" alt="" className="absolute inset-0 -z-20 size-full object-cover object-right" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-surface via-surface/80 to-surface/20" />
+          <p className="font-label text-label-sm uppercase text-on-surface-variant">Club operations · Q{Math.floor(Number(manilaDate.format(new Date()).slice(5,7))/3-.01)+1}</p>
+          <h1 className="max-w-lg font-display text-headline-lg-mobile uppercase md:text-headline-lg">Train Hard <span className="text-primary">Manage Smart</span></h1>
+          <div className="flex flex-wrap items-center gap-gutter-md"><Link className={ownerAction + ' text-label-md'} to="/admin/inventory">Review Stock</Link><span className="font-mono text-body-sm text-on-surface-variant">{lowStock.length} items need restock</span></div>
+        </section>
+        {cashError && <p role="alert">{cashError}</p>}
+        <section aria-label="Key performance metrics" className="overview-kpis grid gap-gutter-md md:grid-cols-3">
+          {[['Cash Balance','trending_up',cash ? formatPeso(cash.balance) : '…','This month'],['Gross Revenue','account_balance_wallet',cash ? formatPeso(cash.inflow) : '…','Received this month'],['Stock Health','inventory',stock ? `${stocked} / ${stock.length}` : '…','SKUs in stock']].map(([label,icon,value,note]) => <article key={label} className="flex min-h-[184px] min-w-0 flex-col justify-between gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
+            <div className="flex items-center gap-gutter-sm"><span className="grid size-8 shrink-0 place-items-center rounded bg-surface-container-highest text-primary"><MaterialIcon name={icon} className="text-body-lg" /></span><h2 className="font-label text-label-md text-on-surface-variant">{label}</h2></div>
+            <div className="flex items-end justify-between gap-gutter-xs"><div className="min-w-0"><p className="break-words font-display text-headline-md tabular-nums">{value}</p><p className="text-body-sm text-on-surface-variant">{note}</p></div>{label === 'Stock Health' && <RingProgress percentage={stockPercent} centerValue={`${Math.round(stockPercent)}%`} />}</div>
+          </article>)}
+        </section>
+        <section className="grid gap-gutter-md">
+          <div className="flex justify-between gap-gutter-sm"><h2 className="font-headline text-headline-sm">Gym Necessities Categories</h2><Link to="/admin/inventory" className="text-label-md text-on-surface-variant hover:text-primary">See all</Link></div>
+          <div className="grid gap-gutter-md sm:grid-cols-3">
+            {[['Free Weights','inv_weights.jpg'],['Supplements','inv_supplements.jpg'],['Cardio & Turf','why_choose_equipment.jpg']].map(([name,file]) => <Link key={name} to="/admin/inventory" className="relative flex h-44 items-end overflow-hidden rounded-md border border-outline-variant p-gutter-md">
+              <img src={'/images/stitch/'+file} alt="" className="absolute inset-0 size-full object-cover opacity-70" /><div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-transparent" /><span className="relative rounded border border-outline-variant bg-surface-container px-gutter-md py-gutter-xs font-label text-label-md">{name}</span>
+            </Link>)}
           </div>
-          <div className="grid grid-cols-3 gap-gutter-sm border-t border-outline-variant pt-gutter-md">
-            {[['Memberships',['membership','annual_club','day_pass']],['Coaching',['personal_training']],['Retail',['merch_sale']]].map(([label,categories])=>{
-              const amount=cash.entries.filter(row=>row.type==='inflow'&&(categories as string[]).includes(row.category)).reduce((sum,row)=>sum+Number(row.amount),0);
-              return <div key={String(label)} className="min-w-0"><p className="text-label-sm text-on-surface-variant">{label}</p><div className="my-1 h-1 rounded bg-outline-variant"><div className="h-1 rounded bg-primary" style={{width:`${cash.inflow?amount/cash.inflow*100:0}%`}} /></div><p className="break-all font-mono text-label-sm">{formatPeso(amount)}</p></div>;
-            })}
+        </section>
+        <section className="grid min-w-0 gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
+          <div className="flex flex-wrap items-center justify-between gap-gutter-sm"><div><h2 className="font-headline text-headline-sm">Gym Necessities Inventory</h2><p className="mt-1 text-body-sm text-on-surface-variant">Track daily consumables, locker room supplies, and retail stock levels.</p></div>
+            <div className="flex gap-1" role="group" aria-label="Filter inventory">{[false,true].map(low => <button key={String(low)} type="button" aria-pressed={lowOnly===low} onClick={()=>setLowOnly(low)} className={`rounded px-gutter-md py-gutter-xs text-label-md ${lowOnly===low?'bg-primary text-on-primary':'bg-surface-container-high text-on-surface-variant'}`}>{low?'Low Stock':'All'}</button>)}</div>
           </div>
-        </>}
-      </OwnerPanel>
-      <div className="grid gap-gutter-md ">
-        <OwnerPanel title="Low Stock">
-          <p>{overview.low_stock} products at or below their thresholds.</p>
-          <Link className="w-fit text-primary underline" to="/admin/inventory">View inventory</Link>
-        </OwnerPanel>
-        <OwnerPanel title="Equipment Maintenance">
-          <p>{overview.maintenance} active maintenance notices.</p>
-          <Link className="w-fit text-primary underline" to="/admin/equipment">View equipment</Link>
-        </OwnerPanel>
+          {stockError ? <p role="alert">{stockError}</p> : !stock ? <PortalSkeleton label="Loading inventory…" /> : <div className="overflow-x-auto"><table className="overview-inventory w-full text-left"><thead><tr><th>Item</th><th>Category</th><th>In stock</th><th>Unit cost</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>{visible?.slice(0,8).map(item => <tr key={item.id} className="border-t border-outline-variant"><td>{item.name}</td><td className="text-body-sm capitalize text-on-surface-variant">{item.category.replace(/_/g,' ')}</td><td className="font-mono">{item.stock_qty}</td><td className="font-mono text-on-surface-variant">{item.unit_cost == null ? '—' : formatPeso(item.unit_cost)}</td><td><span className={`inline-flex rounded px-gutter-sm py-gutter-xs text-label-sm ${item.stock_qty<=item.reorder_level?'bg-error text-on-error':'bg-primary-container text-on-primary-container'}`}>{item.stock_qty<=item.reorder_level?'Low Stock':'In Stock'}</span></td><td><Link to="/admin/inventory" className="inline-flex rounded border border-primary px-gutter-sm py-gutter-xs text-label-sm text-primary">Restock</Link></td></tr>)}</tbody></table>{!visible?.length && <p className="py-4">No matching products.</p>}</div>}
+        </section>
       </div>
-    </>}
-      <OwnerPanel title="Today’s Restock Queue">
-        {stock?.filter(item=>item.stock_qty<=item.reorder_level).map(item=><div key={item.id} className="flex justify-between gap-gutter-sm rounded border border-outline-variant bg-surface p-gutter-sm"><span>{item.name}</span><span className="font-mono text-error">{item.stock_qty} left</span></div>)}
-        {stock&&!stock.some(item=>item.stock_qty<=item.reorder_level)&&<p>No products need restocking.</p>}
-        <Link to="/admin/inventory" className="text-primary underline">Review restock</Link>
-      </OwnerPanel>
-    </div>
+      <aside className="overview-rail grid min-w-0 gap-gutter-lg">
+        {error && <p role="alert">{error}</p>}
+        <section aria-label="Club snapshot" className="grid grid-cols-3 gap-gutter-sm rounded-md border border-outline-variant bg-surface-container p-gutter-md text-center">
+          {[['groups',overview?.visits_today,'Visits Today'],['warning',overview?.low_stock,'Low SKUs'],['receipt_long',cash ? formatPeso(cash.outflow) : undefined,'Expenses']].map(([icon,value,label]) => <div key={label} className="grid justify-items-center gap-gutter-xs border-r border-outline-variant last:border-0"><MaterialIcon name={String(icon)} className="text-body-lg text-primary" /><p className="break-all font-mono text-mono-md">{value ?? '…'}</p><p className="text-body-sm text-on-surface-variant">{label}</p></div>)}
+        </section>
+        <section aria-label="Monthly cash breakdown" className="grid gap-gutter-lg rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
+          {!cash ? <PortalSkeleton label="Loading cash breakdown…" /> : <>
+            <div className="flex items-center justify-between gap-gutter-xs"><div className="min-w-0 text-center"><p className="break-all font-mono text-mono-md">{formatPeso(cash.inflow)}</p><p className="text-body-sm text-on-surface-variant">Revenue</p></div><RingProgress size="lg" percentage={balancePercent} centerValue={`${Math.round(balancePercent)}%`} centerSublabel="Balance" /><div className="min-w-0 text-center"><p className="break-all font-mono text-mono-md">{formatPeso(cash.balance)}</p><p className="text-body-sm text-on-surface-variant">Cash Balance</p></div></div>
+            <div className="grid grid-cols-3 gap-gutter-md border-t border-outline-variant pt-gutter-sm">{[['Memberships',['membership','annual_club','day_pass']],['Coaching',['personal_training']],['Retail Bar',['merch_sale']]].map(([label,categories]) => {const amount=cash.entries.filter(row=>row.type==='inflow'&&(categories as string[]).includes(row.category)).reduce((sum,row)=>sum+Number(row.amount),0);return <div key={String(label)} className="min-w-0"><p className="text-body-sm text-on-surface-variant">{label}</p><div className="my-1 h-1.5 overflow-hidden rounded bg-outline-variant"><div className="h-full rounded bg-primary" style={{width:`${cash.inflow?amount/cash.inflow*100:0}%`}} /></div><p className="break-all font-mono text-label-sm">{formatPeso(amount)}</p></div>;})}</div>
+          </>}
+        </section>
+        <div className="grid grid-cols-2 gap-gutter-md">
+          {[['Equipment Notices',overview?.maintenance,'/admin/equipment','build'],['Pending Bookings',overview ? overview.pending_passes+overview.coaching_pending : undefined,'/admin/bookings','event_available']].map(([label,value,to,icon])=><Link key={label} to={String(to)} className="grid justify-items-center gap-gutter-sm rounded-md border border-outline-variant bg-surface-container p-gutter-md text-center"><p className="text-label-md text-on-surface-variant">{label}</p><span className="grid size-16 place-items-center rounded-full border-4 border-primary font-display text-headline-md">{value??'…'}</span><MaterialIcon name={String(icon)} className="text-body-lg text-primary" /></Link>)}
+        </div>
+        <OwnerPanel title="Today's Restock Queue">
+          {lowStock.map(item=><Link to="/admin/inventory" key={item.id} className="flex items-center gap-gutter-md rounded border border-outline-variant bg-surface p-gutter-sm"><img src={photo(item.category)} alt="" className="size-12 shrink-0 rounded object-cover" /><div className="grid min-w-0 flex-1 gap-gutter-xs"><div className="flex justify-between gap-gutter-xs"><span className="text-label-md">{item.name}</span><span className="shrink-0 font-mono text-label-sm text-error">{item.stock_qty} left</span></div><div className="h-1.5 overflow-hidden rounded bg-outline-variant"><div className="h-full bg-primary" style={{width:`${Math.min(100,item.stock_qty/Math.max(1,item.reorder_level)*100)}%`}} /></div></div></Link>)}
+          {stock && !lowStock.length && <p>No products need restocking.</p>}
+        </OwnerPanel>
+      </aside>
     </div>
   </DashboardLayout>;
 }

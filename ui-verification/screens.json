@@ -154,5 +154,13 @@
     "y": 8550,
     "route": "/book",
     "component": "PublicBookingPage"
+  },
+  {
+    "label": "USER_01_Registration",
+    "route": "/register",
+    "component": "AuthPage",
+    "height": 1024,
+    "width": 1280,
+    "id": "historical-registration"
   }
 ]

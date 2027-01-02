@@ -1,13 +1,13 @@
+import { PortalSkeleton } from '../components/PortalSkeleton';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { CoachAvailability } from '../components/CoachAvailability';
-import { OwnerMetric } from '../components/OwnerPanel';
 import { PortalHeader } from '../components/PortalHeader';
 import { MaterialIcon } from '../components/MaterialIcon';
 import { StreakMascot } from '../components/StreakMascot';
 import { StatusPill } from '../components/StatusPill';
-import { manilaDate, manilaDateTime } from '../lib/trainingBooking';
+import { manilaDate, manilaDateTime, manilaTime } from '../lib/trainingBooking';
 import { SignOutButton } from '../components/SignOutButton';
 import { TrainingRequests } from '../components/TrainingRequests';
 import { useAuth } from '../context/AuthContext';
@@ -50,6 +50,7 @@ interface Request {
 }
 
 const weekday = new Intl.DateTimeFormat('en-PH', { weekday: 'short', timeZone: 'UTC' });
+const manilaMonth = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Asia/Manila' });
 
 function currentWeek() {
   const today = new Date(`${manilaDate.format(new Date())}T00:00:00Z`);
@@ -69,6 +70,7 @@ export function MemberPassPage() {
   const [error, setError] = useState('');
   const [visitsFailed, setVisitsFailed] = useState(false);
   const [requestsFailed, setRequestsFailed] = useState(false);
+  const [scanHelp, setScanHelp] = useState(false);
   const week = currentWeek();
   const visitedDays = new Set(attendance?.week_days);
   const daysLogged = week.filter((day) => visitedDays.has(day.toISOString().slice(0, 10))).length;
@@ -114,31 +116,48 @@ export function MemberPassPage() {
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, []);
 
+  const accessExpiry = pass?.access_expires_at ? Date.parse(pass.access_expires_at) : pass?.gym_access_until ? Date.parse(pass.gym_access_until+'T23:59:59+08:00') : undefined;
+  const daysLeft = accessExpiry ? Math.max(0, Math.ceil((accessExpiry-Date.now())/86400000)) : 0;
+  const activeAccess = daysLeft > 0;
   const activeQr = pass?.qr_token && pass.qr_expires_at && Date.parse(pass.qr_expires_at) > Date.now();
 
   return (
     <>
       <PortalHeader label="Member Portal">
-        <Link to="/book" className="rounded bg-primary px-gutter-md py-gutter-sm font-label text-on-primary hover:bg-on-primary-container">Book Pass</Link>
+        <Link to="/book" className="font-label text-label-md hover:text-primary">Book Pass</Link>
         <SignOutButton />
       </PortalHeader>
       <main id="portal-content" tabIndex={-1} className="portal-ui member-portal mx-auto grid max-w-7xl gap-gutter-lg px-gutter-lg py-gutter-xl">
-        <section className="grid gap-gutter-xs">
+        <section className="flex flex-wrap items-start justify-between gap-gutter-md">
+          <div className="grid min-w-0 gap-gutter-xs">
           <h1 className="font-display text-headline-lg-mobile md:text-headline-lg" aria-label="Your gym pass">Welcome Back, {profile?.full_name?.split(' ')[0]}</h1>
           <span className="sr-only">Your gym pass</span>
-          <p className="mt-gutter-xs break-words text-on-surface-variant">{profile?.full_name}</p>
+          <p className="mt-gutter-xs text-on-surface-variant">Track your gym streak, review your visits, and present your QR pass at the front desk.</p>
+          </div>
+          <div className="grid justify-items-end gap-2">
+            <button type="button" onClick={() => setScanHelp(value => !value)} className="inline-flex min-h-10 items-center gap-2 rounded bg-primary px-gutter-md font-label text-label-md text-on-primary hover:bg-on-primary-container"><MaterialIcon name="qr_code_scanner" /> How to Check In</button>
+            {scanHelp && <p role="status" className="max-w-sm text-right text-body-sm text-on-surface-variant">Check-ins are recorded by the front desk scanner. Your visit total updates after your QR is scanned.</p>}
+          </div>
         </section>
-        <dl className="grid gap-gutter-md md:grid-cols-3">
+        <dl className="member-summary grid gap-gutter-md md:grid-cols-3">
           <div className="member-streak-card flex min-w-0 items-center justify-between gap-gutter-sm rounded-md border border-primary bg-surface-container p-gutter-lg">
             <div className="grid min-w-0 gap-gutter-xs">
-              <dt className="font-label text-label-md text-primary">Current Gym Streak</dt>
-              <dd className="break-words font-display text-headline-md tabular-nums text-on-surface">{attendance ? `${attendance.streak} ${attendance.streak === 1 ? 'Day' : 'Days'}` : '…'}</dd>
+              <dt className="flex flex-wrap items-center gap-gutter-xs font-label text-label-md text-primary">Current Gym Streak <span className="rounded bg-primary-container px-gutter-sm py-gutter-xs text-on-primary-container">{(attendance?.streak ?? 0) >= 7 ? 'On Fire' : 'Keep Going'}</span></dt>
+              <dd className="break-words font-display text-headline-lg-mobile md:text-headline-lg tabular-nums text-on-surface">{attendance ? `${attendance.streak} ${attendance.streak === 1 ? 'Day' : 'Days'}` : '…'}</dd>
               <span className="text-body-sm text-on-surface-variant">Keep your streak going.</span>
             </div>
             <StreakMascot />
           </div>
-          <OwnerMetric label="Total Gym Visits" value={attendance ? `${attendance.total_visits} ${attendance.total_visits===1?'Visit':'Visits'}` : '…'} />
-          <OwnerMetric label="Gym Access" value={pass ? pass.access_expires_at ? manilaDateTime.format(new Date(pass.access_expires_at)) : pass.gym_access_until ?? 'No active pass' : '…'} />
+          <div className="member-summary-card grid content-between gap-gutter-sm rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
+            <dt className="flex items-center justify-between gap-2 text-body-sm text-on-surface-variant">Total Gym Visits <span className="rounded bg-primary-container px-gutter-sm py-gutter-xs font-label text-label-sm text-on-primary-container">{(attendance?.total_visits ?? 0) >= 50 ? 'Gold Tier' : 'Silver Tier'}</span></dt>
+            <dd className="m-0 font-display text-headline-lg-mobile font-extrabold tabular-nums text-on-surface md:text-headline-lg">{attendance ? `${attendance.total_visits} ${attendance.total_visits===1?'Visit':'Visits'}` : '…'}</dd>
+            <span className="font-mono text-label-sm text-primary">{visits ? `${visits.filter(visit => manilaMonth.format(new Date(visit.checked_in_at)) === manilaMonth.format(new Date())).length} this month` : 'Loading visits…'}</span>
+          </div>
+          <div className="member-summary-card grid content-between gap-gutter-sm rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
+            <dt className="flex items-center justify-between gap-2 text-body-sm text-on-surface-variant">Subscription Status <span className="rounded bg-primary-container px-gutter-sm py-gutter-xs font-label text-label-sm text-on-primary-container">{activeAccess ? 'Active' : 'No Access'}</span></dt>
+            <dd className="m-0 font-display text-headline-lg-mobile font-extrabold tabular-nums text-on-surface md:text-headline-lg">{pass ? `${daysLeft} Days Left` : '…'}</dd>
+            <span className="text-body-sm text-on-surface-variant">{pass?.annual_membership_until ? `Annual perks until ${pass.annual_membership_until}` : 'Gym access status'}</span>
+          </div>
         </dl>
         <div className="grid items-start gap-gutter-lg lg:grid-cols-[1fr_2fr]">
           <div className="grid min-w-0 gap-gutter-lg">
@@ -147,14 +166,14 @@ export function MemberPassPage() {
               <h2 className="font-headline text-headline-sm">My Check-in QR</h2>
               {pass && <div><StatusPill label={pass.gym_access_until ? 'Active access' : 'No active access'} tone={pass.gym_access_until ? 'primary' : 'warning'} /></div>}
             </div>
-            {error ? <p role="alert" className="text-error">{error}</p> : !pass ? <p role="status">Loading your pass…</p> : (
+            {error ? <p role="alert" className="text-error">{error}</p> : !pass ? <PortalSkeleton label="Loading your pass…" /> : (
               <>
                 {activeQr && pass.qr_token ? (
                   <div className="mx-auto grid max-w-full gap-gutter-sm text-center">
-                    <div className="mx-auto w-fit max-w-full rounded bg-white p-gutter-sm">
-                      <QRCodeSVG value={pass.qr_token} size={220} marginSize={2} title="Scan at the Homies Gym front desk" className="h-auto max-w-full" />
+                    <div className="mx-auto w-fit max-w-full rounded-md border-2 border-primary bg-surface p-gutter-lg">
+                      <QRCodeSVG value={pass.qr_token} size={192} marginSize={2} bgColor="#FFFFFF" fgColor="#000000" title="Scan at the Homies Gym front desk" className="h-auto max-w-full bg-white" />
                     </div>
-                    <p>Show this QR at the front desk for gym access or a confirmed training session.</p>
+                    <p className="text-body-sm text-on-surface-variant">Show this QR at the front desk for gym access or a confirmed training session.</p>
                   </div>
                 ) : pass.gym_access_until && <p>The QR is refreshing…</p>}
                 <div className="grid gap-gutter-xs text-body-sm text-on-surface-variant">
@@ -165,9 +184,9 @@ export function MemberPassPage() {
             )}
           </section>
 <section className="grid gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
-              <h2 className="font-headline text-headline-sm">Pass Booking Status</h2>
+              <div className="flex items-center justify-between gap-gutter-sm"><h2 className="font-headline text-headline-sm">Booking Status</h2><Link to="/book" className="text-label-md text-primary">Book Pass</Link></div>
               {requestsFailed ? <p role="alert" className="text-error">Pass requests couldn’t be loaded.</p>
-                : !requests ? <p role="status">Loading pass requests…</p>
+                : !requests ? <PortalSkeleton label="Loading pass requests…" />
                 : requests.length ? <ul>{requests.map((request) => (
                   <li key={request.id} className="flex flex-wrap items-center justify-between gap-gutter-xs border-t border-outline-variant py-gutter-sm">
                     <span className="break-words">{request.plan_name}</span>
@@ -175,11 +194,12 @@ export function MemberPassPage() {
                       request.hold_until && Date.parse(request.hold_until) <= Date.now() ? 'Expired' : 'Pending payment'} tone={request.approved_at ? 'primary' : 'warning'} />
                   </li>
                 ))}</ul> : <p>No requests yet.</p>}
+<TrainingRequests mode="customer" compact />
             </section>
-<section className="grid gap-gutter-sm rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
-          <h2 className="font-headline text-headline-sm">Equipment Notices</h2>
+            <section className="grid gap-gutter-sm rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
+          <h2 className="font-headline text-headline-sm">Gym Notice</h2>
           {noticesFailed ? <p role="alert" className="text-error">Maintenance notices couldn’t be loaded.</p>
-            : !notices ? <p role="status">Loading notices…</p>
+            : !notices ? <PortalSkeleton label="Loading notices…" />
             : notices.length ? <ul className="grid gap-gutter-sm">{notices.map((item) => (
               <li key={item.id} className="break-words border-t border-outline-variant pt-gutter-sm">
                 <p className="font-label">{item.name} · {item.zone}</p><p>{item.notice}</p>
@@ -194,29 +214,27 @@ export function MemberPassPage() {
                 {attendance && <p className="font-mono text-primary">{daysLogged} / 7 days logged</p>}
               </div>
               {visitsFailed ? <p role="alert" className="text-error">Attendance couldn’t be loaded.</p>
-                : !attendance ? <p role="status">Loading attendance…</p>
+                : !attendance ? <PortalSkeleton label="Loading attendance…" />
                 : <ul className="grid grid-cols-4 gap-1 sm:grid-cols-7">
                   {week.map((day) => {
                     const date = day.toISOString().slice(0, 10);
                     const logged = visitedDays.has(date);
-                    return <li key={date} className="grid justify-items-center gap-gutter-xs rounded border border-outline-variant bg-surface py-gutter-sm">
+                    return <li key={date} className={`grid justify-items-center gap-gutter-xs rounded border py-gutter-sm ${logged ? 'border-primary bg-primary/10' : 'border-outline-variant bg-surface'}`}>
                       <span className="font-label text-label-sm">{weekday.format(day)}</span>
-                      <MaterialIcon name={logged ? 'check_circle' : 'radio_button_unchecked'} className={logged ? 'text-primary' : 'text-on-surface-variant'} />
+                      <MaterialIcon name={logged ? 'check_circle' : 'radio_button_unchecked'} className={`text-body-lg ${logged ? 'text-primary' : 'text-on-surface-variant'}`} />
                       <span className="sr-only">{logged ? 'Checked in' : 'No check-in'}</span>
                     </li>;
                   })}
                 </ul>}
-              {attendance && <p className="text-body-sm text-on-surface-variant">Current streak: {attendance.streak} {attendance.streak === 1 ? 'day' : 'days'} · {attendance.total_visits} total visits</p>}
             </section>
             <CoachAvailability />
-            <TrainingRequests mode="customer" />
             <section className="grid gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
-          <h2 className="font-headline text-headline-sm">Recent Check-ins</h2>
+          <h2 className="font-headline text-headline-sm">Gym Check-in Log (Retrieved via QR)</h2>
           {visitsFailed ? <p role="alert" className="text-error">Check-in history couldn’t be loaded.</p>
-            : !visits ? <p role="status">Loading check-ins…</p>
+            : !visits ? <PortalSkeleton label="Loading check-ins…" />
             : visits.length ? <div className="overflow-x-auto"><table className="w-full text-left"><thead><tr><th>Date</th><th>Check-in Time</th><th>Checkout</th></tr></thead><tbody>{visits.map((visit) => (
               <tr key={visit.id} className="border-t border-outline-variant"><td className="py-gutter-md">{manilaDate.format(new Date(visit.checked_in_at))}</td><td>
-                <time dateTime={visit.checked_in_at}>{manilaDateTime.format(new Date(visit.checked_in_at))}</time>
+                <time dateTime={visit.checked_in_at}>{manilaTime.format(new Date(visit.checked_in_at))}</time>
                 </td><td>{visit.checked_out_at ? <time dateTime={visit.checked_out_at}>{manilaDateTime.format(new Date(visit.checked_out_at))}</time> : '—'}</td>
               </tr>
             ))}</tbody></table></div> : <p>No check-ins yet.</p>}

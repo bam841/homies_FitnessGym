@@ -14,6 +14,7 @@ const expenseCategories = {
 };
 
 export function ProfitRevenuePage() {
+  const [search, setSearch] = useState('');
   const [period, setPeriod] = useState('month');
   const [anchor, setAnchor] = useState(() => manilaDate.format(new Date()));
   const [state, setState] = useState<{ key: string; report?: CashReport; error?: string }>();
@@ -58,17 +59,8 @@ export function ProfitRevenuePage() {
   }
 
   return (
-    <DashboardLayout>
+    <DashboardLayout searchPlaceholder="Search invoices, streams, or transactions…" searchAriaLabel="Search transactions" searchValue={search} onSearchChange={setSearch}>
       <PanelHeader title="Profit & Revenue Ledger" subtitle="Confirmed cash receipts and recorded expenses in Philippine pesos." />
-      <div className="flex flex-wrap items-end gap-gutter-md">
-        <label>Report period<select className={ownerInput} value={period} onChange={(event) => setPeriod(event.target.value)}>
-          <option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option>
-        </select></label>
-        <label>Report date (Manila)<input type="date" className={ownerInput} value={anchor} onChange={(event) => setAnchor(event.target.value)} /></label>
-        <button type="button" className={ownerSecondary} disabled={!report} onClick={() => void exportReport('pdf')}>Export PDF</button>
-        <button type="button" className={ownerSecondary} disabled={!report} onClick={() => void exportReport('xlsx')}>Export Excel</button>
-        <button type="button" className={ownerAction} onClick={() => { setRecording(true); setMessage(''); }}>Record expense</button>
-      </div>
       {message && <p role="status">{message}</p>}
       {(error || loadError || exportError) && <p role="alert" className="text-error">{error || loadError || exportError}</p>}
       {recording && <OwnerPanel title="Record Expense">
@@ -87,9 +79,9 @@ export function ProfitRevenuePage() {
       {!report && !loadError && <p role="status">{anchor ? 'Loading cash report…' : 'Select a report date.'}</p>}
       {report && <>
         <dl className="grid gap-gutter-md sm:grid-cols-3">
-          <OwnerMetric label="Cash received" value={formatPeso(report.inflow)} />
-          <OwnerMetric label="Recorded expenses" value={formatPeso(report.outflow)} />
-          <OwnerMetric label="Cash balance" value={formatPeso(report.balance)} />
+          <OwnerMetric label="Gross Revenue" value={formatPeso(report.inflow)} note="Confirmed cash receipts" />
+          <OwnerMetric label="Operating Expenses" value={formatPeso(report.outflow)} note="Recorded gym expenses" />
+          <OwnerMetric label="Cash Balance" value={formatPeso(report.balance)} accent note={`${report.inflow ? Math.round(report.balance/report.inflow*100) : 0}% of receipts remaining`} />
         </dl>
         <dl className="grid gap-gutter-md sm:grid-cols-3">
           {[
@@ -99,16 +91,25 @@ export function ProfitRevenuePage() {
           ].map(([label,categories])=><OwnerMetric key={String(label)} label={String(label)}
             value={formatPeso(report.entries.filter(row=>row.type==='inflow'&&(categories as string[]).includes(row.category)).reduce((sum,row)=>sum+Number(row.amount),0))} />)}
         </dl>
-        <OwnerPanel title="Revenue & Expense Entries">
+              <div className="flex flex-wrap items-end gap-gutter-md">
+        <label>Report period<select className={ownerInput} value={period} onChange={(event) => setPeriod(event.target.value)}>
+          <option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option>
+        </select></label>
+        <label>Report date (Manila)<input type="date" className={ownerInput} value={anchor} onChange={(event) => setAnchor(event.target.value)} /></label>
+        <button type="button" className={ownerSecondary} disabled={!report} onClick={() => void exportReport('pdf')}>Export PDF</button>
+        <button type="button" className={ownerSecondary} disabled={!report} onClick={() => void exportReport('xlsx')}>Export Excel</button>
+        <button type="button" className={ownerAction} onClick={() => { setRecording(true); setMessage(''); }}>Record expense</button>
+      </div>
+        <OwnerPanel title="Recent Revenue & Expense Entries">
           {report.entries.length ? <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Cash ledger table">
             <table className="w-full text-left">
               <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th></tr></thead>
-              <tbody>{report.entries.map((entry) => (
+              <tbody>{report.entries.filter(entry=>`${entry.description} ${entry.category}`.toLowerCase().includes(search.toLowerCase())).map((entry) => (
                 <tr key={entry.id} className="border-t border-outline-variant">
                   <td className="whitespace-nowrap py-gutter-sm pr-gutter-sm">{entry.transaction_date}</td>
                   <td className="pr-gutter-sm">{entry.description}</td>
                   <td className="pr-gutter-sm capitalize">{entry.category.replace(/_/g, ' ')}</td>
-                  <td className="whitespace-nowrap tabular-nums">{entry.type === 'outflow' ? '−' : '+'}{formatPeso(entry.amount)}</td>
+                  <td className={`whitespace-nowrap font-mono tabular-nums ${entry.type==='outflow'?'text-error':'text-primary'}`}>{entry.type === 'outflow' ? '−' : '+'}{formatPeso(entry.amount)}</td>
                 </tr>
               ))}</tbody>
             </table>

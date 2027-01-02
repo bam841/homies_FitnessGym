@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Fitness — Create Member Account</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B8F82E',
+        'on-primary': '#131F00',
+        'primary-container': '#364E00',
+        'on-primary-container': '#D6FF89',
+        'surface': '#141414',
+        'surface-container': '#1C1B1B',
+        'surface-container-high': '#262525',
+        'surface-container-highest': '#313030',
+        'on-surface': '#F3F0EF',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'error': '#FF5449',
+        'on-error': '#141414',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-md': '64px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['88px', { lineHeight: '92px', letterSpacing: '-2px', fontWeight: '900' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '900' }],
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['38px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:ital,wght@0,700;0,800;0,900;1,900&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Member Portal Bar -->
+    <header class="bg-surface border-b border-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <a href="../my-fitness-landing/MyFitnessLanding.html" class="inline-flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full border-4 border-primary" aria-hidden="true"></span>
+        <span class="font-display text-headline-sm italic tracking-tight text-on-surface uppercase" data-design-text-token="headline-sm">MY FITNESS</span>
+      </a>
+      <div class="flex items-center gap-gutter-md">
+        <a href="../my-fitness-member-dashboard/MyFitnessMemberDashboard.html" class="font-label text-label-md text-on-surface-variant hover:text-primary transition-colors duration-state-change" data-design-text-token="label-md">Member Dashboard</a>
+        <a href="../my-fitness-landing/MyFitnessLanding.html" class="inline-flex items-center gap-gutter-xs bg-surface-container border border-outline-variant text-on-surface hover:border-primary hover:text-primary font-label text-label-md px-gutter-md py-gutter-xs rounded transition-colors duration-state-change" data-design-text-token="label-md">Back to Home</a>
+      </div>
+    </header>
+
+    <!-- Main Split Panel -->
+    <main class="flex-1 p-gutter-lg lg:p-gutter-xl flex items-center justify-center">
+      <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
+
+        <!-- Left Brand & Perks Card -->
+        <section class="lg:col-span-5 relative overflow-hidden rounded-md bg-surface-container border border-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-xl min-h-[340px]">
+          <img src="assets/reference-2.jpg" alt="My Fitness training floor" class="absolute inset-0 w-full h-full object-cover opacity-35">
+          <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/85 to-surface/60"></div>
+
+          <div class="relative z-10 flex flex-col gap-gutter-md">
+            <span class="font-label text-label-sm uppercase tracking-widest text-primary" data-design-text-token="label-sm">Member Registration</span>
+            <h1 class="font-display text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface leading-tight" data-design-text-token="headline-lg">
+              Build Your <span class="text-primary">Streak</span> From Day One
+            </h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Create your My Fitness member account to get your personal QR pass, track every gym visit, and book coaches.
+            </p>
+          </div>
+
+          <ul class="relative z-10 flex flex-col gap-gutter-md pt-gutter-lg border-t border-outline-variant">
+            <li class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">qr_code_2</span>
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Instant personal QR pass for front-desk scanning</span>
+            </li>
+            <li class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">local_fire_department</span>
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Live gym streak counter &amp; total visit history</span>
+            </li>
+            <li class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">payments</span>
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Flexible Daily, Weekly, or Monthly Philippine Peso passes</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Right Create Account Form -->
+        <section class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-md">
+            <h2 class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Create Member Account</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Fill in your details to activate your membership profile and QR check-in code.</p>
+          </div>
+
+          <form id="signup-form" class="flex flex-col gap-gutter-md">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="signup-name" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Full Name</label>
+                <input id="signup-name" type="text" required placeholder="e.g. Marco Santos" class="bg-surface border border-outline-variant rounded px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="signup-phone" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Mobile Number</label>
+                <input id="signup-phone" type="tel" required placeholder="e.g. +63 917 555 0142" class="bg-surface border border-outline-variant rounded px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="signup-email" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Email Address</label>
+                <input id="signup-email" type="email" required placeholder="marco@example.com" class="bg-surface border border-outline-variant rounded px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="signup-password" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Password</label>
+                <input id="signup-password" type="password" required placeholder="Minimum 8 characters" class="bg-surface border border-outline-variant rounded px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="signup-plan" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Starting Membership Plan</label>
+              <select id="signup-plan" class="bg-surface border border-outline-variant rounded px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+                <option value="Daily Pass — ₱350">Daily Pass — ₱350 (1 Day)</option>
+                <option value="Weekly Pass — ₱1,500">Weekly Pass — ₱1,500 (7 Days)</option>
+                <option value="Monthly Pass — ₱3,200" selected>Monthly All-Access Pro — ₱3,200 (30 Days)</option>
+              </select>
+            </div>
+
+            <div id="signup-success" hidden class="rounded border border-primary/40 bg-primary-container/25 px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span id="signup-success-text" class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Account created! Your Member ID is MF-1104.</span>
+              <a href="../my-fitness-member-dashboard/MyFitnessMemberDashboard.html" class="font-label text-label-md text-primary underline" data-design-text-token="label-md">Open Member Dashboard →</a>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+              <a href="../my-fitness-member-dashboard/MyFitnessMemberDashboard.html" class="font-body text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-state-change" data-design-text-token="body-sm">
+                Already have an account? View Member Dashboard
+              </a>
+              <button type="submit" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary font-label text-label-md px-gutter-lg py-gutter-sm rounded hover:bg-on-primary-container transition-colors duration-state-change" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">person_add</span>
+                <span>Create Account &amp; Get QR</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+      </div>
+    </main>
+  </div>
+  <script>
+    (function () {
+      var form = document.getElementById('signup-form');
+      var successBox = document.getElementById('signup-success');
+      var successText = document.getElementById('signup-success-text');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var nameEl = document.getElementById('signup-name');
+          var planEl = document.getElementById('signup-plan');
+          var name = nameEl && nameEl.value.trim() ? nameEl.value.trim() : 'Member';
+          var plan = planEl ? planEl.value : 'Monthly Pass';
+          if (successText) {
+            successText.textContent = 'Welcome, ' + name + '! Account active (' + plan + ') · QR ID: MF-1104.';
+          }
+          if (successBox) {
+            successBox.removeAttribute('hidden');
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

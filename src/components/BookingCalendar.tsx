@@ -17,7 +17,8 @@ export function BookingCalendar({ id, day, onChange, disabled, coachId, managed 
   revision?: number;
   children?: ReactNode;
 }) {
-  const [popover, setPopover] = useState(false);
+  const [popover, setPopover] = useState(managed);
+  const [availabilityError, setAvailabilityError] = useState('');
   const today = manilaDate.format(new Date());
   const [visibleMonth, setVisibleMonth] = useState<string>();
   const month = visibleMonth ?? (day >= today && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : today).slice(0, 7);
@@ -40,7 +41,9 @@ export function BookingCalendar({ id, day, onChange, disabled, coachId, managed 
       const request = managed ? client.rpc('my_coach_blocked_days', args)
         : client.rpc('coach_open_days', { ...args, p_coach: coachId });
       void request.abortSignal(controller.signal).then(({ data, error }) => {
-        if (!controller.signal.aborted && !error) {
+        if (controller.signal.aborted) return;
+        setAvailabilityError(error ? 'Availability could not be loaded. Please try again shortly.' : '');
+        if (!error) {
           const dates = data as { day: string; open_slots?: number }[];
           setAvailability({ key: availabilityKey, days: Object.fromEntries(dates.map(({ day, open_slots }) => [day, open_slots ?? 0])) });
         }
@@ -52,13 +55,20 @@ export function BookingCalendar({ id, day, onChange, disabled, coachId, managed 
   }, [coachId, managed, month, availabilityKey]);
 
   function moveMonth(offset: number) {
+    setPopover(false);
     setVisibleMonth(new Date(Date.UTC(year, monthIndex + offset, 1)).toISOString().slice(0, 7));
   }
 
   return (
-    <div className="relative grid min-w-0 gap-gutter-sm">
-      <div className="flex flex-wrap items-center justify-between gap-gutter-xs">
-        <label htmlFor={id} className="font-label">Date (Manila time)</label>
+    <div className="booking-calendar relative grid min-w-0 gap-gutter-sm" onKeyDown={(event) => { if (event.key === 'Escape') setPopover(false); }}>
+      {availabilityError && <p role="alert">{availabilityError}</p>}
+      <div className="calendar-month-nav flex items-center justify-between border-b border-outline-variant px-gutter-xs">
+        <button type="button" aria-label="Previous month" disabled={disabled || month <= today.slice(0, 7)}
+          onClick={() => moveMonth(-1)} className="grid size-10 place-items-center rounded hover:text-primary disabled:opacity-40">
+          <MaterialIcon name="chevron_left" />
+        </button>
+        <div className="flex flex-wrap items-center justify-center gap-gutter-sm"><strong aria-live="polite" className="font-headline">{monthName}</strong>      <div className="calendar-date-input flex items-center gap-gutter-xs">
+        <label htmlFor={id} className="sr-only">Date (Manila time)</label>
         <input id={id} type="date" min={today} max="9999-12-31" value={day} disabled={disabled}
           onChange={(event) => {
             setVisibleMonth(undefined);
@@ -66,12 +76,7 @@ export function BookingCalendar({ id, day, onChange, disabled, coachId, managed 
           }}
           className="max-w-full rounded border-outline-variant bg-surface px-gutter-sm py-gutter-xs focus:border-primary focus:ring-primary" />
       </div>
-      <div className="flex items-center justify-between rounded-t-md border border-outline-variant bg-surface px-gutter-xs">
-        <button type="button" aria-label="Previous month" disabled={disabled || month <= today.slice(0, 7)}
-          onClick={() => moveMonth(-1)} className="grid size-10 place-items-center rounded hover:text-primary disabled:opacity-40">
-          <MaterialIcon name="chevron_left" />
-        </button>
-        <strong aria-live="polite" className="font-headline">{monthName}</strong>
+</div>
         <button type="button" aria-label="Next month" disabled={disabled || month >= '9999-12'}
           onClick={() => moveMonth(1)} className="grid size-10 place-items-center rounded hover:text-primary disabled:opacity-40">
           <MaterialIcon name="chevron_right" />
@@ -79,7 +84,10 @@ export function BookingCalendar({ id, day, onChange, disabled, coachId, managed 
       </div>
       <div role="group" aria-label={monthName} className="grid grid-cols-7 gap-gutter-xs text-center">
         {weekdays.map((weekday) => <span key={weekday} className="text-label-sm text-on-surface-variant">{weekday}</span>)}
-        {Array.from({ length: first.getUTCDay() }, (_, index) => <span key={`empty-${index}`} aria-hidden="true" />)}
+        {Array.from({ length: first.getUTCDay() }, (_, index) => {
+          const date = new Date(Date.UTC(year, monthIndex, 1 - first.getUTCDay() + index));
+          return <span key={`empty-${index}`} aria-hidden="true" className="min-h-[58px] rounded border border-outline-variant bg-surface p-1 text-left text-label-sm text-on-surface-variant opacity-50 sm:p-2">{date.toLocaleDateString('en-PH',{month:'short',day:'numeric',timeZone:'UTC'})}<span className="mt-1 block">—</span></span>;
+        })}
         {Array.from({ length: days }, (_, index) => {
           const date = `${month}-${String(index + 1).padStart(2, '0')}`;
           const unavailable = openDays?.[date] === 0;

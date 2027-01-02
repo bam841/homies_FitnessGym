@@ -17,25 +17,25 @@ export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className 
     >
       <PortalHeader compact>
         <Link to="/#trainers" className="hover:text-primary">Meet Trainers</Link>
-        <Link to="/member/pass" className="rounded border border-outline-variant px-gutter-md py-gutter-sm hover:border-primary hover:text-primary">
+        <Link to="/member/pass" className="hover:text-primary">
           Member Portal
         </Link>
         <Link to="/" className="inline-flex items-center gap-gutter-xs rounded border border-outline-variant px-gutter-sm py-gutter-xs text-label-sm text-on-surface-variant hover:text-primary">
           <MaterialIcon name="arrow_back" className="text-body-md" /> Back to Home
         </Link>
       </PortalHeader>
-      <main id="portal-content" tabIndex={-1} className="portal-ui flex-1 max-w-5xl w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+      <main id="portal-content" tabIndex={-1} className="portal-ui flex-1 max-w-5xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
         <div className="flex flex-col gap-gutter-xs">
           <div className="inline-flex items-center gap-gutter-xs text-primary dark:text-primary">
             <MaterialIcon name="diamond" filled className="text-body-sm" />
             <span className="font-label text-label-sm uppercase tracking-widest text-on-surface-variant dark:text-on-surface-variant">
-              Homies Gym Rate · Open Daily 6AM – 10PM
+              My Fitness Gym Rate · Open Daily 6AM – 10PM
             </span>
           </div>
           <h1 className="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface dark:text-on-surface">
             Book Your Gym Pass &amp; Trainer
           </h1>
-          <p className="font-body text-body-md text-on-surface-variant dark:text-on-surface-variant max-w-2xl">
+          <p className="font-body text-body-md text-on-surface-variant dark:text-on-surface-variant max-w-xl">
             Choose a daily or monthly gym pass, or reserve personal training. Pay the gym owner in person.
           </p>
         </div>
@@ -49,7 +49,7 @@ export const PublicBookingPage: React.FC<PublicBookingPageProps> = ({ className 
             to="/"
             className="font-display text-headline-sm italic font-black tracking-tight text-primary dark:text-primary uppercase"
           >
-            {BRAND.name}
+            MY FITNESS GYM
           </Link>
           <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
             {BRAND.footerSchedule}

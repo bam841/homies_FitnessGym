@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './portal.css';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { BRAND, DASHBOARD_NAV_ITEMS } from '../data/mockData';
+import { DASHBOARD_NAV_ITEMS } from '../data/mockData';
 import { SignOutButton } from './SignOutButton';
 import { MaterialIcon } from './MaterialIcon';
 
@@ -23,6 +23,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 }) => {
   const location = useLocation();
   const { profile } = useAuth();
+  const [navigationSearch, setNavigationSearch] = useState('');
 
 
   return (
@@ -39,7 +40,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 aria-hidden="true"
               />
               <span className="font-display text-headline-sm italic leading-tight tracking-tight text-on-surface dark:text-on-surface uppercase">
-                {BRAND.name}
+                MY FITNESS
               </span>
             </Link>
           </div>
@@ -79,10 +80,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-surface dark:bg-surface border-b border-outline-variant dark:border-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
-          {onSearchChange && <div className="min-w-0 flex-[1_1_14rem] max-w-xl">
+        <header className="dashboard-topbar min-h-[72px] bg-surface dark:bg-surface border-b border-outline-variant dark:border-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          {<div className="relative min-w-0 flex-[1_1_14rem] max-w-xl">
               <label htmlFor="dashboard-search" className="sr-only">
-                {searchAriaLabel}
+                {searchAriaLabel ?? 'Search dashboard pages'}
               </label>
               <div className="relative flex items-center">
                 <MaterialIcon
@@ -93,12 +94,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                   id="dashboard-search"
                   type="search"
                   name="search"
-                  value={searchValue}
-                  onChange={(event) => onSearchChange(event.target.value)}
-                  placeholder={searchPlaceholder}
+                  value={onSearchChange ? searchValue : navigationSearch}
+                  onChange={(event) => (onSearchChange ?? setNavigationSearch)(event.target.value)}
+                  placeholder={searchPlaceholder ?? 'Search dashboard pages…'}
                   className="w-full bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant rounded pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-on-surface dark:text-on-surface placeholder:text-on-surface-variant dark:placeholder:text-on-surface-variant focus:border-primary dark:focus:border-primary focus:ring-primary"
                 />
               </div>
+              {!onSearchChange && navigationSearch && <nav aria-label="Search results" className="absolute inset-x-0 top-full z-30 mt-1 grid rounded border border-outline-variant bg-surface-container p-gutter-sm shadow-xl">
+                {DASHBOARD_NAV_ITEMS.filter(item=>item.label.toLowerCase().includes(navigationSearch.toLowerCase())).map(item=><Link key={item.id} to={item.to} onClick={()=>setNavigationSearch('')} className="rounded px-gutter-md py-gutter-sm hover:bg-primary hover:text-on-primary">{item.label}</Link>)}
+                {!DASHBOARD_NAV_ITEMS.some(item=>item.label.toLowerCase().includes(navigationSearch.toLowerCase())) && <p role="status" className="p-gutter-sm">No matching pages.</p>}
+              </nav>}
           </div>}
           <div className="ml-auto flex min-w-0 items-center gap-gutter-sm">
             <span className="grid size-9 shrink-0 place-items-center rounded-full border border-primary text-primary" aria-hidden="true">

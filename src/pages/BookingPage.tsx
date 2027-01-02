@@ -1,3 +1,4 @@
+import { PortalSkeleton } from '../components/PortalSkeleton';
 import { useEffect, useState } from 'react';
 import { DashboardLayout } from '../components/DashboardLayout';
 import { PanelHeader } from '../components/PanelHeader';
@@ -5,7 +6,7 @@ import { StatusPill } from '../components/StatusPill';
 import { TrainingRequests } from '../components/TrainingRequests';
 import { formatPeso } from '../hooks/useMembershipBooking';
 import { manilaDateTime } from '../lib/trainingBooking';
-import { OwnerPanel } from '../components/OwnerPanel';
+import { OwnerPanel, ownerInput } from '../components/OwnerPanel';
 import { PlanSelectionCard } from '../components/PlanSelectionCard';
 import { MEMBERSHIP_PLANS } from '../data/mockData';
 import { CoachAvailability } from '../components/CoachAvailability';
@@ -109,12 +110,15 @@ export function BookingPage() {
         </div>
         <div className="grid items-start gap-gutter-lg lg:grid-cols-3">
           <div className="lg:col-span-2"><OwnerPanel title="Member Booking Details">
-            {selected ? <dl className="grid gap-gutter-md sm:grid-cols-2">
-              <div><dt className="text-body-sm text-on-surface-variant">Member</dt><dd>{selected.users?.full_name}</dd></div>
-              <div><dt className="text-body-sm text-on-surface-variant">Email</dt><dd className="break-all">{selected.users?.email}</dd></div>
-              <div><dt className="text-body-sm text-on-surface-variant">Requested plan</dt><dd>{selected.plan_name}</dd></div>
-              <div><dt className="text-body-sm text-on-surface-variant">Payment method</dt><dd>Cash at the gym</dd></div>
-            </dl> : <p className="text-on-surface-variant">Select a pending request below to review the member’s booking and confirm cash payment.</p>}
+            <div className="grid gap-gutter-md sm:grid-cols-2">
+              <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Member Full Name<input className={ownerInput+' text-body-md text-on-surface'} value={selected?.users?.full_name ?? ''} placeholder="Select a pending request below" readOnly /></label>
+              <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Email<input className={ownerInput+' text-body-md text-on-surface'} value={selected?.users?.email ?? ''} placeholder="Member email" readOnly /></label>
+              <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Requested Pass<input className={ownerInput+' text-body-md text-on-surface'} value={selected?.plan_name ?? plan?.name ?? ''} readOnly /></label>
+              <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Payment Deadline<input className={ownerInput+' text-body-md text-on-surface'} value={selected?.hold_until ? manilaDateTime.format(new Date(selected.hold_until)) : 'Select a request'} readOnly /></label>
+              <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Booking Status<input className={ownerInput+' text-body-md text-on-surface'} value={selected ? status(selected) : 'Awaiting selection'} readOnly /></label>
+              <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Payment Method<input className={ownerInput+' text-body-md text-on-surface'} value="Cash at the gym" readOnly /></label>
+            </div>
+            <p className="border-t border-outline-variant pt-gutter-md text-body-sm text-on-surface-variant">Select a pending request below to review and confirm payment.</p>
           </OwnerPanel></div>
           <OwnerPanel title="Booking Summary">
             <dl className="grid gap-gutter-md">
@@ -137,7 +141,7 @@ export function BookingPage() {
           </section>
         )}
         {error && <p role="alert" className="text-error">{error}</p>}
-        {loading && <p role="status">Loading bookings…</p>}
+        {loading && <PortalSkeleton label="Loading bookings…" />}
         {!loading && [
           { title: 'Pending Pass Requests', pending: true, items: matches.filter((row) => status(row) === 'Pending') },
           { title: 'Recent Pass Decisions', pending: false, items: matches.filter((row) => status(row) !== 'Pending') },

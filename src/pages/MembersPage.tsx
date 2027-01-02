@@ -1,3 +1,4 @@
+import { PortalSkeleton } from '../components/PortalSkeleton';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DashboardLayout } from '../components/DashboardLayout';
@@ -61,21 +62,22 @@ export function MembersPage() {
   return (
     <DashboardLayout searchPlaceholder="Search by name or email" searchAriaLabel="Search members" searchValue={search} onSearchChange={setSearch}>
       <div className="grid gap-gutter-lg">
-        <PanelHeader title="Gym members directory" subtitle="View official members and their current gym access." />
-        <Link to="/admin/bookings" className="justify-self-start text-primary underline">Review pending pass payments</Link>
-        {loading && <p role="status">Loading members…</p>}
+        <PanelHeader title="Gym Members Directory" subtitle="View official members and their current gym access." />
+
+        {loading && <PortalSkeleton label="Loading members…" />}
         {error && <p role="alert" className="text-error">The members directory could not be loaded.</p>}
         {!loading && !error && (
           <section className="grid gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
             <div className="flex flex-wrap justify-between gap-gutter-sm">
-              <p className="font-mono text-body-sm text-on-surface-variant">Showing {filtered.length} of {members.length} members</p>
-              <div role="group" aria-label="Member status filter" className="flex gap-gutter-xs">
+              <label className="w-full sm:w-96"><span className="sr-only">Filter roster by name or email</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search members by name or email…" className="w-full rounded border-outline-variant bg-surface text-body-md" /></label>
+              <div role="group" aria-label="Member status filter" className="flex items-center gap-gutter-xs">
                 {['all','active','expiring'].map(value=><button key={value} type="button" aria-pressed={statusFilter===value} onClick={()=>setStatusFilter(value)}
                   className={`rounded px-gutter-sm py-gutter-xs text-label-sm ${statusFilter===value?'bg-primary text-on-primary':'bg-surface-container-high'}`}>{value==='all'?'All Members':value==='active'?'Active':'Expiring Soon'}</button>)}
               </div>
             </div>
+            <div className="flex flex-wrap justify-between gap-gutter-sm text-body-sm text-on-surface-variant"><span>Showing {filtered.length} of {members.length} members</span><Link to="/admin/bookings" className="text-primary hover:underline">Review pending pass payments</Link></div>
             <div className="overflow-x-auto">
-            {filtered.length ? <table className="w-full text-left">
+            {filtered.length ? <table className="w-full min-w-[640px] text-left">
               <thead><tr><th scope="col">Member</th><th scope="col">Annual membership</th><th scope="col">Gym access</th></tr></thead>
               <tbody>
                 {filtered.map((member) => {

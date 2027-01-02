@@ -77,9 +77,9 @@ export function InventoryPage() {
     <DashboardLayout searchPlaceholder="Search products or SKUs…" searchAriaLabel="Search inventory" searchValue={search} onSearchChange={setSearch}>
       <PanelHeader title="Inventory & Gym Necessities" subtitle="Manage products, restock inventory, and record cash sales." />
       <dl className="grid gap-gutter-md sm:grid-cols-3">
-        <OwnerMetric label="Tracked SKUs" value={products.length} />
-        <OwnerMetric label="Low stock" value={lowCount} />
-        <OwnerMetric label="Units in stock" value={products.reduce((total, product) => total + product.stock_qty, 0)} />
+        <OwnerMetric label="Total SKUs Tracked" value={products.length} note={`${products.length-lowCount} healthy stock`} />
+        <OwnerMetric label="Low Stock Alerts" value={<span className="text-error">{lowCount}</span>} note="Reorder recommended today" />
+        <OwnerMetric label="Units in stock" value={products.reduce((total, product) => total + product.stock_qty, 0)} note="Across the supply ledger" />
       </dl>
       {message && <p role="status">{message}</p>}
       {(error || loadError) && <p role="alert" className="text-error">{error || loadError}</p>}
@@ -112,26 +112,25 @@ export function InventoryPage() {
           </div>
         </form>
       </OwnerPanel>}
-      <OwnerPanel title="Full Supply Ledger">
-        <div className="flex flex-wrap items-end justify-between gap-gutter-sm">
-          <label>Stock filter<select className={ownerInput} value={filter} onChange={(event) => setFilter(event.target.value)}>
-            <option value="all">All stock</option><option value="low">Low stock</option>
-            {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-          </select></label>
-          <button className={ownerAction} disabled={working} onClick={() => { setEditing('new'); setSelected(undefined); }}>Add product</button>
+      <section className="grid min-w-0 gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
+        <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <h2 className="font-headline text-headline-sm">Full Supply Ledger</h2>
+          <div className="flex flex-wrap items-center gap-gutter-xs"><div role="group" aria-label="Stock filter">{['all','low'].map(value=><button key={value} type="button" aria-pressed={filter===value} onClick={()=>setFilter(value)} className={`rounded px-gutter-md py-gutter-xs text-label-md ${filter===value?'bg-primary text-on-primary':'bg-surface-container-high text-on-surface-variant'}`}>{value==='all'?'All':'Low Stock'}</button>)}</div>
+          <button className="rounded border border-outline-variant px-gutter-sm py-gutter-xs text-label-md hover:text-primary" disabled={working} onClick={() => { setEditing('new'); setSelected(undefined); }}>Add product</button></div>
         </div>
         {visible.length ? <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Inventory table">
           <table className="w-full text-left">
-            <thead><tr><th>Product</th><th>Category</th><th>In stock</th><th>Reorder level</th><th>Unit price</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Product</th><th>Category</th><th>In stock</th><th>Reorder level</th><th>Unit price</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>{visible.map((product) => (
               <tr key={product.id} className="border-t border-outline-variant">
                 <td className="py-gutter-sm pr-gutter-sm"><p>{product.name}</p><p className="font-mono text-label-sm text-on-surface-variant">{product.sku}</p></td>
                 <td className="pr-gutter-sm text-on-surface-variant">{categories[product.category]}</td>
-                <td className="pr-gutter-sm tabular-nums">{product.stock_qty} {product.stock_qty <= product.reorder_level && <StatusPill tone="warning" label="Low stock" />}</td>
+                <td className="pr-gutter-sm tabular-nums">{product.stock_qty}</td>
                 <td className="pr-gutter-sm tabular-nums">{product.reorder_level}</td>
                 <td className="pr-gutter-sm tabular-nums">{formatPeso(product.selling_price)}</td>
-                <td><div className="flex flex-wrap gap-gutter-sm">
-                  {(['sale', 'restock'] as const).map((action) => <button key={action} type="button" className="text-primary underline disabled:opacity-50" disabled={working || (action === 'sale' && (!product.stock_qty || !product.selling_price))}
+                <td className="pr-gutter-sm"><StatusPill tone={product.stock_qty <= product.reorder_level ? 'error' : 'primary'} label={product.stock_qty <= product.reorder_level ? 'Low Stock' : 'In Stock'} /></td>
+                <td><div className="flex flex-wrap justify-end gap-gutter-sm">
+                  {(['sale', 'restock'] as const).map((action) => <button key={action} type="button" className="rounded border border-primary px-gutter-sm py-gutter-xs font-label text-label-sm text-primary disabled:opacity-50" disabled={working || (action === 'sale' && (!product.stock_qty || !product.selling_price))}
                     onClick={() => { setQuantity('1'); setSelected({ product, action }); setEditing(undefined); setMessage(''); }}>{action === 'sale' ? 'Sell' : 'Restock'}</button>)}
                   <button type="button" className="text-primary underline" disabled={working} onClick={() => { setEditing(product); setSelected(undefined); }}>Edit</button>
                 </div></td>
@@ -139,7 +138,7 @@ export function InventoryPage() {
             ))}</tbody>
           </table>
         </div> : <p>{revision ? 'No matching products.' : 'No products to display.'}</p>}
-      </OwnerPanel>
+      </section>
     </DashboardLayout>
   );
 }

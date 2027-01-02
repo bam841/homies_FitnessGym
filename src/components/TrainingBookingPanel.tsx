@@ -1,3 +1,4 @@
+import { PortalSkeleton } from './PortalSkeleton';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { TRAINER_PACKAGES, type TrainerPackageKey } from '../data/mockData';
@@ -130,17 +131,16 @@ export function TrainingBookingPanel() {
           }))}
           selectedTrainerId={coachSlug}
           onSelectTrainer={(slug) => { setCoachSlug(slug); setSelected([]); setReceipt(undefined); setError(''); }}
-        />
-      </fieldset>
+        >
       {pkg !== 'none' && rates[pkg] !== undefined && coach && !receipt && (
-        <section className="grid gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
-          <h3 className="font-headline text-headline-sm">{coach.full_name} · Availability</h3>
+        <section className="grid gap-gutter-md border-t border-outline-variant pt-gutter-md">
+          <h3 className="font-headline text-headline-sm">2. {coach.full_name} — Synced Availability</h3>
           <div className="grid items-start gap-gutter-lg">
             <BookingCalendar id="training-day" coachId={coach.id} day={day} onChange={setDay} disabled={pending}>
             <div className="grid gap-gutter-md rounded border border-outline-variant bg-surface p-gutter-md">
               <h4 className="font-label">Choose two-hour sessions</h4>
               {slotError ? <p role="alert" className="text-error">{slotError}</p> : day && (slots === null
-                ? <p role="status">Loading available times…</p>
+                ? <PortalSkeleton label="Loading available times…" />
                 : slots.length ? (
                   <div role="group" aria-label="Available training times" className="grid gap-gutter-xs">
                     {slots.map((start) => {
@@ -171,6 +171,8 @@ export function TrainingBookingPanel() {
           </button>
         </section>
       )}
+        </TrainerBookingSelector>
+      </fieldset>
       {receipt && (
         <section aria-label="Training booking reference" className="grid gap-gutter-xs rounded-md border border-primary bg-surface-container p-gutter-lg">
           <p role="status">{trainingStatus(receipt,now)} · {formatPeso(receipt.price)}</p>

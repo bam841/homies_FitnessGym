@@ -1,8 +1,8 @@
+import { PortalSkeleton } from '../components/PortalSkeleton';
 import { useEffect, useState } from 'react';
 import { BookingCalendar } from '../components/BookingCalendar';
 import { DashboardLayout } from '../components/DashboardLayout';
 import { PanelHeader } from '../components/PanelHeader';
-import { StatusPill } from '../components/StatusPill';
 import { TrainingRequests } from '../components/TrainingRequests';
 import { WeeklyCoachSchedule } from '../components/WeeklyCoachSchedule';
 import { useCoachSlots } from '../hooks/useCoachSlots';
@@ -43,16 +43,16 @@ export function TrainerSchedulePage() {
     <DashboardLayout searchPlaceholder="Search trainers…" searchAriaLabel="Search trainers" searchValue={search} onSearchChange={setSearch}>
       <PanelHeader title="Trainers & Session Schedule" subtitle="Select a trainer to check availability and review training payments." />
       {error ? <p role="alert" className="text-error">{error}</p> : !visible
-        ? <p role="status">Loading trainers…</p>
+        ? <PortalSkeleton label="Loading trainers…" />
         : visible.length ? (
           <div role="group" aria-label="Choose a trainer" className="grid gap-gutter-md md:grid-cols-2 xl:grid-cols-3">
             {visible.map((coach) => (
               <button key={coach.id} type="button" aria-pressed={selected?.id === coach.id}
                 onClick={() => setCoachId(coach.id)}
-                className={`grid gap-gutter-xs rounded-md border bg-surface-container p-gutter-md text-left hover:border-primary ${selected?.id === coach.id ? 'border-primary' : 'border-outline-variant'}`}>
-                <span className="font-headline text-body-lg font-bold">{coach.full_name}</span>
+                className={`grid gap-gutter-xs min-h-[126px] rounded-md border bg-surface-container p-gutter-lg text-left hover:border-primary ${selected?.id === coach.id ? 'border-2 border-primary' : 'border-outline-variant'}`}>
+                <span className="font-headline text-headline-sm">{coach.full_name}</span>
                 <span className="text-body-sm text-on-surface-variant">{coach.specialty}</span>
-                <span className="justify-self-start"><StatusPill label={coach.is_available ? 'Taking bookings' : 'Unavailable'} tone={coach.is_available ? 'primary' : 'warning'} /></span>
+                <span className={`text-label-md ${selected?.id === coach.id ? 'text-primary' : 'text-on-surface-variant'}`}>{!coach.is_available ? 'Unavailable' : selected?.id === coach.id ? 'Viewing calendar schedule' : 'Click to view calendar'}</span>
               </button>
             ))}
           </div>
@@ -69,7 +69,7 @@ export function TrainerSchedulePage() {
               {slotError ? <p role="alert" className="text-error">{slotError}</p>
                 : !day ? <p>Select a date.</p>
                 : !selected.is_available ? <p>This trainer is unavailable.</p>
-                : !slots ? <p role="status">Loading available times…</p>
+                : !slots ? <PortalSkeleton label="Loading available times…" />
                 : slots.length ? <ul className="flex flex-wrap gap-gutter-xs">{slots.map((start) => (
                   <li key={start} className="rounded border border-primary px-gutter-sm py-gutter-xs text-primary">
                     <time dateTime={start}>{manilaTime.format(new Date(start))}</time>

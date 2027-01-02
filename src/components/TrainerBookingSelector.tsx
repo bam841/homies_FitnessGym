@@ -1,5 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import type {
   PersonalTrainer,
   TrainerPackageKey,
@@ -9,6 +8,7 @@ import { MaterialIcon } from './MaterialIcon';
 import { StatusPill } from './StatusPill';
 
 export interface TrainerBookingSelectorProps {
+  readonly children?: React.ReactNode;
   readonly trainerPackages: readonly TrainerPackageOption[];
   readonly trainerPackageKey: TrainerPackageKey;
   readonly onSelectTrainerPackage: (key: TrainerPackageKey) => void;
@@ -18,6 +18,7 @@ export interface TrainerBookingSelectorProps {
 }
 
 export const TrainerBookingSelector: React.FC<TrainerBookingSelectorProps> = ({
+  children,
   trainerPackages,
   trainerPackageKey,
   onSelectTrainerPackage,
@@ -30,7 +31,7 @@ export const TrainerBookingSelector: React.FC<TrainerBookingSelectorProps> = ({
       aria-label="Personal trainer booking options"
       className="bg-surface-container dark:bg-surface-container border border-outline-variant dark:border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg"
     >
-      <div className="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant dark:border-outline-variant pb-gutter-sm">
+      <div className="flex flex-wrap items-center justify-between gap-gutter-md">
         <div className="flex flex-col gap-gutter-xs">
           <h2 className="font-headline text-headline-sm text-on-surface dark:text-on-surface">
             Personal Trainer Add-On (Optional)
@@ -60,8 +61,8 @@ export const TrainerBookingSelector: React.FC<TrainerBookingSelectorProps> = ({
               onClick={() => onSelectTrainerPackage(pkg.key)}
               className={
                 isSelected
-                  ? 'text-left bg-surface dark:bg-surface border-2 border-primary dark:border-primary rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm transition-colors duration-state-change'
-                  : 'text-left bg-surface dark:bg-surface border border-outline-variant dark:border-outline-variant hover:border-primary dark:hover:border-primary rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm transition-colors duration-state-change'
+                  ? 'min-h-[158px] text-left bg-surface dark:bg-surface border-2 border-primary dark:border-primary rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm transition-colors duration-state-change'
+                  : 'min-h-[158px] text-left bg-surface dark:bg-surface border border-outline-variant dark:border-outline-variant hover:border-primary dark:hover:border-primary rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm transition-colors duration-state-change'
               }
             >
               <div className="flex items-start justify-between gap-gutter-sm">
@@ -94,13 +95,13 @@ export const TrainerBookingSelector: React.FC<TrainerBookingSelectorProps> = ({
       </div>
 
       {trainerPackageKey !== 'none' ? (
-        <div className="flex flex-col gap-gutter-md pt-gutter-sm border-t border-outline-variant dark:border-outline-variant">
+        <div className="flex flex-col gap-gutter-sm pt-gutter-md border-t border-outline-variant dark:border-outline-variant">
           <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <span className="font-label text-label-md text-on-surface dark:text-on-surface">
-              Select an Available Trainer
+            <span className="font-headline text-headline-sm text-on-surface dark:text-on-surface">
+              1. Choose your trainer
             </span>
             <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
-              Unavailable coaches cannot be booked until slots reopen
+              Selecting a trainer reveals their live synced availability
             </span>
           </div>
 
@@ -108,58 +109,19 @@ export const TrainerBookingSelector: React.FC<TrainerBookingSelectorProps> = ({
             {trainers.map((trainer) => {
               const isSelected = selectedTrainerId === trainer.id && trainer.available;
               return (
-                <div
-                  key={trainer.id}
-                  className={
-                    !trainer.available
-                      ? 'bg-surface dark:bg-surface border border-outline-variant dark:border-outline-variant rounded-md p-gutter-md flex items-center gap-gutter-md opacity-55'
-                      : isSelected
-                        ? 'bg-surface dark:bg-surface border-2 border-primary dark:border-primary rounded-md p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change'
-                        : 'bg-surface dark:bg-surface border border-outline-variant dark:border-outline-variant hover:border-primary dark:hover:border-primary rounded-md p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change'
-                  }
-                >
-                  <div className="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-gutter-xs">
-                      <span className="font-headline text-body-lg font-bold text-on-surface dark:text-on-surface truncate">
-                        {trainer.name}
-                      </span>
-                      <StatusPill
-                        label={trainer.available ? 'Available' : 'Unavailable'}
-                        tone={trainer.available ? 'primary' : 'error'}
-                      />
-                    </div>
-                    <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant truncate">
-                      {trainer.role}
-                    </span>
-                    <div className="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs">
-                      <Link
-                        to={`/trainers/${trainer.id}`}
-                        className="font-label text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary underline"
-                      >
-                        View background
-                      </Link>
-                      <button
-                        type="button"
-                        disabled={!trainer.available}
-                        onClick={() => onSelectTrainer(trainer.id)}
-                        className={
-                          !trainer.available
-                            ? 'px-gutter-sm py-gutter-xs rounded bg-surface-container-high dark:bg-surface-container-high text-on-surface-variant dark:text-on-surface-variant font-label text-label-sm cursor-not-allowed'
-                            : isSelected
-                              ? 'px-gutter-md py-gutter-xs rounded bg-primary dark:bg-primary text-on-primary dark:text-on-primary font-label text-label-sm'
-                              : 'px-gutter-md py-gutter-xs rounded border border-primary dark:border-primary text-primary dark:text-primary hover:bg-primary dark:hover:bg-primary hover:text-on-primary dark:hover:text-on-primary font-label text-label-sm transition-colors duration-state-change'
-                        }
-                      >
-                        {!trainer.available ? 'Booked' : isSelected ? 'Selected' : 'Select Coach'}
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                <button key={trainer.id} type="button" disabled={!trainer.available} aria-pressed={isSelected}
+                  onClick={() => onSelectTrainer(trainer.id)}
+                  className={`grid min-h-24 gap-gutter-xs rounded-md border p-gutter-md text-left disabled:opacity-50 ${isSelected ? 'border-2 border-primary bg-surface' : 'border-outline-variant bg-surface-container-high hover:border-primary'}`}>
+                  <span className="flex items-center justify-between gap-gutter-xs"><span className="font-label text-body-md font-bold">{trainer.name}</span><MaterialIcon name={isSelected?'check_circle':'radio_button_unchecked'} className={`text-body-md ${isSelected?'text-primary':'text-on-surface-variant'}`} /></span>
+                  <span className="text-body-sm text-on-surface-variant">{trainer.role}</span>
+                  <span className={`text-label-md ${isSelected?'text-primary':'text-on-surface-variant'}`}>{!trainer.available?'Unavailable':isSelected?'Showing synced schedule below':'Click to view schedule'}</span>
+                </button>
               );
             })}
           </div>
         </div>
       ) : null}
+      {children}
     </section>
   );
 };

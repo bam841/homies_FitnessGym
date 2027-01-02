@@ -1,3 +1,4 @@
+import { PortalSkeleton } from '../components/PortalSkeleton';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { DashboardLayout } from '../components/DashboardLayout';
 import { MaterialIcon } from '../components/MaterialIcon';
@@ -33,6 +34,7 @@ const messages: Record<CheckIn['status'], string> = {
 
 export function CheckInPage() {
   const { profile } = useAuth();
+  const [search, setSearch] = useState('');
   const [input, setInput] = useState('');
   const [checkout, setCheckout] = useState(false);
   const [camera, setCamera] = useState(false);
@@ -146,13 +148,13 @@ export function CheckInPage() {
   const admitted = result?.status === 'checked_in' || result?.status === 'checked_out';
 
   return (
-    <DashboardLayout>
+    <DashboardLayout searchPlaceholder="Search check-in logs by member name…" searchAriaLabel="Search check-in history" searchValue={search} onSearchChange={setSearch}>
       <PanelHeader title="QR Check-in Log" subtitle="Choose entry or checkout, then scan the customer’s rotating QR code."
         showBackLink={admin} />
       <div className="grid items-start gap-gutter-lg lg:grid-cols-[2fr_3fr]">
         <section className="grid min-w-0 gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
           <div className="flex flex-wrap items-center justify-between gap-gutter-xs">
-            <h2 className="font-headline text-headline-sm">Front-desk Scanner</h2>
+            <h2 className="font-headline text-headline-sm">Admin QR Scanner</h2>
             <button type="button" className="rounded border border-outline-variant px-gutter-md py-gutter-sm hover:border-primary hover:text-primary"
               onClick={() => { setCameraError(''); setCamera((active) => !active); }}>
               {camera ? 'Stop camera' : 'Start camera'}
@@ -165,12 +167,12 @@ export function CheckInPage() {
               {exit ? 'Checkout' : 'Entry'}
             </button>)}
           </div>
-          <div className="grid min-h-48 place-items-center overflow-hidden rounded border border-dashed border-outline bg-surface p-gutter-md text-center">
+          <div className="grid min-h-[200px] place-items-center overflow-hidden rounded border border-outline-variant bg-surface p-gutter-md text-center">
             <div id="homies-check-in-camera" className={camera ? 'w-full max-w-sm overflow-hidden' : 'hidden'} />
             {!camera && (
               <div className="grid justify-items-center gap-gutter-sm text-on-surface-variant">
-                <MaterialIcon name="qr_code_scanner" className="text-headline-lg-mobile text-primary" />
-                <p>Scan with the camera or a USB or Bluetooth QR scanner.</p>
+                <MaterialIcon name="qr_code_scanner" className="text-[56px] text-primary" />
+                <p className="text-body-sm">Point the camera at a member QR pass, or scan with a USB or Bluetooth QR scanner.</p>
               </div>
             )}
           </div>
@@ -197,13 +199,13 @@ export function CheckInPage() {
         </section>
       </div>
       <section className="grid min-w-0 gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
-        <h2 className="font-headline text-headline-sm">Today’s Check-in History</h2>
+        <h2 className="font-headline text-headline-sm">Today's QR Check-in History</h2>
         {historyError ? <p role="alert" className="text-error">{historyError}</p> : !history
-          ? <p role="status">Loading check-in history…</p>
+          ? <PortalSkeleton label="Loading check-in history…" />
           : history.length ? (
             <table className="w-full text-left">
               <thead><tr><th scope="col">Time (Manila)</th>{admin && <th scope="col">Customer</th>}<th scope="col">Status</th></tr></thead>
-              <tbody>{history.map((visit) => (
+              <tbody>{history.filter(visit=>(visit.customer?.full_name??'').toLowerCase().includes(search.toLowerCase())).map((visit) => (
                 <tr key={visit.id} className="border-t border-outline-variant">
                   <td className="py-gutter-sm">
                     <time dateTime={visit.checked_in_at}>{manilaTime.format(new Date(visit.checked_in_at))}</time>

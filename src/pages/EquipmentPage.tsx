@@ -92,15 +92,15 @@ export function EquipmentPage() {
         </form>
       </OwnerPanel>}
       {visible.length ? <div className="grid gap-gutter-md md:grid-cols-2 xl:grid-cols-3">
-        {visible.map((item) => <OwnerPanel key={item.id} title={item.name}>
-          <p>{item.zone}</p>
-          <div><StatusPill label={item.status === 'operational' ? 'Operational' : 'Maintenance'} tone={item.status === 'operational' ? 'primary' : 'warning'} /></div>
-          {item.notice && <p className="break-words">{item.notice}</p>}
-          <div className="flex flex-wrap gap-gutter-sm">
+        {visible.map((item) => <section key={item.id} className={`flex min-h-[196px] flex-col gap-gutter-sm rounded-md border bg-surface-container p-gutter-lg ${item.status==='maintenance'?'border-error':'border-outline-variant'}`}>
+          <div className="flex items-center justify-between gap-gutter-sm"><h2 className="font-headline text-headline-sm">{item.name}</h2><StatusPill label={item.status==='operational'?'Active':'Maintenance'} tone={item.status==='operational'?'primary':'error'} /></div>
+          <p className="text-body-sm text-on-surface-variant">{item.zone}</p>
+          {item.notice && <p className="break-words text-body-sm text-on-surface-variant">{item.notice}</p>}
+          <div className="mt-auto flex flex-wrap justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-sm">
             <button type="button" className={ownerSecondary} disabled={working} onClick={() => { setEditing(item); setRepair(undefined); }}>Edit status</button>
             <button type="button" className={ownerSecondary} disabled={working} onClick={() => { setRepair(item); setEditing(undefined); }}>Record repair</button>
           </div>
-        </OwnerPanel>)}
+        </section>)}
       </div> : <p>No equipment to display.</p>}
     </DashboardLayout>
   );

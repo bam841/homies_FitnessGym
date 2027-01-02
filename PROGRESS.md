@@ -1,5 +1,23 @@
 # Implementation progress
 
+## Stitch fidelity correction · 2027-01-02
+
+Reopened the live Stitch project `8469608222035678128` and confirmed its latest canvas revision is still `2027-01-01T06:56:45.437420Z`: 12 labeled portals plus landing. Read the architecture PDF and release-check skill before editing. Existing working-tree changes were preserved.
+
+Acceptance checks: reproduce the labeled reference composition at 1280px; retain working authentication, payments, bookings, inventory and scanning; contain horizontal scrolling at 390/768/1024/1440/1920; retain React/TypeScript/Tailwind and server-backed values. Functional and responsive checks pass; strict visual equivalence is not complete.
+
+Corrections made:
+- Extracted the original embedded overview photos into `public/images/stitch/`. Restored the three-card metrics row, reference column proportions, compact rail, category cards, inventory columns, filter buttons and restock rows.
+- Matched portal wordmarks, header profile treatment, button typography and table header spacing. Added functional dashboard navigation search where no page-specific search exists.
+- Combined the public trainer options and calendar into the same bordered panel; restored full-card trainer selection, compact month navigation and adjacent-month cells. Removed the nested duplicate availability popover.
+- Restored member booking/training grouping, framed the real black-on-white QR, displayed remaining access days, and matched attendance-cell treatment. Retained the live rotating token and actual attendance.
+- Restored inventory status columns and filters, finance metric ordering and signed amount colors, equipment card proportions/status borders, booking-detail fields, trainer card sizing and next-session column, scanner styling/search, and settings field grouping.
+- Expanded screenshot-only equipment/member fixtures and corrected inventory fixture categories. Native captures and side-by-side comparisons now include the full page rather than truncating at the reference height.
+
+Verification: `npm ci`, `npm run dev`, `npm run typecheck`, `npm run build`, `npm run test:database`, and `HOMIES_CHROMIUM_PATH=/tmp/chromium HOMIES_UI_STAGE=after npm run test:auth-browser` passed. Regenerated comparisons with `scripts/compare-ui.mjs`. Individually inspected all 12 final native portal captures, the overview comparison, public booking mobile and historical registration mobile. Automated overflow checks passed at all five widths. The existing bundle-size warning remains. Live `test:supabase` was not run: the required authorized disposable environment variables are absent. No remote data, migrations, or deployment were changed.
+
+**Resume here — visual matching remains active:** Use `ui-verification/index.html` to inspect remaining differences. The directory still has fewer columns; admin-assisted booking/session assignment and global settings editing lack the current application contracts; dashboard budget/target and some member metrics differ; live records and control states change page heights. Do not describe the entire interface as a pixel-identical copy or advance the release gate. Resolve these gaps against the labeled references without inventing live financial/identity data or making prototype buttons appear functional.
+
 ## UI reconstruction · latest Stitch revision
 
 Retrieved project 8469608222035678128 updated 2027-01-01T06:56:45Z. Cached the 12 portal HTML references and rendered reference PNGs. Preserved prior exported references. UI_MAPPING.md records actual screen IDs, routes, sections and evidence.
@@ -89,3 +107,23 @@ Acceptance checks and results:
 - **Scheduling:** Sessions last two hours and end by 8 PM. Coaches manage unavailable dates and accept or reject the whole request. Customers select all 12 slots up front for packages. Both coach and owner payment approval must arrive within the same one-hour hold. Reject or expire the whole request and release slots together.
 - **Inventory and finance:** Keep payment and sale transactions idempotent. The owner alone adjusts counts and processes returns.
 - **Release:** Later gates include mobile check-in with camera denial and scanner fallback, query and transaction races, Manila-midnight checks, k6 on staging, monitoring, isolated restore, and rollback. Those gates have not run.
+
+## Frontend continuation — verification checkpoint
+
+Added reusable portal loading skeletons across booking, member, coach, directory, check-in and overview views; scoped error feedback, hover transitions and reduced-motion handling. Improved member summary typography and welcome copy. Calendar availability failures now display an error; Escape and changing months close the session popover. Screenshot capture now replaces stale after.png on each run.
+
+Typecheck, build, embedded database checks and the synthetic browser workflow passed. The browser run refreshed 12 portal captures at 390, 768, 1024, 1440 and 1920 px, with overflow assertions, and comparison images were regenerated. The member tablet screenshot was inspected in this continuation. This does not establish visual approval for all regenerated screenshots. The production bundle still emits the existing size warning.
+
+Frontend remains incomplete: all screens need final individual visual review, fuller populated fixtures are needed for empty training/weekly schedule states, trainer day management remains below the calendar, and remaining page composition differences in UI_MAPPING.md are unresolved. Registration still lacks a latest reference. Live verification still depends on authorized Supabase access and the previously recorded unapplied-contract investigation. No backend or migration changes were made.
+
+## Populated frontend preview follow-up
+
+Added `scripts/fixtures/portal-preview.mjs`, imported exclusively by Playwright. Preview captures now contain three trainers, six member records with active/expiring/expired terms, pending and approved pass requests, four training requests including 12-session packages and completed/missed sessions, blocked days, booked weekly slots, multiple inventory products and six financial entries. Corrected preview financial categories to existing report contracts. Preview data is enabled only while capturing and then discarded; it never enters the app bundle. Screen filtering via HOMIES_UI_SCREENS avoids unrelated recaptures.
+
+Inspected all 12 existing native Stitch comparisons and the historical registration reference. Corrected roster search placement, mobile roster column collapse, weekly time-column wrapping, trainer day-detail placement into the calendar popover, and registration split-panel proportions. Registration preserves Google-only authentication. Added historical registration to the screenshot inventory and gallery. The historical image asset is missing from its export; the app uses its existing licensed gym imagery.
+
+Typecheck and build passed (existing bundle warning). Populated browser captures and workflow checks passed at 390/768/1024/1440/1920; targeted follow-up captures cover changed tables and report fixtures. Visually inspected the updated trainer desktop, directory mobile, schedule tablet and registration mobile screenshots. Full individual review of every refreshed viewport is still pending; do not mark frontend fully complete. Remaining presentation differences include overview imagery/metric composition, customer calendar as a separate panel, and simplified member visit/access metrics. Reference controls requiring unsupported backend contracts remain omitted. Live Supabase verification and hardware/email checks remain deferred.
+
+### Active Stitch matching pass
+
+Dashboard changes in this pass: admin overview hero and rail proportions, coach title/metric treatment, member summary cards and streak labels, member booking content moved into the left rail, coach date details nested in the calendar, portal wordmark corrected to MY FITNESS, and the member header scan prototype interaction added as an informational toggle that leaves attendance untouched. The synthetic browser suite is running against the member screen; visual comparison must be inspected before claiming completion.

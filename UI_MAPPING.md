@@ -1,5 +1,15 @@
 # UI mapping
 
+## Latest correction — 2027-01-02
+
+Live project revision reconfirmed. The current `after.png` images and `comparison.png` files reflect the fidelity corrections recorded at the top of PROGRESS.md. All native portal captures were individually inspected, and the browser suite passed at 390/768/1024/1440/1920px. Full-page images now expose differences in content length instead of clipping them. This is not a claim of complete 1:1 fidelity.
+
+Resolved presentation gaps: overview KPI row and original photos; overview column proportions; public trainer/calendar grouping; duplicated availability popover; portal branding and account header; member booking grouping and remaining-days metric; compact table/controls; inventory status column; equipment card treatment; booking-detail fields; coach next-session column; scanner styling; settings field grouping.
+
+Remaining differences: directory columns; admin walk-in/pass creation and arbitrary trainer assignment controls; global settings saving; budget/goal and member metric semantics; variable record counts, prices, calendar state and page height. Current app mutations and live values remain authoritative. The inventory restock links open the real inventory workflow; they do not silently add the prototype's ten units. Settings threshold action opens real per-product management.
+
+The older checkpoint notes below are historical. See the latest PROGRESS.md entry for the current resume point.
+
 Latest Stitch project retrieved at 2027-01-01T06:56:45.437420Z. Existing exports preserved under ui-verification/references/legacy-export. Screenshots are rendered from the downloaded HTML, because Stitch returned no screenshot file resources.
 
 | Stitch screen | ID | Role | Route | Component | Reference | Required sections | Missing or incorrect sections | Implementation | Visual verification |
@@ -30,3 +40,13 @@ The latest canvas contains no registration screen or standalone POS/restock scre
 The live Supabase read-only diagnostic failed with OAuth token refresh failed. The ledger query requires declined_at and hold_until from prepared migration 20270101001000_pass_terms.sql. An unapplied migration is a candidate cause, not a verified remote finding. API failures remain visible.
 Admin-assisted purchases and arbitrary session assignment lack approved existing RPC contracts. The reference containers show review and approval of customer-submitted requests instead.
 Prototype budget targets, loyalty tiers, fabricated member numbers, and simulation controls are intentionally replaced with approved values and existing data.
+
+### Current verification checkpoint
+
+All 12 portal screenshots and comparisons were regenerated after shared skeleton and interaction updates. Browser workflow and overflow assertions passed at all five requested widths. Individual visual approval of every regenerated image is pending; existing partial statuses remain in effect. Populated training and weekly schedule fixtures still need expansion.
+
+### Populated preview review
+
+Registration `/register` now uses the historical `homies-brief/screens/registration.html` reference, recorded as `USER_01_Registration` in screens.json. Its 5:7 layout is adapted for Google-only authentication; no password or membership-activation form is restored. The source export is missing its image asset.
+
+All 12 existing comparisons were individually inspected in this follow-up. Roster search and mobile columns, weekly time wrapping and the trainer day popover were corrected. Populated fixtures now cover trainers, membership states, requests, packages, session outcomes, blocked dates, inventory and financial entries. Browser checks cover all five widths. Updated viewport images have not all received individual visual approval; prior partial statuses remain. Overview composition, customer calendar grouping and member metrics still differ from reference beyond the approved business adaptations.

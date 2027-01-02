@@ -57,11 +57,11 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       <PortalHeader>
         <Link to="/" className="hover:text-primary">Back to Home</Link>
       </PortalHeader>
-      <main id="portal-content" tabIndex={-1} className="portal-ui trainer-portal mx-auto grid max-w-7xl items-stretch gap-gutter-lg px-gutter-lg py-gutter-xl lg:grid-cols-2 lg:py-section-lg">
+      <main id="portal-content" tabIndex={-1} className="portal-ui trainer-portal mx-auto grid max-w-6xl items-stretch gap-gutter-lg px-gutter-lg py-gutter-xl lg:grid-cols-[5fr_7fr] lg:py-section-md">
         <div className="relative isolate flex min-h-64 flex-col justify-end overflow-hidden rounded-md border border-outline-variant p-gutter-lg sm:p-gutter-xl lg:min-h-[460px]">
           <img src={IMAGES.heroAthlete} alt="" className="absolute inset-0 -z-20 size-full object-cover object-right" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-surface via-surface/85 to-surface/20" />
-          <p className="max-w-md font-display text-display-lg-mobile uppercase text-balance lg:text-display-lg">
+          <p className="max-w-md font-display text-display-lg-mobile uppercase text-balance lg:text-headline-lg">
             Build Your Streak <span className="text-primary">From Day One</span>
           </p>
           <ul className="mt-gutter-md grid gap-gutter-xs text-body-sm">
@@ -113,9 +113,9 @@ export function AccountPage() {
       </PortalHeader>
       <main id="portal-content" tabIndex={-1} className="portal-ui trainer-portal mx-auto grid max-w-7xl gap-gutter-lg px-gutter-lg py-gutter-xl">
         <section className="grid gap-gutter-xs">
-          <h1 className="font-display text-headline-lg-mobile md:text-headline-lg">{coach ? 'Your Coaching Dashboard' : 'Your Account'}</h1>
-          <p className="break-words text-on-surface-variant">{profile?.full_name}</p>
-          {coach && <p>Manage your schedule and respond to training requests before their holds expire.</p>}
+          <h1 className="font-display text-headline-lg-mobile md:text-headline-lg">{coach ? `Coach ${profile?.full_name?.replace(/^Coach\s+/i, '').split(' ')[0] ?? ''}’s Client Hub` : 'Your Account'}</h1>
+          {!coach && <p className="break-words text-on-surface-variant">{profile?.full_name}</p>}
+          {coach && <p className="text-on-surface-variant">View all assigned clients, track remaining PT sessions, and accept incoming coaching requests.</p>}
           {(profile?.role === 'member' || profile?.role === 'customer') && (
             <Link to="/book" className="w-fit text-primary underline">Book a gym pass</Link>
           )}
