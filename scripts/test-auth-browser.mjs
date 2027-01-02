@@ -93,11 +93,11 @@ try {
       assert.equal(route.request().postDataJSON().p_plan_id, 2);
       return route.fulfill({ json: { id, plan_name: 'Monthly Pass', price: 1699, approved_at: null } });
     }
-    if (url.pathname === '/rest/v1/coaching_rates') {
-      return route.fulfill({ json: [{ package: 'single', price: 300 }, { package: 'promo12', price: 2000 }] });
-    }
     if (url.pathname === '/rest/v1/coaches') {
-      return route.fulfill({ json: [{ id, slug: 'diego-navarro', full_name: 'Coach Diego Navarro', specialty: 'Conditioning', is_available: true }] });
+      return route.fulfill({ json: [
+        { id, slug: 'diego-navarro', full_name: 'Coach Diego Navarro', specialty: 'Conditioning', is_available: true },
+        { id: 'coach-elena', slug: 'elena-cruz', full_name: 'Coach Elena Cruz', specialty: 'Athletic Conditioning', is_available: true },
+      ] });
     }
     if (url.pathname === '/rest/v1/rpc/coach_open_days') {
       const month = route.request().postDataJSON().p_month;
@@ -105,18 +105,8 @@ try {
     }
     if (url.pathname === '/rest/v1/rpc/available_coach_slots') {
       const input = route.request().postDataJSON();
-      assert.equal(input.p_coach, id);
+      assert([id, 'coach-elena'].includes(input.p_coach));
       return route.fulfill({ json: [{ starts_at: `${input.p_day}T10:00:00+08:00` }] });
-    }
-    if (url.pathname === '/rest/v1/rpc/request_coaching') {
-      const input = route.request().postDataJSON();
-      assert.equal(input.p_coach, id);
-      assert.equal(input.p_package, 'single');
-      assert.equal(input.p_starts.length, 1);
-      return route.fulfill({ json: {
-        id, package: 'single', price: 300, hold_until: new Date(Date.now() + 3600000).toISOString(),
-        approved_at: null, rejected_at: null, coach_accepted_at: null,
-      } });
     }
     if (url.pathname === '/rest/v1/rpc/scan_gym_visit') {
       const input = route.request().postDataJSON();
@@ -312,11 +302,21 @@ try {
   await signIn();
   await page.waitForURL(origin + bookingTarget);
   await page.getByRole('heading', { name: 'Book Your Gym Pass' }).waitFor();
+  await page.goto(`${origin}/book`);
+  assert.equal(await page.getByRole('radio', { name: /PT Per Session/ }).getAttribute('aria-checked'), 'true');
+  assert.equal(await page.getByRole('button', { name: /Coach Elena Cruz/ }).getAttribute('aria-pressed'), 'true');
+  await page.goto(origin + bookingTarget);
   await captureMapped();
+  await page.getByRole('button', { name: /Coach Elena Cruz/ }).click();
+  await page.getByRole('button', { name: /Coach Elena Cruz/ }).waitFor({ state: 'visible' });
+  assert.equal(await page.getByRole('button', { name: /Coach Elena Cruz/ }).getAttribute('aria-pressed'), 'true');
+  await page.getByRole('button', { name: /Coach Diego Navarro/ }).click();
+  assert.equal(await page.getByRole('button', { name: /Coach Diego Navarro/ }).getAttribute('aria-pressed'), 'true');
   await page.getByRole('button', { name: /Monthly Pass/ }).click();
   await page.getByRole('button', { name: 'Request pass' }).click();
   await page.getByText('Request submitted. Pay in person at the front desk.').waitFor();
   await assertResponsive('Customer booking');
+  await page.getByRole('button', { name: /Coach Elena Cruz/ }).click();
   const selectedDate = await page.getByLabel('Date (Manila time)').inputValue();
   await page.getByRole('button', { name: 'Next month' }).click();
   const nextMonth = page.getByRole('group', { name: /^[A-Za-z]+ \d{4}$/ });
@@ -325,9 +325,9 @@ try {
   assert(await blocked.isDisabled());
   await nextMonth.getByRole('button').nth(1).click();
   assert.notEqual(await page.getByLabel('Date (Manila time)').inputValue(), selectedDate);
-  await page.getByRole('group', { name: 'Available training times' }).getByRole('button').click();
-  await page.getByRole('button', { name: 'Request trainer' }).click();
-  await page.getByRole('region', { name: 'Training booking reference' }).getByText(/Pending coach/).waitFor();
+  await page.getByRole('group', { name: 'Available training times' }).getByRole('button').first().click();
+  await page.getByRole('button', { name: 'Preview trainer request' }).click();
+  await page.getByRole('region', { name: 'Training booking preview' }).getByText('PT Per Session with Coach Elena Cruz').waitFor();
   await page.goto(`${origin}/admin/finance`);
   await page.waitForURL('**/member/pass');
   await signOut();

@@ -7,7 +7,7 @@ const monthLabel = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', month: 'l
 const dayLabel = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', dateStyle: 'full' });
 const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-export function BookingCalendar({ id, day, onChange, disabled, coachId, managed = false, revision = 0, children }: {
+export function BookingCalendar({ id, day, onChange, disabled, coachId, managed = false, revision = 0, previewAvailability, children }: {
   id: string;
   day: string;
   onChange: (day: string) => void;
@@ -15,6 +15,7 @@ export function BookingCalendar({ id, day, onChange, disabled, coachId, managed 
   coachId?: string;
   managed?: boolean;
   revision?: number;
+  previewAvailability?: (month: string) => Record<string, number>;
   children?: ReactNode;
 }) {
   const [popover, setPopover] = useState(managed);
@@ -30,10 +31,10 @@ export function BookingCalendar({ id, day, onChange, disabled, coachId, managed 
 
   const [availability, setAvailability] = useState<{ key: string; days: Record<string, number> }>();
   const availabilityKey = `${coachId}/${month}/${revision}`;
-  const openDays = availability?.key === availabilityKey ? availability.days : undefined;
+  const openDays = previewAvailability?.(month) ?? (availability?.key === availabilityKey ? availability.days : undefined);
 
   useEffect(() => {
-    if (!supabase || (!coachId && !managed)) return;
+    if (previewAvailability || !supabase || (!coachId && !managed)) return;
     const client = supabase;
     const controller = new AbortController();
     const refresh = () => {
@@ -52,7 +53,7 @@ export function BookingCalendar({ id, day, onChange, disabled, coachId, managed 
     refresh();
     const timer = window.setInterval(refresh, 30000);
     return () => { controller.abort(); window.clearInterval(timer); };
-  }, [coachId, managed, month, availabilityKey]);
+  }, [coachId, managed, month, availabilityKey, previewAvailability]);
 
   function moveMonth(offset: number) {
     setPopover(false);

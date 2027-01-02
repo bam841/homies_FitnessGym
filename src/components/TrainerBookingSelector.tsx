@@ -13,6 +13,8 @@ export interface TrainerBookingSelectorProps {
   readonly trainerPackageKey: TrainerPackageKey;
   readonly onSelectTrainerPackage: (key: TrainerPackageKey) => void;
   readonly trainers: readonly Pick<PersonalTrainer, 'id' | 'name' | 'initials' | 'role' | 'available'>[];
+  readonly isLoadingTrainers?: boolean;
+  readonly schedulePreview?: boolean;
   readonly selectedTrainerId: string | null;
   readonly onSelectTrainer: (trainerId: string | null) => void;
 }
@@ -23,6 +25,8 @@ export const TrainerBookingSelector: React.FC<TrainerBookingSelectorProps> = ({
   trainerPackageKey,
   onSelectTrainerPackage,
   trainers,
+  isLoadingTrainers = false,
+  schedulePreview = false,
   selectedTrainerId,
   onSelectTrainer,
 }) => {
@@ -101,7 +105,7 @@ export const TrainerBookingSelector: React.FC<TrainerBookingSelectorProps> = ({
               1. Choose your trainer
             </span>
             <span className="font-body text-body-sm text-on-surface-variant dark:text-on-surface-variant">
-              Selecting a trainer reveals their live synced availability
+              {schedulePreview ? 'Selecting a trainer reveals sample availability' : 'Selecting a trainer reveals their live synced availability'}
             </span>
           </div>
 
@@ -114,11 +118,12 @@ export const TrainerBookingSelector: React.FC<TrainerBookingSelectorProps> = ({
                   className={`grid min-h-24 gap-gutter-xs rounded-md border p-gutter-md text-left disabled:opacity-50 ${isSelected ? 'border-2 border-primary bg-surface' : 'border-outline-variant bg-surface-container-high hover:border-primary'}`}>
                   <span className="flex items-center justify-between gap-gutter-xs"><span className="font-label text-body-md font-bold">{trainer.name}</span><MaterialIcon name={isSelected?'check_circle':'radio_button_unchecked'} className={`text-body-md ${isSelected?'text-primary':'text-on-surface-variant'}`} /></span>
                   <span className="text-body-sm text-on-surface-variant">{trainer.role}</span>
-                  <span className={`text-label-md ${isSelected?'text-primary':'text-on-surface-variant'}`}>{!trainer.available?'Unavailable':isSelected?'Showing synced schedule below':'Click to view schedule'}</span>
+                  <span className={`text-label-md ${isSelected?'text-primary':'text-on-surface-variant'}`}>{!trainer.available?'Unavailable':isSelected ? schedulePreview ? 'Showing sample schedule below' : 'Showing synced schedule below' : 'Click to view schedule'}</span>
                 </button>
               );
             })}
           </div>
+          {trainers.length === 0 && <p role="status" className="text-body-sm text-on-surface-variant">{isLoadingTrainers ? 'Loading coaches…' : 'No coaches are available right now.'}</p>}
         </div>
       ) : null}
       {children}
