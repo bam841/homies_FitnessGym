@@ -9,6 +9,7 @@ Live reference: https://stitch.google.com/projects/8469608222035678128 (checked 
 - [x] React pages and navigation cover all 13 current Stitch screens.
 - [x] Rework admin overview, inventory, revenue, equipment, member directory, booking, trainers, check-in, and settings toward their current Stitch compositions.
 - [x] Implement the latest ADMIN_03 Profit & Revenue screen: summary cards, revenue streams, expense audit form, and searchable ledger with local preview state.
+- [x] Rebuild ADMIN_04 equipment cards and status controls with local Stitch preview data, independent of equipment database availability.
 - [x] Add the Stitch visit progress treatment to the member dashboard.
 - [x] Show preset coach choices by default on the member booking page, with local sample availability and a session-only request preview.
 - [x] Keep synthetic portal preview data and local settings defaults outside presentation components.
@@ -19,6 +20,7 @@ Live reference: https://stitch.google.com/projects/8469608222035678128 (checked 
 
 - Current comparisons show matching page structure on the revised admin screens, with remaining differences in typography, spacing, sample values, and calendar content.
 - ADMIN_03 now uses the latest Stitch ledger figures and form layout. Expense audits update the current page view only; visual approval against a fresh browser capture is pending.
+- ADMIN_04 now renders from local preview records so it remains available when equipment database loading fails. Maintenance actions update local page state pending later database integration.
 - The booking page now has the Stitch form, but its confirmation is a session-only preview. Its current plan amounts come from the active catalog and differ from the Stitch sample prices.
 - The public booking coach names and times are frontend presets; the training request preview does not create a booking.
 - Dashboard profit, margin, uptime, and budget fields display dashes where current frontend data cannot support the reference values.
