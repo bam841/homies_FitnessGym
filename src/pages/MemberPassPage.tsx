@@ -50,7 +50,6 @@ interface Request {
 }
 
 const weekday = new Intl.DateTimeFormat('en-PH', { weekday: 'short', timeZone: 'UTC' });
-const manilaMonth = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Asia/Manila' });
 
 function currentWeek() {
   const today = new Date(`${manilaDate.format(new Date())}T00:00:00Z`);
@@ -151,7 +150,12 @@ export function MemberPassPage() {
           <div className="member-summary-card grid content-between gap-gutter-sm rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
             <dt className="flex items-center justify-between gap-2 text-body-sm text-on-surface-variant">Total Gym Visits <span className="rounded bg-primary-container px-gutter-sm py-gutter-xs font-label text-label-sm text-on-primary-container">{(attendance?.total_visits ?? 0) >= 50 ? 'Gold Tier' : 'Silver Tier'}</span></dt>
             <dd className="m-0 font-display text-headline-lg-mobile font-extrabold tabular-nums text-on-surface md:text-headline-lg">{attendance ? `${attendance.total_visits} ${attendance.total_visits===1?'Visit':'Visits'}` : '…'}</dd>
-            <span className="font-mono text-label-sm text-primary">{visits ? `${visits.filter(visit => manilaMonth.format(new Date(visit.checked_in_at)) === manilaMonth.format(new Date())).length} this month` : 'Loading visits…'}</span>
+            <div className="grid gap-gutter-xs">
+              <div className="h-2 overflow-hidden rounded-full bg-surface-container-highest" role="progressbar" aria-label="Visits toward Gold Tier" aria-valuenow={Math.min(attendance?.total_visits ?? 0, 50)} aria-valuemin={0} aria-valuemax={50}>
+                <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (attendance?.total_visits ?? 0) * 2)}%` }} />
+              </div>
+              <span className="text-body-sm text-on-surface-variant">{attendance ? attendance.total_visits < 50 ? `${50 - attendance.total_visits} more visits to unlock Gold Tier (50)` : 'Gold Tier unlocked' : 'Loading visits…'}</span>
+            </div>
           </div>
           <div className="member-summary-card grid content-between gap-gutter-sm rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
             <dt className="flex items-center justify-between gap-2 text-body-sm text-on-surface-variant">Subscription Status <span className="rounded bg-primary-container px-gutter-sm py-gutter-xs font-label text-label-sm text-on-primary-container">{activeAccess ? 'Active' : 'No Access'}</span></dt>

@@ -24,6 +24,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const location = useLocation();
   const { profile } = useAuth();
   const [navigationSearch, setNavigationSearch] = useState('');
+  const [utilityPanel, setUtilityPanel] = useState<'notifications' | 'messages' | null>(null);
+  const navigationItems = location.pathname === '/admin'
+    ? DASHBOARD_NAV_ITEMS.filter(item => !['/admin/bookings', '/admin/trainers', '/admin/check-ins'].includes(item.to))
+    : DASHBOARD_NAV_ITEMS;
 
 
   return (
@@ -49,7 +53,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             aria-label="Dashboard navigation"
             className="flex gap-gutter-xs overflow-x-auto pb-gutter-xs lg:flex-col lg:overflow-visible lg:pb-0"
           >
-            {DASHBOARD_NAV_ITEMS.map((item) => {
+            {navigationItems.map((item) => {
               const isActive =
                 item.to === '/admin'
                   ? location.pathname === '/admin'
@@ -106,6 +110,15 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               </nav>}
           </div>}
           <div className="ml-auto flex min-w-0 items-center gap-gutter-sm">
+            <div className="relative hidden items-center gap-gutter-sm sm:flex">
+              {(['notifications', 'messages'] as const).map(kind => <button key={kind} type="button" aria-label={kind === 'notifications' ? 'Notifications' : 'Messages'} aria-expanded={utilityPanel === kind}
+                onClick={() => setUtilityPanel(current => current === kind ? null : kind)} className="grid size-9 place-items-center rounded-full border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary">
+                <MaterialIcon name={kind === 'notifications' ? 'notifications' : 'chat_bubble_outline'} />
+              </button>)}
+              {utilityPanel && <div role="status" className="absolute right-0 top-full z-30 mt-2 w-56 rounded border border-outline-variant bg-surface-container p-gutter-md text-body-sm shadow-xl">
+                {utilityPanel === 'notifications' ? 'No new notifications' : 'No new messages'}
+              </div>}
+            </div>
             <span className="grid size-9 shrink-0 place-items-center rounded-full border border-primary text-primary" aria-hidden="true">
               <MaterialIcon name="person" />
             </span>

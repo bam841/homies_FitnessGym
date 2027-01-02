@@ -16,6 +16,10 @@ interface CheckIn {
 
 interface Visit {
   id: number;
+  member_id?: string;
+  display_id?: string;
+  plan_name?: string;
+  membership_status?: 'active' | 'expiring' | 'expired';
   checked_in_at: string;
   checked_out_at?: string | null;
   access_type?: 'gym' | 'pt' | null;
@@ -44,6 +48,7 @@ export function CheckInPage() {
   const [result, setResult] = useState<CheckIn>();
   const [history, setHistory] = useState<Visit[]>();
   const [historyError, setHistoryError] = useState('');
+  const [historyFilter, setHistoryFilter] = useState<'all' | 'active' | 'expiring'>('all');
   const [refresh, setRefresh] = useState(0);
   const admin = profile?.role === 'admin';
   const inFlight = useRef(false);
@@ -146,10 +151,15 @@ export function CheckInPage() {
   }
 
   const admitted = result?.status === 'checked_in' || result?.status === 'checked_out';
+  const filteredHistory = history?.filter(visit => {
+    const matchesSearch = [visit.customer?.full_name, visit.display_id, visit.member_id]
+      .some(value => value?.toLowerCase().includes(search.toLowerCase()));
+    return matchesSearch && (historyFilter === 'all' || historyFilter === 'active' && visit.membership_status === 'active' || historyFilter === 'expiring' && ['expiring', 'expired'].includes(visit.membership_status ?? ''));
+  });
 
   return (
-    <DashboardLayout searchPlaceholder="Search check-in logs by member name…" searchAriaLabel="Search check-in history" searchValue={search} onSearchChange={setSearch}>
-      <PanelHeader title="QR Check-in Log" subtitle="Choose entry or checkout, then scan the customer’s rotating QR code."
+    <DashboardLayout searchPlaceholder="Search check-in logs by member name or ID…" searchAriaLabel="Search check-in history" searchValue={search} onSearchChange={setSearch}>
+      <PanelHeader title="QR Check-in Log" subtitle="Scan a member QR code with the admin phone to verify identity and subscription status."
         showBackLink={admin} />
       <div className="grid items-start gap-gutter-lg lg:grid-cols-[2fr_3fr]">
         <section className="grid min-w-0 gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
@@ -190,33 +200,49 @@ export function CheckInPage() {
           </form>
         </section>
 
-        <section className="grid gap-gutter-sm rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
-          <div className="flex flex-wrap items-center justify-between gap-gutter-xs">
-            <h2 className="font-headline text-headline-sm">Scan Result</h2>
-            {result && <StatusPill label={admitted ? result?.status === 'checked_out' ? 'Checked out' : result?.access_type === 'pt' ? 'PT-only access' : 'Access granted' : 'Scan declined'} tone={admitted ? 'primary' : 'error'} />}
+        <section className="grid min-h-[220px] content-start gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
+          <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+            <div className="flex items-center gap-gutter-md">
+              {result && <span aria-hidden="true" className="grid size-14 place-items-center rounded-full border border-primary text-primary"><MaterialIcon name="badge" /></span>}
+              <div><h2 className="font-headline text-headline-sm">{result?.name || 'Scan Result'}</h2>{result && <p className="font-mono text-body-sm text-on-surface-variant">ID: — · Plan: —</p>}</div>
+            </div>
+            {result && <StatusPill label={admitted ? result.status === 'checked_out' ? 'Checked out' : 'Active Subscription' : 'Scan declined'} tone={admitted ? 'primary' : 'error'} />}
           </div>
-          <p role="status" className="break-words rounded border border-outline-variant bg-surface p-gutter-md">{working ? 'Verifying access…' : message || 'Scan a QR code to verify access.'}</p>
+          {result && <div className="grid gap-gutter-md sm:grid-cols-3">
+            {[['Subscription Plan', '—'], ['Expiration Date', '—'], ['Time Remaining', '—']].map(([label, value]) => <div key={label} className="grid gap-gutter-xs rounded border border-outline-variant bg-surface p-gutter-md"><span className="font-label text-label-sm uppercase text-on-surface-variant">{label}</span><span className="font-mono text-body-sm">{value}</span></div>)}
+          </div>}
+          <p role="status" className={`break-words rounded border p-gutter-md ${admitted ? 'border-primary/50 bg-primary/10' : 'border-outline-variant bg-surface'}`}>{working ? 'Verifying access…' : message || 'Scan a QR code to verify access.'}</p>
         </section>
       </div>
       <section className="grid min-w-0 gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
-        <h2 className="font-headline text-headline-sm">Today's QR Check-in History</h2>
+        <div className="flex flex-wrap items-center justify-between gap-gutter-sm"><h2 className="font-headline text-headline-sm">Today's QR Check-in History</h2>
+          <div role="group" aria-label="Filter check-in history" className="flex flex-wrap gap-gutter-xs">
+            {(['all', 'active', 'expiring'] as const).map(value => <button key={value} type="button" aria-pressed={historyFilter === value} onClick={() => setHistoryFilter(value)}
+              className={`rounded px-gutter-md py-gutter-xs font-label text-label-sm ${historyFilter === value ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface-variant'}`}>
+              {value === 'all' ? 'All Scans' : value === 'active' ? 'Active' : 'Expiring / Expired'}
+            </button>)}
+          </div>
+        </div>
         {historyError ? <p role="alert" className="text-error">{historyError}</p> : !history
           ? <PortalSkeleton label="Loading check-in history…" />
-          : history.length ? (
-            <table className="w-full text-left">
-              <thead><tr><th scope="col">Time (Manila)</th>{admin && <th scope="col">Customer</th>}<th scope="col">Status</th></tr></thead>
-              <tbody>{history.filter(visit=>(visit.customer?.full_name??'').toLowerCase().includes(search.toLowerCase())).map((visit) => (
+          : filteredHistory?.length ? (
+            <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left">
+              <thead><tr><th scope="col">Scan Time</th><th scope="col">Member ID</th>{admin && <th scope="col">Member Name</th>}<th scope="col">Plan</th><th scope="col">Subscription</th><th scope="col">Status</th></tr></thead>
+              <tbody>{filteredHistory.map((visit) => (
                 <tr key={visit.id} className="border-t border-outline-variant">
                   <td className="py-gutter-sm">
                     <time dateTime={visit.checked_in_at}>{manilaTime.format(new Date(visit.checked_in_at))}</time>
                     {visit.checked_out_at && <p className="text-body-sm text-on-surface-variant">Out <time dateTime={visit.checked_out_at}>{manilaTime.format(new Date(visit.checked_out_at))}</time></p>}
                   </td>
+                  <td className="font-mono text-body-sm text-on-surface-variant">{visit.display_id ?? visit.member_id?.slice(0, 8).toUpperCase() ?? '—'}</td>
                   {admin && <td className="break-words">{visit.customer?.full_name ?? 'Customer unavailable'}</td>}
-                  <td><StatusPill label={visit.checked_out_at ? 'Checked out' : visit.access_type === 'pt' ? 'PT-only' : visit.access_type === 'gym' ? 'In gym' : 'Verified'} tone="primary" /></td>
+                  <td className="text-on-surface-variant">{visit.plan_name ?? '—'}</td>
+                  <td className="font-mono text-body-sm">—</td>
+                  <td><StatusPill label={visit.membership_status === 'expiring' ? 'Expiring Soon' : visit.membership_status === 'expired' ? 'Expired' : visit.checked_out_at ? 'Checked out' : visit.membership_status === 'active' ? 'Active' : 'Verified'} tone={visit.membership_status === 'expiring' || visit.membership_status === 'expired' ? 'error' : 'primary'} /></td>
                 </tr>
               ))}</tbody>
-            </table>
-          ) : <p>No check-ins recorded today.</p>}
+            </table></div>
+          ) : <p>No matching check-ins.</p>}
       </section>
     </DashboardLayout>
   );

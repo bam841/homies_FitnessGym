@@ -1,13 +1,13 @@
 ---
 name: homies-release-check
-description: Verify a Homies Fitness Gym implementation phase or launch, including Supabase role boundaries, Manila check-ins, bookings, stock and payment integrity, and staging evidence.
+description: Verify Homies Fitness Gym frontend screens against the latest Google Stitch project and record visual approval status.
 ---
 
-Read [PROGRESS.md](../../PROGRESS.md) to identify the active phase. Run the existing typecheck, build, and feature checks before advancing the verified phase.
+Read [AGENTS.md](../../AGENTS.md) and [UI_PROGRESS.md](../../UI_PROGRESS.md). For the current frontend phase:
 
-- Test actual Supabase access with guest, member, trainer, staff, and admin sessions. Confirm own-row access, cross-member isolation, and that account metadata and profile edits cannot elevate roles.
-- Race overlapping bookings, QR scans around Manila midnight, and two cashiers selling the final SKU unit. Replay sale and renewal requests with the same idempotency key and confirm one ledger entry per operation.
-- Use Playwright on a mobile member pass, public booking, and front-desk check-in. Exercise camera denial and keyboard scanner fallback. Record physical camera and scanner checks separately when hardware is needed.
-- Run k6 only on authorized staging with synthetic data. Record workload, duration, response times, errors, and post-run database invariants. Label initial traffic targets as assumptions until confirmed.
-- Before public launch, verify monitoring captures a test error, restore a backup in isolation, and rehearse rollback. Obtain launch authorization.
-- Record what ran, outcomes, and the next unfinished task. Name inputs or environments still needed.
+- Confirm the current Stitch project screen inventory before using local exports.
+- Compare each implemented screen with its current Stitch reference at matching viewport sizes. Record visible discrepancies, responsive behavior, interaction behavior, screenshot status, and pending visual approvals in UI_PROGRESS.md.
+- Run typecheck and build for frontend changes. Exercise navigation, keyboard use, and production authentication safeguards where affected. Report exactly which checks ran and which did not.
+- Do not mark a screen approved without the owner's visual approval. Do not use an old backend requirement to change, omit, or add a design component.
+
+Before any later release, obtain the owner's authorization and define checks for the approved scope. This skill does not authorize backend planning, database work, production changes, or public launch.

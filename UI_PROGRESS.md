@@ -1,0 +1,47 @@
+# Frontend progress
+
+## Available Stitch screens
+
+Live reference: https://stitch.google.com/projects/8469608222035678128 (checked 2027-01-02). The canvas has 13 screens: My Fitness — Landing Page; ADMIN_01_Overview_Dashboard; ADMIN_02_Inventory_Management; ADMIN_03_Profit_and_Revenue; ADMIN_04_Equipment_Management; ADMIN_05_Members_Directory; ADMIN_06_Membership_Booking; ADMIN_07_Trainers_and_Schedule; ADMIN_08_QR_Checkin_Log; ADMIN_09_Club_Settings; TRAINER_01_Trainer_Dashboard; USER_02_Member_Dashboard; USER_03_Book_Pass_and_Trainer. See [UI_MAPPING.md](UI_MAPPING.md) for screen IDs and current routes. No registration screen is present in the current canvas.
+
+## Frontend implementation checklist
+
+- [x] React pages and navigation cover all 13 current Stitch screens.
+- [x] Rework admin overview, inventory, revenue, equipment, member directory, booking, trainers, check-in, and settings toward their current Stitch compositions.
+- [x] Add the Stitch visit progress treatment to the member dashboard.
+- [x] Keep synthetic portal preview data and local settings defaults outside presentation components.
+- [ ] Review the remaining typography, spacing, imagery, and content differences screen by screen before visual approval.
+- [ ] Review `/register` and `/login` when an authoritative current design is available.
+
+## Visual discrepancies
+
+- Current comparisons show matching page structure on the revised admin screens, with remaining differences in typography, spacing, sample values, and calendar content.
+- The booking page now has the Stitch form, but its confirmation is a session-only preview. Its current plan amounts come from the active catalog and differ from the Stitch sample prices.
+- Dashboard profit, margin, uptime, and budget fields display dashes where current frontend data cannot support the reference values.
+- Member and trainer dashboards, the public booking screen, and landing page still need detailed visual review against the live reference.
+- Registration has no current Stitch screen for comparison.
+
+## Responsive design status
+
+- The 12 portal screens were recaptured at 390, 768, 1024, 1440, and 1920 px after the booking form edit. Browser overflow assertions passed at those widths.
+- Mobile and tablet visual approval is pending.
+
+## Frontend interaction status
+
+- Navigation, search, filters, scanner, payment review, restock, and equipment status actions are present. The browser workflow exercised major routes after the admin page revisions.
+- Booking and trainer scheduling forms use local session feedback. Settings edits also remain local to the session.
+- Keyboard, focus, and reduced-motion review is pending for the revised controls.
+
+## Screenshot comparison status
+
+- Stitch reference and React comparison images for the 12 portal screens were refreshed in `ui-verification/`, including the revised booking form.
+- Landing captures exist and need a current side-by-side review.
+
+## Pending visual approvals
+
+- [ ] Landing page.
+- [ ] Nine admin screens.
+- [ ] Trainer dashboard.
+- [ ] Member dashboard.
+- [ ] Public booking screen.
+- [ ] Registration and sign-in, pending an authoritative current design.

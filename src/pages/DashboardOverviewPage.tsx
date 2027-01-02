@@ -27,6 +27,7 @@ export function DashboardOverviewPage() {
   const [cash,setCash] = useState<CashReport>();
   const [cashError,setCashError] = useState('');
   const [overview, setOverview] = useState<Overview>();
+  const [memberCount, setMemberCount] = useState<number>();
   const [error, setError] = useState('');
   useEffect(() => {
     if (!supabase) return;
@@ -41,6 +42,9 @@ export function DashboardOverviewPage() {
       if(controller.signal.aborted)return;
       if(error)setStockError('Inventory could not be loaded.');
       else setStock(data??[]);
+    });
+    void client.from('members').select('user_id').limit(1000).abortSignal(controller.signal).then(({ data }) => {
+      if (!controller.signal.aborted && data) setMemberCount(data.length);
     });
     void client.rpc('owner_cash_report',{p_anchor:manilaDate.format(new Date()),p_period:'month'}).abortSignal(controller.signal).then(({data,error})=>{
       if(controller.signal.aborted)return;
@@ -70,9 +74,9 @@ export function DashboardOverviewPage() {
         </section>
         {cashError && <p role="alert">{cashError}</p>}
         <section aria-label="Key performance metrics" className="overview-kpis grid gap-gutter-md md:grid-cols-3">
-          {[['Cash Balance','trending_up',cash ? formatPeso(cash.balance) : '…','This month'],['Gross Revenue','account_balance_wallet',cash ? formatPeso(cash.inflow) : '…','Received this month'],['Stock Health','inventory',stock ? `${stocked} / ${stock.length}` : '…','SKUs in stock']].map(([label,icon,value,note]) => <article key={label} className="flex min-h-[184px] min-w-0 flex-col justify-between gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
+          {[['Net Profit','trending_up','—','This month'],['Gross Revenue','account_balance_wallet',cash ? formatPeso(cash.inflow) : '…','This month'],['Stock Health','inventory',stock ? `${stocked} / ${stock.length}` : '…','SKUs in stock']].map(([label,icon,value,note]) => <article key={label} className="flex min-h-[184px] min-w-0 flex-col justify-between gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
             <div className="flex items-center gap-gutter-sm"><span className="grid size-8 shrink-0 place-items-center rounded bg-surface-container-highest text-primary"><MaterialIcon name={icon} className="text-body-lg" /></span><h2 className="font-label text-label-md text-on-surface-variant">{label}</h2></div>
-            <div className="flex items-end justify-between gap-gutter-xs"><div className="min-w-0"><p className="break-words font-display text-headline-md tabular-nums">{value}</p><p className="text-body-sm text-on-surface-variant">{note}</p></div>{label === 'Stock Health' && <RingProgress percentage={stockPercent} centerValue={`${Math.round(stockPercent)}%`} />}</div>
+            <div className="flex items-end justify-between gap-gutter-xs"><div className="min-w-0"><p className="whitespace-nowrap font-display text-[clamp(1.35rem,2vw,1.75rem)] tabular-nums">{value}</p><p className="text-body-sm text-on-surface-variant">{note}</p></div>{label === 'Stock Health' ? <RingProgress percentage={stockPercent} centerValue={`${Math.round(stockPercent)}%`} /> : label === 'Gross Revenue' ? <RingProgress percentage={0} centerValue="—" /> : null}</div>
           </article>)}
         </section>
         <section className="grid gap-gutter-md">
@@ -94,16 +98,17 @@ export function DashboardOverviewPage() {
       <aside className="overview-rail grid min-w-0 gap-gutter-lg">
         {error && <p role="alert">{error}</p>}
         <section aria-label="Club snapshot" className="grid grid-cols-3 gap-gutter-sm rounded-md border border-outline-variant bg-surface-container p-gutter-md text-center">
-          {[['groups',overview?.visits_today,'Visits Today'],['warning',overview?.low_stock,'Low SKUs'],['receipt_long',cash ? formatPeso(cash.outflow) : undefined,'Expenses']].map(([icon,value,label]) => <div key={label} className="grid justify-items-center gap-gutter-xs border-r border-outline-variant last:border-0"><MaterialIcon name={String(icon)} className="text-body-lg text-primary" /><p className="break-all font-mono text-mono-md">{value ?? '…'}</p><p className="text-body-sm text-on-surface-variant">{label}</p></div>)}
+          {[['groups',memberCount,'Members'],['warning',overview?.low_stock,'Low SKUs'],['receipt_long',cash ? formatPeso(cash.outflow) : undefined,'Expenses']].map(([icon,value,label]) => <div key={label} className="grid justify-items-center gap-gutter-xs border-r border-outline-variant last:border-0"><MaterialIcon name={String(icon)} className="text-body-lg text-primary" /><p className="break-all font-mono text-mono-md">{value ?? '…'}</p><p className="text-body-sm text-on-surface-variant">{label}</p></div>)}
         </section>
         <section aria-label="Monthly cash breakdown" className="grid gap-gutter-lg rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
           {!cash ? <PortalSkeleton label="Loading cash breakdown…" /> : <>
-            <div className="flex items-center justify-between gap-gutter-xs"><div className="min-w-0 text-center"><p className="break-all font-mono text-mono-md">{formatPeso(cash.inflow)}</p><p className="text-body-sm text-on-surface-variant">Revenue</p></div><RingProgress size="lg" percentage={balancePercent} centerValue={`${Math.round(balancePercent)}%`} centerSublabel="Balance" /><div className="min-w-0 text-center"><p className="break-all font-mono text-mono-md">{formatPeso(cash.balance)}</p><p className="text-body-sm text-on-surface-variant">Cash Balance</p></div></div>
+            <div className="flex items-center justify-between gap-gutter-xs"><div className="min-w-0 text-center"><p className="break-all font-mono text-mono-md">{formatPeso(cash.inflow)}</p><p className="text-body-sm text-on-surface-variant">Revenue</p></div><RingProgress size="lg" percentage={balancePercent} centerValue="—" centerSublabel="Margin" /><div className="min-w-0 text-center"><p className="break-all font-mono text-mono-md">—</p><p className="text-body-sm text-on-surface-variant">Net Profit</p></div></div>
             <div className="grid grid-cols-3 gap-gutter-md border-t border-outline-variant pt-gutter-sm">{[['Memberships',['membership','annual_club','day_pass']],['Coaching',['personal_training']],['Retail Bar',['merch_sale']]].map(([label,categories]) => {const amount=cash.entries.filter(row=>row.type==='inflow'&&(categories as string[]).includes(row.category)).reduce((sum,row)=>sum+Number(row.amount),0);return <div key={String(label)} className="min-w-0"><p className="text-body-sm text-on-surface-variant">{label}</p><div className="my-1 h-1.5 overflow-hidden rounded bg-outline-variant"><div className="h-full rounded bg-primary" style={{width:`${cash.inflow?amount/cash.inflow*100:0}%`}} /></div><p className="break-all font-mono text-label-sm">{formatPeso(amount)}</p></div>;})}</div>
           </>}
         </section>
         <div className="grid grid-cols-2 gap-gutter-md">
-          {[['Equipment Notices',overview?.maintenance,'/admin/equipment','build'],['Pending Bookings',overview ? overview.pending_passes+overview.coaching_pending : undefined,'/admin/bookings','event_available']].map(([label,value,to,icon])=><Link key={label} to={String(to)} className="grid justify-items-center gap-gutter-sm rounded-md border border-outline-variant bg-surface-container p-gutter-md text-center"><p className="text-label-md text-on-surface-variant">{label}</p><span className="grid size-16 place-items-center rounded-full border-4 border-primary font-display text-headline-md">{value??'…'}</span><MaterialIcon name={String(icon)} className="text-body-lg text-primary" /></Link>)}
+          <Link to="/admin/equipment" className="grid justify-items-center gap-gutter-sm rounded-md border border-outline-variant bg-surface-container p-gutter-md text-center"><p className="text-label-md text-on-surface-variant">Equipment Uptime</p><RingProgress percentage={0} centerValue="—" /><span className="text-body-sm text-on-surface-variant">{overview?.maintenance ?? '…'} maintenance notices</span></Link>
+          <Link to="/admin/inventory" className="grid justify-items-center gap-gutter-sm rounded-md border border-outline-variant bg-surface-container p-gutter-md text-center"><p className="text-label-md text-on-surface-variant">Restock Budget</p><RingProgress percentage={0} centerValue="—" /><span className="text-body-sm text-on-surface-variant">— / —</span></Link>
         </div>
         <OwnerPanel title="Today's Restock Queue">
           {lowStock.map(item=><Link to="/admin/inventory" key={item.id} className="flex items-center gap-gutter-md rounded border border-outline-variant bg-surface p-gutter-sm"><img src={photo(item.category)} alt="" className="size-12 shrink-0 rounded object-cover" /><div className="grid min-w-0 flex-1 gap-gutter-xs"><div className="flex justify-between gap-gutter-xs"><span className="text-label-md">{item.name}</span><span className="shrink-0 font-mono text-label-sm text-error">{item.stock_qty} left</span></div><div className="h-1.5 overflow-hidden rounded bg-outline-variant"><div className="h-full bg-primary" style={{width:`${Math.min(100,item.stock_qty/Math.max(1,item.reorder_level)*100)}%`}} /></div></div></Link>)}

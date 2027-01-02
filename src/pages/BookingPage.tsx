@@ -3,10 +3,9 @@ import { useEffect, useState } from 'react';
 import { DashboardLayout } from '../components/DashboardLayout';
 import { PanelHeader } from '../components/PanelHeader';
 import { StatusPill } from '../components/StatusPill';
-import { TrainingRequests } from '../components/TrainingRequests';
 import { formatPeso } from '../hooks/useMembershipBooking';
 import { manilaDateTime } from '../lib/trainingBooking';
-import { OwnerPanel, ownerInput } from '../components/OwnerPanel';
+import { OwnerPanel, ownerAction, ownerInput } from '../components/OwnerPanel';
 import { PlanSelectionCard } from '../components/PlanSelectionCard';
 import { MEMBERSHIP_PLANS } from '../data/mockData';
 import { CoachAvailability } from '../components/CoachAvailability';
@@ -32,6 +31,12 @@ export function BookingPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [now, setNow] = useState(Date.now);
+  const [memberName, setMemberName] = useState('');
+  const [contact, setContact] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [checkInWindow, setCheckInWindow] = useState('morning');
+  const [paymentMethod, setPaymentMethod] = useState('GCash');
+  const [bookingPreview, setBookingPreview] = useState('');
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -96,10 +101,10 @@ export function BookingPage() {
   }
 
   return (
-    <DashboardLayout searchPlaceholder="Search by customer, email, or reference…" searchAriaLabel="Search bookings"
+    <DashboardLayout searchPlaceholder="Search member bookings, passes, or dates…" searchAriaLabel="Search bookings"
       searchValue={search} onSearchChange={setSearch}>
       <div className="grid min-w-0 gap-gutter-lg">
-        <PanelHeader title="Membership Booking" subtitle="Confirm payment after receiving it in person." />
+        <PanelHeader title="Membership Booking" subtitle="Book a Daily, Monthly, or Annual gymnasium pass with instant floor check-in." />
         <div className="grid gap-gutter-md md:grid-cols-3">
           {catalog.map((item) => {
             const style = MEMBERSHIP_PLANS.find(({key}) => key === (item.kind === 'annual' ? 'yearly' : item.kind));
@@ -110,20 +115,29 @@ export function BookingPage() {
         </div>
         <div className="grid items-start gap-gutter-lg lg:grid-cols-3">
           <div className="lg:col-span-2"><OwnerPanel title="Member Booking Details">
-            <div className="grid gap-gutter-md sm:grid-cols-2">
-              <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Member Full Name<input className={ownerInput+' text-body-md text-on-surface'} value={selected?.users?.full_name ?? ''} placeholder="Select a pending request below" readOnly /></label>
-              <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Email<input className={ownerInput+' text-body-md text-on-surface'} value={selected?.users?.email ?? ''} placeholder="Member email" readOnly /></label>
-              <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Requested Pass<input className={ownerInput+' text-body-md text-on-surface'} value={selected?.plan_name ?? plan?.name ?? ''} readOnly /></label>
-              <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Payment Deadline<input className={ownerInput+' text-body-md text-on-surface'} value={selected?.hold_until ? manilaDateTime.format(new Date(selected.hold_until)) : 'Select a request'} readOnly /></label>
-              <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Booking Status<input className={ownerInput+' text-body-md text-on-surface'} value={selected ? status(selected) : 'Awaiting selection'} readOnly /></label>
-              <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Payment Method<input className={ownerInput+' text-body-md text-on-surface'} value="Cash at the gym" readOnly /></label>
-            </div>
-            <p className="border-t border-outline-variant pt-gutter-md text-body-sm text-on-surface-variant">Select a pending request below to review and confirm payment.</p>
+            <form className="grid gap-gutter-md" onSubmit={(event) => {
+              event.preventDefault();
+              setBookingPreview(`${memberName} · ${plan?.name ?? 'Selected pass'} · ${startDate}`);
+            }}>
+              <div className="grid gap-gutter-md sm:grid-cols-2">
+                <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Member Full Name<input className={ownerInput+' text-body-md text-on-surface'} value={memberName} onChange={(event) => setMemberName(event.target.value)} placeholder="e.g. Marco Santos" required /></label>
+                <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Mobile Number or Email<input className={ownerInput+' text-body-md text-on-surface'} value={contact} onChange={(event) => setContact(event.target.value)} placeholder="e.g. +63 917 555 0142" required /></label>
+                <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Membership Duration<select className={ownerInput+' text-body-md text-on-surface'} value={plan?.id ?? ''} onChange={(event) => setPlanId(Number(event.target.value))}>{catalog.map((item) => <option key={item.id} value={item.id}>{item.name} — {formatPeso(item.price)}</option>)}</select></label>
+                <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Start Date<input className={ownerInput+' text-body-md text-on-surface'} type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} required /></label>
+                <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Preferred Check-in Window<select className={ownerInput+' text-body-md text-on-surface'} value={checkInWindow} onChange={(event) => setCheckInWindow(event.target.value)}><option value="morning">Morning (5:00 AM – 11:00 AM)</option><option value="afternoon">Afternoon (11:00 AM – 5:00 PM)</option><option value="evening">Evening (5:00 PM – 11:00 PM)</option></select></label>
+                <label className="grid gap-gutter-xs text-label-md text-on-surface-variant">Payment Method<select className={ownerInput+' text-body-md text-on-surface'} value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)}><option>GCash</option><option>Cash at the gym</option></select></label>
+              </div>
+              <div className="flex justify-end border-t border-outline-variant pt-gutter-md"><button type="submit" className={ownerAction}>Confirm Membership Booking</button></div>
+              {bookingPreview && <p role="status" className="text-body-sm text-primary">Booking preview: {bookingPreview}. This session preview has not been saved.</p>}
+            </form>
           </OwnerPanel></div>
           <OwnerPanel title="Booking Summary">
             <dl className="grid gap-gutter-md">
-              <div className="flex justify-between gap-gutter-sm"><dt>Selected plan</dt><dd>{selected?.plan_name ?? plan?.name ?? 'Loading…'}</dd></div>
-              <div className="flex justify-between gap-gutter-sm border-t border-outline-variant pt-gutter-md"><dt>Total due</dt><dd className="font-display text-headline-md text-primary">{formatPeso(selected?.price ?? plan?.price ?? 0)}</dd></div>
+              <div className="flex justify-between gap-gutter-sm"><dt>Selected plan</dt><dd>{plan?.name ?? 'Loading…'}</dd></div>
+              <div className="flex justify-between gap-gutter-sm"><dt>Access duration</dt><dd>{plan?.kind === 'annual' ? '365 Days' : plan?.kind === 'monthly' ? '30 Days' : '1 Day'}</dd></div>
+              <div className="flex justify-between gap-gutter-sm"><dt>Start date</dt><dd>{startDate || 'Choose a date'}</dd></div>
+              <div className="flex justify-between gap-gutter-sm"><dt>Facility access</dt><dd className="text-primary">All Zones Included</dd></div>
+              <div className="flex justify-between gap-gutter-sm border-t border-outline-variant pt-gutter-md"><dt>Total due</dt><dd className="font-display text-headline-md text-primary">{formatPeso(plan?.price ?? 0)}</dd></div>
             </dl>
           </OwnerPanel>
         </div>
@@ -177,7 +191,6 @@ export function BookingPage() {
             ) : !error && <p>{pending ? 'No matching pending pass requests.' : 'No matching decisions.'}</p>}
           </section>
         ))}
-        <TrainingRequests mode="admin" />
       </div>
     </DashboardLayout>
   );
