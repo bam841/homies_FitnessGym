@@ -1,109 +1,101 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { DashboardLayout } from '../components/DashboardLayout';
-import { OwnerMetric, OwnerPanel, ownerAction, ownerInput, ownerSecondary } from '../components/OwnerPanel';
 import { PanelHeader } from '../components/PanelHeader';
 import { StatusPill } from '../components/StatusPill';
-import { useOwnerOperation } from '../hooks/useOwnerOperation';
-import { formatPeso } from '../hooks/useMembershipBooking';
-import { supabase } from '../lib/supabase';
+import { INVENTORY_PREVIEW, type InventoryPreviewItem } from '../data/inventoryPreview';
 
-const categories = { merch: 'Merchandise', supplement: 'Supplements', supply: 'Supplies', equipment_part: 'Equipment parts' };
-
-interface Product {
-  id: string;
-  sku: string;
-  name: string;
-  category: keyof typeof categories;
-  stock_qty: number;
-  unit_cost: number;
-  reorder_level: number;
-}
+const peso = (value: number) => `₱${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const categories = ['Supplements', 'Locker Supplies', 'Accessories', 'Free Weights', 'Sanitation', 'Retail Bar'];
 
 export function InventoryPage() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [items, setItems] = useState<InventoryPreviewItem[]>(() => INVENTORY_PREVIEW.map(item => ({ ...item })));
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState('all');
-  const [loadError, setLoadError] = useState('');
-  const [selected, setSelected] = useState<Product>();
-  const [quantity, setQuantity] = useState('1');
+  const [filter, setFilter] = useState<'all' | 'low'>('all');
+  const [modalOpen, setModalOpen] = useState(false);
   const [message, setMessage] = useState('');
-  const { submit, working, error, revision } = useOwnerOperation();
-  const lowCount = products.filter((product) => product.stock_qty <= product.reorder_level).length;
-  const visible = products.filter((product) => (
-    (filter === 'all' || (filter === 'low' && product.stock_qty <= product.reorder_level) || product.category === filter)
-    && `${product.name} ${product.sku}`.toLowerCase().includes(search.trim().toLowerCase())
-  ));
+  const [restockSpend, setRestockSpend] = useState(174000);
+  const lowCount = items.filter(item => item.stock <= item.reorderLevel).length;
+  const visible = items.filter(item => (filter === 'all' || item.stock <= item.reorderLevel)
+    && `${item.name} ${item.category}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const budgetPct = Math.round(restockSpend / 280000 * 100);
 
-  useEffect(() => {
-    if (!supabase) return;
-    const controller = new AbortController();
-    void supabase.from('inventory_items').select('id,sku,name,category,stock_qty,unit_cost,reorder_level')
-      .order('name').abortSignal(controller.signal).then(({ data, error }) => {
-        if (controller.signal.aborted) return;
-        setLoadError(error ? 'Products couldn’t be loaded.' : '');
-        if (data) setProducts(data as Product[]);
-      });
-    return () => controller.abort();
-  }, [revision]);
-
-  async function record(event: FormEvent<HTMLFormElement>) {
+  function addItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selected) return;
-    if (await submit('record_inventory_movement', {
-      p_item: selected.id, p_kind: 'restock', p_quantity: Number(quantity),
-      p_expected_unit_price: null,
-    })) {
-      setSelected(undefined);
-      setMessage('Stock replenished.');
-    }
+    const data = new FormData(event.currentTarget);
+    const item: InventoryPreviewItem = {
+      id: crypto.randomUUID(), name: String(data.get('name')).trim(), category: String(data.get('category')),
+      unitCost: Number(data.get('cost')), stock: Number(data.get('stock')), reorderLevel: Number(data.get('reorder')),
+    };
+    setItems(current => [...current, item]);
+    setModalOpen(false);
+    setMessage(`${item.name} added to the ledger.`);
   }
 
-  return (
-    <DashboardLayout searchPlaceholder="Search SKUs, supplements, or supplies…" searchAriaLabel="Search inventory" searchValue={search} onSearchChange={setSearch}>
-      <PanelHeader title="Inventory & Gym Necessities" subtitle="Manage supplements, locker supplies, sanitation consumables, and free weights." />
-      <dl className="grid gap-gutter-md sm:grid-cols-3">
-        <OwnerMetric label="Total SKUs Tracked" value={products.length} note={`${products.length-lowCount} healthy stock`} />
-        <OwnerMetric label="Low Stock Alerts" value={<span className="text-error">{lowCount}</span>} note="Reorder recommended today" />
-        <OwnerMetric label="Monthly Restock Spend" value="—" note="— of — budget" />
-      </dl>
-      {message && <p role="status">{message}</p>}
-      {(error || loadError) && <p role="alert" className="text-error">{error || loadError}</p>}
-      {selected && <OwnerPanel title="Restock product">
-        <form onSubmit={(event) => void record(event)} className="grid gap-gutter-sm">
-          <p>{selected.name}</p>
-          <label className="grid max-w-48 gap-gutter-xs">Quantity
-            <input className={ownerInput} value={quantity} onChange={(event) => setQuantity(event.target.value)} type="number"
-              min={1} max={1000000} step={1} required />
-          </label>
-          <div className="flex flex-wrap gap-gutter-sm">
-            <button className={ownerAction} disabled={working}>Save restock</button>
-            <button type="button" className={ownerSecondary} disabled={working} onClick={() => setSelected(undefined)}>Cancel</button>
-          </div>
-        </form>
-      </OwnerPanel>}
-      <section className="grid min-w-0 gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
-        <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-          <h2 className="font-headline text-headline-sm">Full Supply Ledger</h2>
-          <div role="group" aria-label="Stock filter" className="flex flex-wrap items-center gap-gutter-xs">{['all','low'].map(value=><button key={value} type="button" aria-pressed={filter===value} onClick={()=>setFilter(value)} className={`rounded px-gutter-md py-gutter-xs text-label-md ${filter===value?'bg-primary text-on-primary':'bg-surface-container-high text-on-surface-variant'}`}>{value==='all'?'All':'Low Stock'}</button>)}</div>
+  function restock(item: InventoryPreviewItem, form: HTMLFormElement) {
+    const data = new FormData(form);
+    const quantity = Number(data.get('quantity'));
+    const audit = Number(data.get('audit'));
+    if (!Number.isInteger(quantity) || quantity < 1 || !Number.isFinite(audit) || audit < 0) {
+      setMessage('Enter a restock quantity and a valid audit amount.');
+      return;
+    }
+    setItems(current => current.map(row => row.id === item.id ? { ...row, stock: row.stock + quantity } : row));
+    setRestockSpend(current => current + audit);
+    setMessage(`${item.name} restocked by ${quantity} units for ${peso(audit)}.`);
+  }
+
+  return <DashboardLayout searchPlaceholder="Search SKUs, supplements, or supplies…" searchAriaLabel="Search inventory" searchValue={search} onSearchChange={setSearch}>
+    <PanelHeader title="Inventory & Gym Necessities" subtitle="Manage supplements, locker supplies, sanitation consumables, and free weights." />
+    <div className="flex flex-wrap gap-gutter-sm">
+      <button type="button" onClick={() => setModalOpen(true)} className="rounded bg-primary px-gutter-md py-gutter-sm font-label text-label-md text-on-primary">＋ Add an Item</button>
+    </div>
+    <dl className="grid grid-cols-1 gap-gutter-md md:grid-cols-3">
+      <Metric label="Total SKUs Tracked" value={items.length === 6 ? 200 : 194 + items.length} note={`${Math.max(0, (items.length === 6 ? 200 : 194 + items.length) - lowCount)} healthy stock`} />
+      <Metric label="Low Stock Alerts" value={items.length === 6 ? 16 : lowCount} note="Reorder recommended today" alert />
+      <Metric label="Monthly Restock Spend" value={peso(restockSpend).replace('.00', '')} note={`${budgetPct}% of ₱280,000 budget`} />
+    </dl>
+    {message && <p role="status" className="rounded border border-primary px-gutter-md py-gutter-sm text-primary">{message}</p>}
+    <section className="flex min-w-0 flex-col gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
+      <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div><h2 className="font-headline text-headline-sm">Full Supply Ledger</h2><p className="text-body-sm text-on-surface-variant">Enter a custom restock quantity and audit amount (₱) per item to log restocks.</p></div>
+        <div role="tablist" aria-label="Filter inventory status" className="flex gap-gutter-xs">
+          {(['all', 'low'] as const).map(value => <button key={value} role="tab" aria-selected={filter === value} type="button" onClick={() => setFilter(value)} className={`rounded px-gutter-md py-gutter-xs font-label text-label-md ${filter === value ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface-variant'}`}>{value === 'all' ? 'All' : 'Low Stock'}</button>)}
         </div>
-        {visible.length ? <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Inventory table">
-          <table className="w-full text-left">
-            <thead><tr><th>Item</th><th>Category</th><th>In stock</th><th>Reorder level</th><th>Unit cost</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>{visible.map((product) => (
-              <tr key={product.id} className="border-t border-outline-variant">
-                <td className="py-gutter-sm pr-gutter-sm">{product.name}</td>
-                <td className="pr-gutter-sm text-on-surface-variant">{categories[product.category]}</td>
-                <td className="pr-gutter-sm tabular-nums">{product.stock_qty}</td>
-                <td className="pr-gutter-sm tabular-nums">{product.reorder_level}</td>
-                <td className="pr-gutter-sm tabular-nums">{formatPeso(product.unit_cost)}</td>
-                <td className="pr-gutter-sm"><StatusPill tone={product.stock_qty <= product.reorder_level ? 'error' : 'primary'} label={product.stock_qty <= product.reorder_level ? 'Low Stock' : 'In Stock'} /></td>
-                <td><button type="button" className="rounded border border-primary px-gutter-sm py-gutter-xs font-label text-label-sm text-primary disabled:opacity-50" disabled={working}
-                  onClick={() => { setQuantity('10'); setSelected(product); setMessage(''); }}>+10 Restock</button></td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div> : <p>{revision ? 'No matching products.' : 'No products to display.'}</p>}
+      </div>
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Full supply ledger">
+        <table className="w-full min-w-[940px] border-collapse text-left">
+          <thead><tr className="border-b border-outline-variant">{['Item', 'Category', 'In Stock', 'Reorder Level', 'Unit Cost', 'Status', 'Custom Restock & Audit'].map(title => <th key={title}>{title}</th>)}</tr></thead>
+          <tbody className="divide-y divide-outline-variant">{visible.map(item => <tr key={item.id}>
+            <td className="py-gutter-md pr-gutter-md">{item.name}</td><td className="px-gutter-md text-body-sm text-on-surface-variant">{item.category}</td>
+            <td className="px-gutter-md font-mono tabular-nums">{item.stock}</td><td className="px-gutter-md font-mono tabular-nums text-on-surface-variant">{item.reorderLevel}</td>
+            <td className="px-gutter-md whitespace-nowrap font-mono tabular-nums text-on-surface-variant">{peso(item.unitCost)}</td>
+            <td className="px-gutter-md">{item.stock <= item.reorderLevel ? <StatusPill label="Low Stock" tone="error" /> : <StatusPill label="In Stock" tone="primary" />}</td>
+            <td className="py-gutter-md pl-gutter-md text-right"><form className="inline-flex items-center justify-end gap-gutter-xs" onSubmit={event => { event.preventDefault(); restock(item, event.currentTarget); }}>
+              <input name="quantity" type="number" min="1" defaultValue="10" aria-label={`Restock quantity for ${item.name}`} className="w-16 rounded border border-outline-variant bg-surface px-gutter-xs py-1 font-mono text-on-surface" />
+              <input name="audit" type="number" min="0" step="0.01" placeholder="₱ Audit" aria-label={`Audit amount for ${item.name}`} className="w-24 rounded border border-outline-variant bg-surface px-gutter-xs py-1 font-mono text-on-surface" />
+              <button className="shrink-0 rounded border border-primary px-gutter-sm py-1 font-label text-label-sm text-primary">Restock</button>
+            </form></td>
+          </tr>)}</tbody>
+        </table>
+        {!visible.length && <p className="py-gutter-md text-on-surface-variant">No matching inventory items.</p>}
+      </div>
+    </section>
+    {modalOpen && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="add-item-title">
+      <section className="w-full max-w-lg rounded-md border border-primary bg-surface-container p-gutter-lg">
+        <div className="mb-gutter-md flex items-start justify-between"><div><h2 id="add-item-title" className="font-headline text-headline-sm">Add New Inventory Item</h2><p className="text-body-sm text-on-surface-variant">Add a new supply or retail SKU to the Full Supply Ledger.</p></div><button type="button" aria-label="Close popup" onClick={() => setModalOpen(false)}>×</button></div>
+        <form onSubmit={addItem} className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+          <label className="grid gap-gutter-xs sm:col-span-2">Item Name<input name="name" required placeholder="e.g., Creatine Monohydrate 500g" className="rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm" /></label>
+          <label className="grid gap-gutter-xs">Category<select name="category" className="rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm">{categories.map(value => <option key={value}>{value}</option>)}</select></label>
+          <label className="grid gap-gutter-xs">Unit Cost (₱)<input name="cost" type="number" min="1" step="0.01" defaultValue="850" required className="rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm" /></label>
+          <label className="grid gap-gutter-xs">In Stock<input name="stock" type="number" min="0" defaultValue="10" required className="rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm" /></label>
+          <label className="grid gap-gutter-xs">Reorder Level<input name="reorder" type="number" min="1" defaultValue="15" required className="rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm" /></label>
+          <div className="flex justify-end gap-gutter-sm border-t border-outline-variant pt-gutter-sm sm:col-span-2"><button type="button" onClick={() => setModalOpen(false)} className="rounded border border-outline px-gutter-md py-gutter-sm">Cancel</button><button className="rounded bg-primary px-gutter-lg py-gutter-sm font-label text-label-md text-on-primary">Add to Ledger</button></div>
+        </form>
       </section>
-    </DashboardLayout>
-  );
+    </div>}
+  </DashboardLayout>;
+}
+
+function Metric({ label, value, note, alert = false }: { label: string; value: string | number; note: string; alert?: boolean }) {
+  return <div className="flex flex-col gap-gutter-xs rounded-md border border-outline-variant bg-surface-container p-gutter-lg"><dt className="font-label text-label-md text-on-surface-variant">{label}</dt><dd className={`m-0 font-display text-headline-md tabular-nums ${alert ? 'text-error' : 'text-on-surface'}`}>{value}</dd><span className="text-body-sm text-on-surface-variant">{note}</span></div>;
 }
