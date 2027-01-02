@@ -1,113 +1,22 @@
-import { PortalSkeleton } from '../components/PortalSkeleton';
-import { useEffect, useState, type FormEvent } from 'react';
-import { BookingCalendar } from '../components/BookingCalendar';
+import { useMemo, useState, type FormEvent } from 'react';
 import { DashboardLayout } from '../components/DashboardLayout';
 import { PanelHeader } from '../components/PanelHeader';
-import { TrainingRequests } from '../components/TrainingRequests';
-import { WeeklyCoachSchedule } from '../components/WeeklyCoachSchedule';
-import { useCoachSlots } from '../hooks/useCoachSlots';
-import { supabase } from '../lib/supabase';
-import { manilaDate, manilaTime } from '../lib/trainingBooking';
-import { MaterialIcon } from '../components/MaterialIcon';
-
-interface Coach {
-  id: string;
-  full_name: string;
-  specialty: string;
-  is_available: boolean;
-}
-
-export function TrainerSchedulePage() {
-  const [coaches, setCoaches] = useState<Coach[]>();
-  const [coachId, setCoachId] = useState<string>();
-  const [day, setDay] = useState(() => manilaDate.format(new Date()));
-  const [search, setSearch] = useState('');
-  const [error, setError] = useState('');
-  const [assignment, setAssignment] = useState('');
-  const visible = coaches?.filter((coach) =>
-    `${coach.full_name} ${coach.specialty}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
-  const selected = visible?.find(({ id }) => id === coachId) ?? visible?.[0];
-  const { slots, error: slotError } = useCoachSlots(selected?.is_available ? selected.id : undefined, day);
-  const calendarDays = Array.from({ length: 7 }, (_, offset) => {
-    const date = new Date(`${manilaDate.format(new Date())}T00:00:00Z`);
-    date.setUTCDate(date.getUTCDate() + offset);
-    return date.toISOString().slice(0, 10);
-  });
-
-  function previewAssignment(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
-    const name = String(fields.get('member') ?? '').trim();
-    if (name) setAssignment(`${name} · ${String(fields.get('day'))} · ${String(fields.get('time'))} — calendar preview only`);
-  }
-
-  useEffect(() => {
-    if (!supabase) return;
-    const controller = new AbortController();
-    void supabase.from('coaches').select('id,full_name,specialty,is_available').order('full_name')
-      .abortSignal(controller.signal).then(({ data, error: failure }) => {
-        if (controller.signal.aborted) return;
-        if (failure) setError('Trainer roster couldn’t be loaded.');
-        else setCoaches(data ?? []);
-      });
-    return () => controller.abort();
-  }, []);
-
-  return (
-    <DashboardLayout searchPlaceholder="Search coaches, booked members, or time slots…" searchAriaLabel="Search trainers" searchValue={search} onSearchChange={setSearch}>
-      <PanelHeader title="Trainers & Session Schedule" subtitle="Select a coach to inspect booked sessions and open slots across the rest of the calendar." />
-      {error ? <p role="alert" className="text-error">{error}</p> : !visible
-        ? <PortalSkeleton label="Loading trainers…" />
-        : visible.length ? (
-          <div role="group" aria-label="Choose a trainer" className="grid gap-gutter-md md:grid-cols-2 xl:grid-cols-3">
-            {visible.map((coach) => (
-              <button key={coach.id} type="button" aria-pressed={selected?.id === coach.id}
-                onClick={() => setCoachId(coach.id)}
-                className={`grid gap-gutter-xs min-h-[126px] rounded-md border bg-surface-container p-gutter-lg text-left hover:border-primary ${selected?.id === coach.id ? 'border-2 border-primary' : 'border-outline-variant'}`}>
-                <span className="font-headline text-headline-sm">{coach.full_name}</span>
-                <span className="text-body-sm text-on-surface-variant">{coach.specialty}</span>
-                <span className={`text-label-md ${selected?.id === coach.id ? 'text-primary' : 'text-on-surface-variant'}`}>{!coach.is_available ? 'Unavailable' : selected?.id === coach.id ? 'Viewing calendar schedule' : 'Click to view calendar'}</span>
-              </button>
-            ))}
-          </div>
-        ) : <p>No matching trainers.</p>}
-      {selected && <form onSubmit={previewAssignment} className="grid gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
-        <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
-          <h2 className="font-headline text-headline-sm">Book Trainer Session</h2>
-          {assignment && <p role="status" className="text-body-sm text-primary">{assignment}</p>}
-        </div>
-        <div className="grid items-end gap-gutter-md md:grid-cols-5">
-          <label className="grid gap-gutter-xs font-label text-label-md text-on-surface-variant">Member Name<input name="member" type="text" required placeholder="e.g. Bianca Reyes" className="min-w-0 rounded border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface" /></label>
-          <label className="grid gap-gutter-xs font-label text-label-md text-on-surface-variant">Training Package<select name="package" className="min-w-0 rounded border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"><option value="single">Single Session</option><option value="promo12">Promo 12 Sessions</option></select></label>
-          <label className="grid gap-gutter-xs font-label text-label-md text-on-surface-variant">Calendar Day<select name="day" value={day} onChange={event => setDay(event.target.value)} className="min-w-0 rounded border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface">{calendarDays.map(date => <option key={date} value={date}>{new Intl.DateTimeFormat('en-PH', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))}</option>)}</select></label>
-          <label className="grid gap-gutter-xs font-label text-label-md text-on-surface-variant">Time Slot<select name="time" className="min-w-0 rounded border-outline-variant bg-surface px-gutter-md py-gutter-sm font-mono text-body-md text-on-surface">{(slots ?? []).map(start => <option key={start} value={start}>{manilaTime.format(new Date(start))}</option>)}</select></label>
-          <button type="submit" disabled={!slots?.length} className="inline-flex min-h-10 items-center justify-center gap-gutter-xs rounded bg-primary px-gutter-md py-gutter-sm font-label text-label-md text-on-primary disabled:opacity-50"><MaterialIcon name="add_circle" />Assign to Calendar</button>
-        </div>
-      </form>}
-      <TrainingRequests mode="admin" />
-      {selected && (
-        <section className="grid gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg">
-          <h2 className="font-headline text-headline-sm">{selected.full_name} · Availability Calendar</h2>
-          <p className="text-body-sm text-primary">{slots ? `${slots.length} open sessions on ${day}` : 'Select a day to inspect sessions.'}</p>
-          <div className="grid items-start gap-gutter-lg ">
-            <BookingCalendar id="trainer-schedule-day" coachId={selected.id} day={day} onChange={setDay}>
-            <div className="grid gap-gutter-sm rounded border border-outline-variant bg-surface p-gutter-md">
-              <h3 className="font-label">Open Two-hour Sessions</h3>
-              {slotError ? <p role="alert" className="text-error">{slotError}</p>
-                : !day ? <p>Select a date.</p>
-                : !selected.is_available ? <p>This trainer is unavailable.</p>
-                : !slots ? <PortalSkeleton label="Loading available times…" />
-                : slots.length ? <ul className="flex flex-wrap gap-gutter-xs">{slots.map((start) => (
-                  <li key={start} className="rounded border border-primary px-gutter-sm py-gutter-xs text-primary">
-                    <time dateTime={start}>{manilaTime.format(new Date(start))}</time>
-                  </li>
-                ))}</ul> : <p>No open sessions on this date.</p>}
-            </div>
-            </BookingCalendar>
-          </div>
-        </section>
-      )}
-      {selected && <WeeklyCoachSchedule coachId={selected.id} day={day} name={selected.full_name} />}
-    </DashboardLayout>
-  );
-}
+import { OwnerPanel } from '../components/OwnerPanel';
+import { StatusPill } from '../components/StatusPill';
+import { ADMIN_COACHES, ADMIN_TRAINING_REQUESTS } from '../data/adminBookingPreview';
+type TrainingPreview = {id:string;member:string;coach:string;package:string;when:string;status:string};
+const hours=['07:00 AM','09:00 AM','11:00 AM','03:00 PM','06:00 PM'];
+const booked:Record<string,string>={'07:00 AM|0':'Marco Santos','07:00 AM|2':'Rafael V.','07:00 AM|4':'Sofia B.','09:00 AM|1':'Bianca Reyes','09:00 AM|3':'Gabriel Cruz','11:00 AM|4':'Andrea Lim','06:00 PM|0':'Paolo Mendoza'};
+export function TrainerSchedulePage(){
+ const [coachId,setCoachId]=useState('marcus');const [search,setSearch]=useState('');const [day,setDay]=useState('2027-01-04');const [requests,setRequests]=useState<TrainingPreview[]>(ADMIN_TRAINING_REQUESTS.map(x=>({...x})));const [message,setMessage]=useState('');const [assignment,setAssignment]=useState('');
+ const coach=ADMIN_COACHES.find(x=>x.id===coachId)!;const visible=ADMIN_COACHES.filter(x=>`${x.name} ${x.specialty}`.toLowerCase().includes(search.toLowerCase()));
+ const dates=useMemo(()=>Array.from({length:35},(_,i)=>i-2),[]);
+ function assign(e:FormEvent<HTMLFormElement>){e.preventDefault();const d=new FormData(e.currentTarget);setAssignment(`${d.get('member')} · ${d.get('day')} · ${d.get('time')} — calendar preview only`);setMessage('Session assignment added to the local preview.');}
+ return <DashboardLayout searchPlaceholder="Search coaches, booked members, or time slots…" searchAriaLabel="Search trainers" searchValue={search} onSearchChange={setSearch}><PanelHeader title="Trainers & Session Schedule" subtitle="Select a coach to inspect booked sessions and open slots across the rest of the calendar."/>
+ <section aria-label="Choose a trainer" className="grid gap-gutter-md md:grid-cols-3">{visible.map(x=><button key={x.id} aria-pressed={coach.id===x.id} onClick={()=>setCoachId(x.id)} className={`grid min-h-[126px] gap-gutter-xs rounded-md border bg-surface-container p-gutter-lg text-left ${coach.id===x.id?'border-2 border-primary':'border-outline-variant hover:border-primary'}`}><strong className="font-headline text-headline-sm">Coach {x.name}</strong><span className="text-body-sm text-on-surface-variant">{x.specialty}</span><span className="text-label-md text-primary">{coach.id===x.id?'Viewing calendar schedule':'Click to view calendar'}</span></button>)}</section>
+ <OwnerPanel title="Book Trainer Session"><form onSubmit={assign} className="grid items-end gap-gutter-md md:grid-cols-5"><label className="grid gap-1 text-label-md">Member Name<input name="member" required placeholder="e.g. Bianca Reyes" className="rounded border-outline-variant bg-surface"/></label><label className="grid gap-1 text-label-md">Training Package<select name="package" className="rounded border-outline-variant bg-surface"><option>Single Session (₱1,200)</option><option>Promo 12 Sessions (₱12,000)</option></select></label><label className="grid gap-1 text-label-md">Calendar Day<input name="day" type="date" value={day} onChange={e=>setDay(e.target.value)} className="rounded border-outline-variant bg-surface"/></label><label className="grid gap-1 text-label-md">Time Slot<select name="time" className="rounded border-outline-variant bg-surface">{hours.map(x=><option key={x}>{x}</option>)}</select></label><button className="rounded bg-primary px-gutter-md py-gutter-sm font-label text-label-md text-on-primary">Assign to Calendar</button></form>{assignment&&<p role="status" className="mt-3 text-primary">{assignment}</p>}</OwnerPanel>
+ {message&&<p role="status" className="text-primary">{message}</p>}
+ <section className="grid min-w-0 gap-gutter-md rounded-md border border-outline-variant bg-surface-container p-gutter-lg"><div className="flex flex-wrap justify-between gap-2"><h2 className="font-headline text-headline-sm">Pending Personal Training Requests</h2><StatusPill label={`${requests.length} requests`} tone="warning"/></div><div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left"><thead><tr><th>Member</th><th>Coach</th><th>Package</th><th>Requested</th><th>Status</th><th>Action</th></tr></thead><tbody>{requests.map(r=><tr key={r.id} className="border-t border-outline-variant"><td className="py-3">{r.member}</td><td>{r.coach}</td><td>{r.package}</td><td>{r.when}</td><td>{r.status}</td><td className="space-x-2"><button onClick={()=>{setRequests(x=>x.map(y=>y.id===r.id?{...y,status:'Approved'}:y));setMessage(`${r.member} request approved in preview.`)}} className="text-primary underline">Approve</button><button onClick={()=>{setRequests(x=>x.filter(y=>y.id!==r.id));setMessage(`${r.member} request rejected in preview.`)}} className="text-error underline">Reject</button></td></tr>)}</tbody></table></div></section>
+ <OwnerPanel title={`Coach ${coach.name} — Availability Calendar (January 2027)`}><p className="text-body-sm text-on-surface-variant">Click a date to inspect booked clients by time slot or assign an open slot for the selected coach.</p><div className="grid grid-cols-7 gap-1 text-center">{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=><span key={x} className="text-label-sm text-on-surface-variant">{x}</span>)}{dates.map((n,i)=>n<1||n>31?<span key={i}/>:<button key={i} onClick={()=>setDay(`2027-01-${String(n).padStart(2,'0')}`)} className={`rounded border p-2 ${day.endsWith(String(n).padStart(2,'0'))?'border-primary bg-primary-container text-on-primary-container':'border-outline-variant'} ${[4,11,18,25].includes(n)?'text-error':''}`}>{n}</button>)}</div><p className="text-primary">{day} · {coach.name} · 4 open slots</p><div className="flex flex-wrap gap-2">{hours.map((h,i)=><span key={h} className={`rounded px-3 py-2 text-sm ${booked[`${h}|${i}`]?'bg-primary-container text-on-primary-container':'bg-surface-container-high text-on-surface-variant'}`}>{h}: {booked[`${h}|${i}`]||'Open'}</span>)}</div></OwnerPanel>
+ <OwnerPanel title={`${coach.name} — Rest of Week Calendar`}><p className="text-body-sm text-on-surface-variant">Dec 30 – Jan 4 · All booked sessions and open slots</p><div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left"><thead><tr><th>Time</th>{['Tue, Dec 30','Wed, Dec 31','Thu, Jan 1','Fri, Jan 2','Sat, Jan 3','Sun, Jan 4'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{hours.map((h)=><tr key={h} className="border-t border-outline-variant"><td className="py-3 font-mono">{h}</td>{Array.from({length:6},(_,ci)=><td key={ci} className="p-2"><span className={`block rounded px-2 py-1 text-xs ${booked[`${h}|${ci}`]?'bg-primary-container text-on-primary-container':'bg-surface-container-high text-on-surface-variant'}`}>{booked[`${h}|${ci}`]||'Open'}</span></td>)}</tr>)}</tbody></table></div></OwnerPanel>
+ </DashboardLayout>}
