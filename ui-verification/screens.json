@@ -36,7 +36,7 @@
     "component": "InventoryPage"
   },
   {
-    "height": 1024,
+    "height": 1100,
     "id": "node_16536595842742635716",
     "label": "ADMIN_03_Profit_and_Revenue",
     "sourceScreen": "projects/8469608222035678128/screens/node_16536595842742635716",

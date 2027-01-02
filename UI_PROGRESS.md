@@ -8,6 +8,7 @@ Live reference: https://stitch.google.com/projects/8469608222035678128 (checked 
 
 - [x] React pages and navigation cover all 13 current Stitch screens.
 - [x] Rework admin overview, inventory, revenue, equipment, member directory, booking, trainers, check-in, and settings toward their current Stitch compositions.
+- [x] Implement the latest ADMIN_03 Profit & Revenue screen: summary cards, revenue streams, expense audit form, and searchable ledger with local preview state.
 - [x] Add the Stitch visit progress treatment to the member dashboard.
 - [x] Show preset coach choices by default on the member booking page, with local sample availability and a session-only request preview.
 - [x] Keep synthetic portal preview data and local settings defaults outside presentation components.
@@ -17,6 +18,7 @@ Live reference: https://stitch.google.com/projects/8469608222035678128 (checked 
 ## Visual discrepancies
 
 - Current comparisons show matching page structure on the revised admin screens, with remaining differences in typography, spacing, sample values, and calendar content.
+- ADMIN_03 now uses the latest Stitch ledger figures and form layout. Expense audits update the current page view only; visual approval against a fresh browser capture is pending.
 - The booking page now has the Stitch form, but its confirmation is a session-only preview. Its current plan amounts come from the active catalog and differ from the Stitch sample prices.
 - The public booking coach names and times are frontend presets; the training request preview does not create a booking.
 - Dashboard profit, margin, uptime, and budget fields display dashes where current frontend data cannot support the reference values.
@@ -31,6 +33,7 @@ Live reference: https://stitch.google.com/projects/8469608222035678128 (checked 
 ## Frontend interaction status
 
 - Navigation, search, filters, scanner, payment review, restock, and equipment status actions are present. The browser workflow exercised major routes after the admin page revisions.
+- Profit & Revenue search filters ledger rows, and its audit form adds a local expense row while updating operating expenses, net profit, and margin. It does not submit to the backend.
 - Member booking lets users change the preset coach, choose sample dates and times, and preview their selection. The browser workflow verifies this without training-rate or coach-roster fetches.
 - Booking and trainer scheduling forms use local session feedback. Settings edits also remain local to the session.
 - Keyboard, focus, and reduced-motion review is pending for the revised controls.
